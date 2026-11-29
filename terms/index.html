@@ -628,6 +628,7 @@ function hideErr(){var d=document.getElementById('formErr');if(d){d.style.displa
 function collect(t){
  var fd=new FormData();var errs=[];var extra=[];var amount=0;
  fd.append('deal_type',DEAL_TYPE[t]);
+ if(t==='hml'||t==='dscr')fd.append('loan_product',t);
  document.querySelectorAll('#mform [data-name]').forEach(function(el){
   var fld=el.closest('.fld');if(fld&&fld.style.display==='none')return;
   if(el.type==='file')return;
