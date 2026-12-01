@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { appendSheetRow, lastCellOf, updateSheetRange } from "./lib/pace-google.mjs";
-import { sendPaceEmail } from "./lib/pace-email.mjs";
+import { createWelcomePoller, formatMt } from "./lib/pace-welcome.mjs";
 
 export const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -128,7 +128,9 @@ function isSafeSegment(seg) {
 }
 
 // Server-side code is never served as a static file.
-const PRIVATE_TOP = new Set(["lib", "server.mjs", "server.test.mjs", "package.json", "package-lock.json"]);
+const PRIVATE_TOP = new Set([
+  "lib", "scripts", "test", "docs", "server.mjs", "server.test.mjs", "pace-welcome.test.mjs", "package.json", "package-lock.json",
+]);
 
 export function resolveStatic(urlPath) {
   let decoded;
@@ -166,8 +168,9 @@ function send(res, status, headers, body) {
 // 3. If the Sheet append fails (or isn't configured), the lead is written as
 //    one "PACE_LEAD {json}" line to stdout (and appended to PACE_FALLBACK_FILE
 //    when set). The visitor gets the thank-you page either way.
-// 4. After replying, sends the confirmation email if PACE_EMAIL_ENABLED is
-//    exactly "true" (lib/pace-email.mjs), and logs email_sent yes/no/off.
+// 4. Logs one summary line. No email is sent here: the instant paul@ email
+//    (PACE_EMAIL_ENABLED) is retired. Welcome emails go out 2+ minutes later
+//    from the Sheet poller in lib/pace-welcome.mjs (PACE_WELCOME_ENABLED).
 // The Sheet row and the fallback line are the only places a full phone number
 // is ever written.
 // ---------------------------------------------------------------------------
@@ -202,7 +205,7 @@ export function _setPaceDeps(overrides = {}) {
   paceHits.clear();
 }
 
-/** Test hook: resolves once post-reply work (email + summary log) is done. */
+/** Test hook: resolves once any post-reply work is done. */
 export async function _paceIdle() {
   while (paceBackground.size) await Promise.all([...paceBackground]);
 }
@@ -311,14 +314,7 @@ function paceRequestDate(now = new Date()) {
 
 /** Mountain Time as "YYYY-MM-DD HH:MM:SS" for the Sheet. */
 export function paceTimestampMt(now = new Date()) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/Denver",
-      year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-    }).formatToParts(now).map((p) => [p.type, p.value]),
-  );
-  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
+  return formatMt(now);
 }
 
 /** One Sheet row, in PACE_SHEET_COLUMNS order (escaping happens in appendSheetRow). */
@@ -489,20 +485,14 @@ export async function handlePace(req, res) {
   }
   reply(200, { ok: true, redirect });
 
-  // 4. After the reply: confirmation email, then one summary line.
-  const job = sendPaceEmail(paceDeps, lead)
-    .catch((err) => ({ email_sent: "no", email_reason: err.message }))
-    .then((mail) => {
-      const extra = [status.sheet_reason && `sheet_reason="${status.sheet_reason}"`, status.hubspot_reason && `hubspot_reason="${status.hubspot_reason}"`, mail.email_reason && `email_reason="${mail.email_reason}"`]
-        .filter(Boolean).join(" ");
-      paceDeps.log(
-        `pace: lead sheet=${status.sheet} hubspot=${status.hubspot} email_sent=${mail.email_sent} ` +
-          `track=${lead.lead_track} deal_call=${lead.deal_call_requested} phone=${maskPhone(lead.phone) || "none"}` +
-          (extra ? " " + extra : ""),
-      );
-    })
-    .finally(() => paceBackground.delete(job));
-  paceBackground.add(job);
+  // 4. One summary line. The welcome email is sent later by the Sheet poller.
+  const extra = [status.sheet_reason && `sheet_reason="${status.sheet_reason}"`, status.hubspot_reason && `hubspot_reason="${status.hubspot_reason}"`]
+    .filter(Boolean).join(" ");
+  paceDeps.log(
+    `pace: lead sheet=${status.sheet} hubspot=${status.hubspot} email=off ` +
+      `track=${lead.lead_track} deal_call=${lead.deal_call_requested} phone=${maskPhone(lead.phone) || "none"}` +
+      (extra ? " " + extra : ""),
+  );
 }
 
 export function handleRequest(req, res) {
@@ -576,4 +566,6 @@ if (isMain) {
   createServer().listen(port, "0.0.0.0", () => {
     console.log(`rqf-website listening on ${port}`);
   });
+  // Delayed welcome emails: does nothing unless PACE_WELCOME_ENABLED is exactly "true".
+  createWelcomePoller(paceDeps).start();
 }

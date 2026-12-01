@@ -4,7 +4,6 @@ import test from "node:test";
 import crypto from "node:crypto";
 import { _paceIdle, _setPaceDeps, createServer, isGone, maskPhone, PACE_SHEET_COLUMNS } from "./server.mjs";
 import { _clearGoogleTokenCache, lastCellOf, serviceAccountJwt, sheetSafe } from "./lib/pace-google.mjs";
-import { buildMime, PACE_CALL_END, renderPaceEmail } from "./lib/pace-email.mjs";
 
 function gone(path) {
   return isGone(new URL(path, "https://realquickfunds.com"));
@@ -138,7 +137,10 @@ for (const a of thanks.body.match(/<a\b[^>]*>/gi) || []) {
       assert.match(a, /noopener/);
     }
 
-    for (const p of ["/server.mjs", "/server.test.mjs", "/package.json", "/lib/pace-google.mjs", "/lib/pace-email.mjs"]) {
+    for (const p of [
+      "/server.mjs", "/server.test.mjs", "/pace-welcome.test.mjs", "/package.json", "/lib/pace-google.mjs", "/lib/pace-welcome.mjs",
+      "/scripts/pace-welcome-dry-run.mjs", "/test/fixtures/pace-welcome-leads.csv", "/docs/pace-welcome.md",
+    ]) {
       assert.equal((await get(p)).status, 404, p);
     }
 
@@ -319,6 +321,7 @@ test("/api/pace: Sheet success appends one RAW row in column order; no HubSpot w
   assert.equal(app.init.headers.authorization, "Bearer ya29.test");
   const row = app.body.values[0];
   assert.equal(row.length, PACE_SHEET_COLUMNS.length);
+  assert.equal(row.length, 16, "A:P only; Q and R stay free for the welcome poller");
   const byCol = Object.fromEntries(PACE_SHEET_COLUMNS.map((k, i) => [k, row[i]]));
   assert.match(byCol.timestamp_mt, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   assert.deepEqual({ ...byCol, timestamp_mt: "" }, {
@@ -344,7 +347,7 @@ test("/api/pace: Sheet success appends one RAW row in column order; no HubSpot w
   assert.equal(h.of("update").length, 0);
   assert.equal(h.of("gmail").length, 0);
   assert.equal(h.fallback(), undefined);
-  assert.equal(h.summary(), "pace: lead sheet=ok hubspot=skipped email_sent=off track=borrower deal_call=true phone=***99");
+  assert.equal(h.summary(), "pace: lead sheet=ok hubspot=skipped email=off track=borrower deal_call=true phone=***99");
   assert.ok(h.logs.every((l) => !l.includes("555-0199")));
   assert.equal(maskPhone(VALID.phone), "***99");
 });
@@ -376,7 +379,7 @@ test("/api/pace: Sheet failure falls back to a PACE_LEAD line and still shows th
   assert.equal(lead.hubspot_synced, "no");
   assert.equal(lead.referrer, "https://www.skool.com/");
   assert.deepEqual(lead.utm, { utm_source: "pace", utm_campaign: "morby-call" });
-  assert.match(h.summary(), /^pace: lead sheet=fail hubspot=skipped email_sent=off .* sheet_reason="sheet status 403"$/);
+  assert.match(h.summary(), /^pace: lead sheet=fail hubspot=skipped email=off .* sheet_reason="sheet status 403"$/);
 });
 
 test("/api/pace: Sheet 429/5xx is retried once; success on retry means no fallback", async () => {
@@ -456,7 +459,7 @@ test("/api/pace: with HubSpot token, Sheet first then HubSpot, then hubspot_sync
   assert.match(up.url, /values\/'RQF%20Leads'!P2\?valueInputOption=RAW$/);
   assert.deepEqual(up.body.values, [["yes"]]);
   assert.equal(h.fallback(), undefined);
-  assert.match(h.summary(), /sheet=ok hubspot=yes email_sent=off/);
+  assert.match(h.summary(), /sheet=ok hubspot=yes email=off/);
 });
 
 test("/api/pace: HubSpot 409 updates by email; HubSpot failure writes hubspot_synced=no, no fallback", async () => {
@@ -582,80 +585,20 @@ test("/api/pace: honeypot submissions get a fake success and nothing is written 
   assert.equal(h.logs.length, 0);
 });
 
-test("/api/pace: email is off unless PACE_EMAIL_ENABLED is exactly true", async () => {
-  for (const flag of [undefined, "", "TRUE", "1", "yes", " true"]) {
-    const env = { ...SHEET_ENV, ...GMAIL_ENV };
+test("/api/pace: the retired instant email never sends, even with PACE_EMAIL_ENABLED=true", async () => {
+  for (const flag of [undefined, "true"]) {
+    const env = { ...SHEET_ENV, ...GMAIL_ENV, PACE_WELCOME_ENABLED: "true" };
     if (flag !== undefined) env.PACE_EMAIL_ENABLED = flag;
     const h = paceHarness({ env });
-    await submit(VALID);
+    const r = await submit(VALID);
+    assert.equal(r.json.ok, true);
     assert.equal(h.of("gmail").length, 0, `flag ${JSON.stringify(flag)}`);
-    assert.match(h.summary(), /email_sent=off/);
+    assert.equal(h.of("token").length, 1, "only the Sheet service account token");
+    assert.equal(h.summary(), "pace: lead sheet=ok hubspot=skipped email=off track=borrower deal_call=true phone=***99");
   }
 });
 
-test("/api/pace: email enabled sends one Gmail message from Paul; failures never break the form", async () => {
-  let h = paceHarness({ env: { ...SHEET_ENV, ...GMAIL_ENV, PACE_EMAIL_ENABLED: "true" } });
-  assert.equal((await submit(VALID)).json.ok, true);
-  const tokens = h.of("token");
-  assert.equal(tokens.length, 2, "one service account token, one Gmail token");
-  const rt = new URLSearchParams(tokens[1].init.body);
-  assert.equal(rt.get("grant_type"), "refresh_token");
-  assert.equal(rt.get("refresh_token"), "rtok");
-  const [g] = h.of("gmail");
-  assert.equal(g.url, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send");
-  const mime = Buffer.from(g.body.raw, "base64url").toString("utf8");
-  assert.match(mime, /^From: Paul Brown <paul@realquickfunds\.com>\r\nTo: jane@example\.com\r\nSubject: Your Transactional Funding Playbook is here\r\n/);
-  assert.match(mime, /multipart\/alternative/);
-  assert.match(h.summary(), /sheet=ok hubspot=skipped email_sent=yes/);
-
-  // Gmail down: still ok, Sheet row written, logged as email_sent=no.
-  h = paceHarness({ env: { ...SHEET_ENV, ...GMAIL_ENV, PACE_EMAIL_ENABLED: "true" }, routes: { gmail: () => ({ status: 500 }) } });
-  assert.equal((await submit(VALID)).json.ok, true);
-  assert.equal(h.of("append").length, 1);
-  assert.match(h.summary(), /email_sent=no .*email_reason="gmail status 500"/);
-
-  // Enabled but no Gmail credentials.
-  h = paceHarness({ env: { ...SHEET_ENV, PACE_EMAIL_ENABLED: "true" } });
-  assert.equal((await submit(VALID)).json.ok, true);
-  assert.equal(h.of("gmail").length, 0);
-  assert.match(h.summary(), /email_sent=no .*email_reason="no-gmail-config"/);
-
-  // Gmail token refused: also just email_sent=no.
-  h = paceHarness({
-    env: { ...SHEET_ENV, ...GMAIL_ENV, PACE_EMAIL_ENABLED: "true" },
-    routes: { token: (c, n) => (n === 1 ? { status: 200, json: { access_token: "a", expires_in: 3600 } } : { status: 400 }) },
-  });
-  assert.equal((await submit(VALID)).json.ok, true);
-  assert.match(h.summary(), /email_sent=no .*email_reason="google token status 400"/);
-});
-
-test("pace email: both tracks render the right copy, links, no em-dashes, no phone number", () => {
-  const before = PACE_CALL_END - 60 * 60 * 1000;
-  const b = renderPaceEmail({ firstname: "Jane", lead_track: "borrower", deal_call_requested: false }, before);
-  assert.equal(b.subject, "Your Transactional Funding Playbook is here");
-  assert.match(b.text, /^Hi Jane,\n\nHere's your copy of the Transactional Funding Playbook: https:\/\/realquickfunds\.com\/pace\/transactional-funding-playbook\.pdf/);
-  assert.match(b.text, /Join here: https:\/\/meet\.google\.com\/utv-sqhb-rbj/);
-  assert.match(b.text, /Most deals don't die from bad numbers/);
-  assert.doesNotMatch(b.text, /P\.S\./);
-  assert.match(b.html, /<a href="https:\/\/meet\.google\.com\/utv-sqhb-rbj"/);
-
-  const f = renderPaceEmail({ firstname: "<b>Al</b>", lead_track: "funder", deal_call_requested: true }, before);
-  assert.match(f.text, /\$83K in referral fees/);
-  assert.match(f.text, /P\.S\. .*admin3005 or with Justin: https:\/\/meetings-na2\.hubspot\.com\/justin-pilakka/);
-  assert.match(f.html, /Hi &lt;b&gt;Al&lt;\/b&gt;,/);
-  assert.doesNotMatch(f.text, /\[[A-Z ]+\]/, "no unfilled placeholders");
-
-  for (const m of [b, f]) {
-    assert.doesNotMatch(m.text + m.html + m.subject, /—|–/);
-    assert.doesNotMatch(m.text + m.html, /801-598-7171|partner lender/i);
-  }
-
-  const after = renderPaceEmail({ firstname: "Jane", lead_track: "funder" }, PACE_CALL_END + 1);
-  assert.doesNotMatch(after.text, /tonight|meet\.google/);
-  assert.match(after.text, /\n\nEvery week we get on calls in the Funding Hub/);
-  assert.equal(after.preview, "");
-
-  assert.throws(() => buildMime({ to: "a@b.com\r\nBcc: x@y.com", subject: "s", text: "t", html: "h" }), /bad-recipient/);
+test("pace google helpers: lastCellOf and the JWT shape", () => {
   assert.equal(lastCellOf("'RQF Leads'!A7:P7"), "'RQF Leads'!P7");
   assert.equal(lastCellOf("Sheet1!A7"), "Sheet1!A7");
   assert.equal(serviceAccountJwt(TEST_SA, "s", 1000).split(".").length, 3);
