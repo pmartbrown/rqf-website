@@ -111,6 +111,7 @@ function poller(g, { now = T0 + 135 * 1000, env = {}, instanceId = "i1", sleep }
 
 const Q = 16;
 const R = 17;
+const S = 18;
 const mimeText = (raw) => {
   const parts = raw.split(/\r\n--pacew_[^\r\n]+/);
   const decode = (part) => Buffer.from(part.split("\r\n\r\n")[1].replace(/\r\n/g, ""), "base64").toString("utf8");
@@ -322,6 +323,7 @@ test("poller: PAUSE set during the claim wait stops before sending", async () =>
   await p.cycle();
   assert.equal(g.sends.length, 0);
   assert.equal(g.cell(2, Q), "", "claim released");
+  assert.equal(g.cell(1, S), "", "cycle lock released after PAUSE");
 });
 
 test("poller: disabled flag runs nothing", async () => {
@@ -420,7 +422,7 @@ test("poller: sent-but-unmarked never resends, even if Q is cleared by hand", as
   await p.cycle();
   assert.equal(g.sends.length, 1);
   assert.ok(logs.some((l) => l.startsWith("welcome: sent-but-unmarked row=2")));
-  assert.deepEqual(sleeps, [1500, 1000, 2000, 4000, 8000], "claim wait + backoff between 5 mark attempts");
+  assert.deepEqual(sleeps, [1500, 1500, 1000, 2000, 4000, 8000], "cycle-lock wait + claim wait + backoff between 5 mark attempts");
   g.grid[1][Q] = "";
   failMarks = false;
   clock.now += 60000;
@@ -497,6 +499,155 @@ test("poller: tab name from PACE_SHEET_RANGE is used for every range", async () 
   const ranges = g.calls.filter((c) => c.url.includes("sheets.googleapis.com")).map((c) => decodeURIComponent(c.url));
   assert.ok(ranges.length > 3);
   assert.ok(ranges.every((u) => u.includes("'RQF Leads'!")), "all ranges carry the tab");
+});
+
+// --------------------------------------------------------------------------- single sender
+
+const SENT_MARK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+
+/**
+ * The audit race: two instances, two eligible rows, the first Gmail send takes
+ * 6 s. Virtual time runs 20x faster. Each instance gets its own fetch view;
+ * isolateLock gives each a private S1 so only the per-row re-read protects.
+ */
+async function race({ isolateLock = false, startGapMs = 50 } = {}) {
+  const SCALE = 0.05;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms * SCALE));
+  const g = fakeGoogle([
+    lead(formatMt(new Date(T0)), { email: "lead0@example.com" }),
+    lead(formatMt(new Date(T0)), { email: "lead1@example.com" }),
+  ]);
+  const regressions = [];
+  const inner = g.fetch;
+  let slowDone = false;
+  const view = (id) => async (url, init = {}) => {
+    if (isolateLock && id === "b") url = url.replace(/S1(?=[?&]|$)/g, "U1"); // b's lock lives in U1
+    if (url.endsWith("/messages/send")) {
+      if (!slowDone) {
+        slowDone = true;
+        await wait(6000);
+      } else await wait(600);
+    } else if (url.includes("values:batchGet")) await wait(200);
+    else if (init.method === "PUT") {
+      await wait(300);
+      const range = decodeURIComponent(url.split("/values/")[1].split("?")[0]);
+      const m = /Q(\d+)(:|$)/.exec(range);
+      const next = JSON.parse(init.body).values[0][0];
+      if (m && SENT_MARK.test(g.cell(+m[1], Q)) && String(next).startsWith("claim:")) regressions.push(range);
+    }
+    return inner(url, init);
+  };
+  _clearGoogleTokenCache();
+  const logs = [];
+  const mk = (id) =>
+    createWelcomePoller({ fetch: view(id), log: (l) => logs.push(`${id} ${l}`), sleep: wait, env: BASE_ENV, now: () => T0 + 140000, instanceId: id });
+  const a = mk("a");
+  const b = mk("b");
+  await Promise.all([a.cycle(), wait(startGapMs).then(() => b.cycle())]);
+  const to = g.sends.map((raw) => /\r\nTo: (.*)\r\n/.exec(raw)[1]).sort();
+  return { g, to, regressions, logs };
+}
+
+test("single sender: audit race (2 instances, 2 rows, 6 s first send) emails each address once", async () => {
+  for (const startGapMs of [0, 50, 1000, 3000]) {
+    const { g, to, regressions, logs } = await race({ startGapMs });
+    assert.deepEqual(to, ["lead0@example.com", "lead1@example.com"], `gap ${startGapMs}: ${logs.join(" | ")}`);
+    assert.deepEqual(regressions, [], "Q never goes from a sent mark back to a claim");
+    assert.match(g.cell(2, Q), SENT_MARK);
+    assert.match(g.cell(3, Q), SENT_MARK);
+    assert.equal(g.cell(1, S), "", "cycle lock released");
+  }
+});
+
+test("single sender: per-row re-read alone (cycle lock bypassed) still emails each address once", async () => {
+  for (const startGapMs of [0, 50, 1000, 3000]) {
+    const { g, to, regressions } = await race({ isolateLock: true, startGapMs });
+    assert.deepEqual(to, ["lead0@example.com", "lead1@example.com"], `gap ${startGapMs}`);
+    assert.deepEqual(regressions, []);
+    assert.match(g.cell(2, Q), SENT_MARK);
+    assert.match(g.cell(3, Q), SENT_MARK);
+  }
+});
+
+test("single sender: pre-claim re-read finds a claim or a sent mark, so no write and no send", async () => {
+  for (const found of ["claim:other:1", "2026-12-01 14:02:30"]) {
+    const g = fakeGoogle([lead(formatMt(new Date(T0)))]);
+    const inner = g.fetch;
+    g.fetch = async (url, init) => {
+      const u = decodeURIComponent(url);
+      if (u.includes("values:batchGet") && u.includes("ranges=Q2&")) g.grid[1][Q] = found; // changed after the plan read
+      return inner(url, init);
+    };
+    const { p, logs } = poller(g);
+    await p.cycle();
+    assert.equal(g.sends.length, 0);
+    assert.equal(g.writes.filter((w) => /Q2/.test(w.range)).length, 0, "Q2 never written");
+    assert.equal(g.cell(2, Q), found);
+    assert.ok(logs.includes("welcome: claim-lost row=2"));
+  }
+});
+
+test("cycle lock: a live foreign claim in S1 skips the cycle; a mismatch is never overwritten", async () => {
+  const now = T0 + 140000;
+  for (const [s1, line] of [[`claim:other:${now - 60000}`, "welcome: cycle-lock-held"], ["notes", "welcome: cycle-lock-mismatch"]]) {
+    const g = fakeGoogle([lead(formatMt(new Date(T0)))]);
+    g.grid[0][S] = s1;
+    const { p, logs } = poller(g, { now });
+    assert.equal((await p.cycle()).state, "cycle-lock-held");
+    assert.equal(g.sends.length, 0);
+    assert.deepEqual(g.writes.filter((w) => !/Q1:R1$/.test(w.range)), [], "no claim, no lock write");
+    assert.equal(g.cell(1, S), s1);
+    assert.ok(logs.includes(line));
+  }
+});
+
+test("cycle lock: a claim older than 3 min is stale and taken over", async () => {
+  const now = T0 + 140000;
+  const g = fakeGoogle([lead(formatMt(new Date(T0)))]);
+  g.grid[0][S] = `claim:other:${now - 3 * 60 * 1000 - 1}`;
+  const { p, logs } = poller(g, { now });
+  await p.cycle();
+  assert.equal(g.sends.length, 1);
+  assert.ok(logs.includes("welcome: stale-cycle-lock"));
+  assert.ok(g.writes.some((w) => /S1$/.test(w.range) && w.values[0] === `claim:i1:${now}`));
+  assert.equal(g.cell(1, S), "", "released after the cycle");
+});
+
+test("cycle lock: lost on re-read means no claims and no sends; the other lock is left alone", async () => {
+  const g = fakeGoogle([lead(formatMt(new Date(T0)))], {
+    sheetWrite: (range, values) => {
+      if (/S1$/.test(range) && String(values[0]).startsWith("claim:i1:")) {
+        g.grid[0][S] = "claim:other:9"; // another process wrote after us
+        return { status: 200, ok: true, json: async () => ({}) };
+      }
+    },
+  });
+  const { p, logs } = poller(g);
+  assert.equal((await p.cycle()).state, "cycle-lock-lost");
+  assert.equal(g.sends.length, 0);
+  assert.equal(g.writes.filter((w) => /Q2/.test(w.range)).length, 0);
+  assert.ok(logs.includes("welcome: cycle-lock-lost"));
+  assert.equal(g.cell(1, S), "claim:other:9");
+});
+
+test("cycle lock: lost mid-cycle stops before the next row", async () => {
+  const g = fakeGoogle([
+    lead(formatMt(new Date(T0)), { email: "a@example.com" }),
+    lead(formatMt(new Date(T0)), { email: "b@example.com" }),
+  ], { gmail: (n) => ((g.grid[0][S] = "claim:other:9"), { status: 200, ok: true, json: async () => ({ id: `m${n}` }) }) });
+  const { p, logs } = poller(g);
+  assert.equal((await p.cycle()).sent, 1);
+  assert.equal(g.sends.length, 1);
+  assert.equal(g.cell(3, Q), "");
+  assert.ok(logs.includes("welcome: cycle-lock-lost"));
+  assert.equal(g.cell(1, S), "claim:other:9");
+});
+
+test("cycle lock: idle cycles never touch S1", async () => {
+  const g = fakeGoogle([lead(formatMt(new Date(T0)))]);
+  const { p } = poller(g, { now: T0 + 1000 });
+  assert.equal((await p.cycle()).state, "idle");
+  assert.equal(g.writes.filter((w) => /S1$/.test(w.range)).length, 0);
 });
 
 // --------------------------------------------------------------------------- dry run
