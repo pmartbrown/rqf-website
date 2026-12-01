@@ -9,6 +9,8 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { appendSheetRow, lastCellOf, updateSheetRange } from "./lib/pace-google.mjs";
+import { sendPaceEmail } from "./lib/pace-email.mjs";
 
 export const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -70,6 +72,8 @@ const MIME = {
   ".woff": "font/woff",
   ".woff2": "font/woff2",
   ".map": "application/json",
+  ".pdf": "application/pdf",
+  ".ics": "text/calendar; charset=utf-8",
 };
 
 export function isGone(url) {
@@ -123,6 +127,9 @@ function isSafeSegment(seg) {
   return seg !== "" && seg !== "." && seg !== ".." && !seg.startsWith(".");
 }
 
+// Server-side code is never served as a static file.
+const PRIVATE_TOP = new Set(["lib", "server.mjs", "server.test.mjs", "package.json", "package-lock.json"]);
+
 export function resolveStatic(urlPath) {
   let decoded;
   try {
@@ -133,6 +140,7 @@ export function resolveStatic(urlPath) {
   if (!decoded.startsWith("/")) decoded = "/" + decoded;
   const parts = decoded.split("/").filter(Boolean);
   if (!parts.every(isSafeSegment)) return null;
+  if (parts.length && PRIVATE_TOP.has(parts[0].toLowerCase())) return null;
   const abs = path.resolve(ROOT, ...parts);
   const rel = path.relative(ROOT, abs);
   if (rel.startsWith("..") || path.isAbsolute(rel)) return null;
@@ -147,6 +155,334 @@ export function resolveStatic(urlPath) {
 function send(res, status, headers, body) {
   res.writeHead(status, headers);
   res.end(body);
+}
+
+// ---------------------------------------------------------------------------
+// /api/pace: lead capture for the /pace landing page.
+// 1. Appends one row to the Google Sheet (PACE_SHEET_ID, service account in
+//    GOOGLE_SA_JSON). The Sheet is the source of truth.
+// 2. If HUBSPOT_PACE_TOKEN is set, creates or updates the HubSpot contact
+//    (CRM v3) and writes hubspot_synced yes/no back to the row.
+// 3. If the Sheet append fails (or isn't configured), the lead is written as
+//    one "PACE_LEAD {json}" line to stdout (and appended to PACE_FALLBACK_FILE
+//    when set). The visitor gets the thank-you page either way.
+// 4. After replying, sends the confirmation email if PACE_EMAIL_ENABLED is
+//    exactly "true" (lib/pace-email.mjs), and logs email_sent yes/no/off.
+// The Sheet row and the fallback line are the only places a full phone number
+// is ever written.
+// ---------------------------------------------------------------------------
+
+export const PACE_LEAD_SOURCE = "pace-burner-2026-12-01";
+const PACE_TRACKS = new Set(["borrower", "funder"]);
+const PACE_MAX_BODY = 16 * 1024;
+const PACE_RATE_LIMIT = 8;
+const PACE_RATE_WINDOW_MS = 10 * 60 * 1000;
+const PACE_UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+const HUBSPOT_CONTACTS = "https://api.hubapi.com/crm/v3/objects/contacts";
+
+export const PACE_SHEET_COLUMNS = [
+  "timestamp_mt", "first_name", "last_name", "email", "phone", "track", "deal_call_requested",
+  "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
+  "referrer", "page_url", "lead_source", "hubspot_synced",
+];
+
+const paceDeps = {
+  fetch: (...args) => globalThis.fetch(...args),
+  log: (line) => console.log(line),
+  appendFile: (file, data) => fs.promises.appendFile(file, data),
+  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  env: process.env,
+};
+const paceHits = new Map();
+const paceBackground = new Set();
+
+/** Test hook: swap fetch/log/env/sleep and clear the rate limiter. */
+export function _setPaceDeps(overrides = {}) {
+  Object.assign(paceDeps, overrides);
+  paceHits.clear();
+}
+
+/** Test hook: resolves once post-reply work (email + summary log) is done. */
+export async function _paceIdle() {
+  while (paceBackground.size) await Promise.all([...paceBackground]);
+}
+
+function paceRateLimited(ip, now = Date.now()) {
+  const recent = (paceHits.get(ip) || []).filter((t) => now - t < PACE_RATE_WINDOW_MS);
+  if (recent.length >= PACE_RATE_LIMIT) {
+    paceHits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  paceHits.set(ip, recent);
+  if (paceHits.size > 5000) {
+    for (const [key, times] of paceHits) {
+      if (!times.some((t) => now - t < PACE_RATE_WINDOW_MS)) paceHits.delete(key);
+    }
+  }
+  return false;
+}
+
+function clientIp(req) {
+  // Audit fix 12/1: the first X-Forwarded-For hop is client-controlled. Prefer Cloudflare's
+  // header (domain is proxied), else the last hop, which Render appends.
+  const cf = String(req.headers["cf-connecting-ip"] || "").trim();
+  if (cf) return cf;
+  const hops = String(req.headers["x-forwarded-for"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return hops[hops.length - 1] || req.socket?.remoteAddress || "unknown";
+}
+
+function str(v, max) {
+  return String(v ?? "").trim().slice(0, max);
+}
+
+function truthy(v) {
+  return v === true || ["1", "true", "on", "yes"].includes(String(v ?? "").toLowerCase());
+}
+
+export function maskPhone(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  return digits ? "***" + digits.slice(-2) : "";
+}
+
+/** Returns { lead } or { error, field }. */
+export function validatePaceLead(body) {
+  // The page sends firstname + lastname; a single "name" field still works.
+  const [nameFirst = "", ...nameRest] = str(body.name, 120).split(/\s+/);
+  const firstname = str(body.firstname, 60) || nameFirst;
+  const lastname = str(body.lastname, 60) || nameRest.join(" ");
+  const email = str(body.email, 254).toLowerCase();
+  const phone = str(body.phone, 40);
+  const track = str(body.track, 20).toLowerCase();
+  if (!firstname) return { field: "firstname", error: "Please enter your first name." };
+  if (!lastname) return { field: "lastname", error: "Please enter your last name." };
+  if (!email) return { field: "email", error: "Please enter your email." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { field: "email", error: "Please enter a valid email." };
+  }
+  const digits = phone.replace(/\D/g, "");
+  if (phone && (digits.length < 7 || digits.length > 15)) {
+    return { field: "phone", error: "Please enter a valid phone number, or leave it blank." };
+  }
+  if (!PACE_TRACKS.has(track)) {
+    return { field: "track", error: "Please choose how you want to work with us." };
+  }
+  const utm = {};
+  for (const k of PACE_UTM_KEYS) {
+    const v = str(body[k], 200);
+    if (v) utm[k] = v;
+  }
+  return {
+    lead: {
+      firstname,
+      lastname,
+      email,
+      phone,
+      lead_source_detail: PACE_LEAD_SOURCE,
+      lead_track: track,
+      deal_call_requested: truthy(body.deal_call),
+      page_url: str(body.page_url, 500),
+      referrer: str(body.referrer, 500),
+      utm,
+    },
+  };
+}
+
+/** Submit date in Mountain Time as YYYY-MM-DD (HubSpot date property format). */
+function paceRequestDate(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(now);
+}
+
+/** Mountain Time as "YYYY-MM-DD HH:MM:SS" for the Sheet. */
+export function paceTimestampMt(now = new Date()) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Denver",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+    }).formatToParts(now).map((p) => [p.type, p.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
+}
+
+/** One Sheet row, in PACE_SHEET_COLUMNS order (escaping happens in appendSheetRow). */
+export function paceSheetRow(lead, hubspotSynced, now = new Date()) {
+  return [
+    paceTimestampMt(now), lead.firstname, lead.lastname, lead.email, lead.phone, lead.lead_track,
+    lead.deal_call_requested ? "yes" : "no",
+    lead.utm.utm_source || "", lead.utm.utm_medium || "", lead.utm.utm_campaign || "",
+    lead.utm.utm_content || "", lead.utm.utm_term || "",
+    lead.referrer, lead.page_url, lead.lead_source_detail, hubspotSynced,
+  ];
+}
+
+// Property names follow Lila's build spec (page.md): lead_track,
+// deal_call_requested, lead_source_detail, playbook_requested_at.
+function hubspotProperties(lead, env) {
+  const props = {
+    firstname: lead.firstname,
+    lastname: lead.lastname,
+    email: lead.email,
+    lead_source_detail: lead.lead_source_detail,
+    lead_track: lead.lead_track,
+    deal_call_requested: lead.deal_call_requested ? "true" : "false",
+    playbook_requested_at: paceRequestDate(),
+  };
+  if (lead.phone) props.phone = lead.phone;
+  if (env.HUBSPOT_PACE_LEAD_STATUS) props.hs_lead_status = env.HUBSPOT_PACE_LEAD_STATUS;
+  return props;
+}
+
+/** Create the contact; on 409 (already exists) update it by email. Throws on failure. */
+async function syncPaceLeadToHubSpot(lead, token) {
+  const headers = { authorization: `Bearer ${token}`, "content-type": "application/json" };
+  const properties = hubspotProperties(lead, paceDeps.env);
+  const call = (url, method) =>
+    paceDeps.fetch(url, {
+      method,
+      headers,
+      body: JSON.stringify({ properties }),
+      signal: AbortSignal.timeout(8000),
+    });
+  let res = await call(HUBSPOT_CONTACTS, "POST");
+  if (res.status === 409) {
+    res = await call(`${HUBSPOT_CONTACTS}/${encodeURIComponent(lead.email)}?idProperty=email`, "PATCH");
+  }
+  if (!res.ok) throw new Error(`hubspot status ${res.status}`);
+}
+
+async function savePaceFallback(lead, reason) {
+  const line = "PACE_LEAD " + JSON.stringify({ ts: new Date().toISOString(), reason, ...lead });
+  paceDeps.log(line);
+  const file = paceDeps.env.PACE_FALLBACK_FILE;
+  if (file) {
+    try {
+      await paceDeps.appendFile(file, line.slice("PACE_LEAD ".length) + "\n");
+    } catch (err) {
+      paceDeps.log(`pace: fallback file write failed (${err.code || err.message})`);
+    }
+  }
+}
+
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (c) => {
+      size += c.length;
+      if (size > limit) {
+        reject(Object.assign(new Error("too large"), { status: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(c);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+export async function handlePace(req, res) {
+  const wantsJson =
+    String(req.headers["content-type"] || "").includes("application/json") ||
+    String(req.headers.accept || "").includes("application/json");
+  const reply = (status, payload) => {
+    if (wantsJson) {
+      send(res, status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, JSON.stringify(payload));
+    } else if (payload.ok) {
+      send(res, 303, { location: payload.redirect, "cache-control": "no-store" }, "");
+    } else {
+      send(res, 303, { location: `/pace/?error=${encodeURIComponent(payload.field || "form")}#form`, "cache-control": "no-store" }, "");
+    }
+  };
+
+  if (req.method !== "POST") {
+    send(res, 405, { allow: "POST", "content-type": "text/plain; charset=utf-8" }, "Method Not Allowed");
+    return;
+  }
+
+  let body;
+  try {
+    const raw = await readBody(req, PACE_MAX_BODY);
+    body = wantsJson && raw.trim().startsWith("{")
+      ? JSON.parse(raw)
+      : Object.fromEntries(new URLSearchParams(raw));
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("bad body");
+  } catch (err) {
+    reply(err.status || 400, { ok: false, field: "form", error: "Could not read the form. Please try again." });
+    return;
+  }
+
+  // Honeypot: real visitors never see or fill this field. Pretend success.
+  if (str(body.company_website, 200)) {
+    reply(200, { ok: true, redirect: "/pace/thanks/" });
+    return;
+  }
+
+  if (paceRateLimited(clientIp(req))) {
+    reply(429, { ok: false, field: "form", error: "Too many submissions. Please wait a few minutes and try again." });
+    return;
+  }
+
+  const { lead, field, error } = validatePaceLead(body);
+  if (!lead) {
+    reply(400, { ok: false, field, error });
+    return;
+  }
+
+  const redirect = `/pace/thanks/?track=${lead.lead_track}` + (lead.deal_call_requested ? "&deal=1" : "");
+  const env = paceDeps.env;
+  const token = env.HUBSPOT_PACE_TOKEN;
+  const status = { sheet: "ok", hubspot: token ? "no" : "skipped" };
+  const reasonOf = (err) => (err.name === "TimeoutError" ? "timeout" : err.message);
+
+  // 1. Sheet first (source of truth).
+  let sheetRange = "";
+  try {
+    sheetRange = await appendSheetRow(paceDeps, paceSheetRow(lead, token ? "pending" : "no"));
+  } catch (err) {
+    status.sheet = "fail";
+    status.sheet_reason = reasonOf(err);
+  }
+
+  // 2. HubSpot second, only when configured.
+  if (token) {
+    try {
+      await syncPaceLeadToHubSpot(lead, token);
+      status.hubspot = "yes";
+    } catch (err) {
+      status.hubspot_reason = err.name === "TimeoutError" ? "hubspot-timeout" : err.message;
+    }
+    const cell = status.sheet === "ok" && lastCellOf(sheetRange);
+    if (cell) {
+      try {
+        await updateSheetRange(paceDeps, cell, [status.hubspot]);
+      } catch (err) {
+        paceDeps.log(`pace: hubspot_synced cell update failed (${reasonOf(err)})`);
+      }
+    }
+  }
+
+  // 3. No Sheet row means the log line is the record.
+  if (status.sheet !== "ok") {
+    await savePaceFallback({ ...lead, hubspot_synced: status.hubspot === "yes" ? "yes" : "no" }, status.sheet_reason);
+  }
+  reply(200, { ok: true, redirect });
+
+  // 4. After the reply: confirmation email, then one summary line.
+  const job = sendPaceEmail(paceDeps, lead)
+    .catch((err) => ({ email_sent: "no", email_reason: err.message }))
+    .then((mail) => {
+      const extra = [status.sheet_reason && `sheet_reason="${status.sheet_reason}"`, status.hubspot_reason && `hubspot_reason="${status.hubspot_reason}"`, mail.email_reason && `email_reason="${mail.email_reason}"`]
+        .filter(Boolean).join(" ");
+      paceDeps.log(
+        `pace: lead sheet=${status.sheet} hubspot=${status.hubspot} email_sent=${mail.email_sent} ` +
+          `track=${lead.lead_track} deal_call=${lead.deal_call_requested} phone=${maskPhone(lead.phone) || "none"}` +
+          (extra ? " " + extra : ""),
+      );
+    })
+    .finally(() => paceBackground.delete(job));
+  paceBackground.add(job);
 }
 
 export function handleRequest(req, res) {
@@ -164,6 +500,13 @@ export function handleRequest(req, res) {
     return;
   }
 
+  if (url.pathname === "/api/pace") {
+    handlePace(req, res).catch(() => {
+      if (!res.headersSent) send(res, 500, { "content-type": "text/plain; charset=utf-8" }, "Server Error");
+    });
+    return;
+  }
+
   if (req.method !== "GET" && req.method !== "HEAD") {
     send(res, 405, { allow: "GET, HEAD" }, "Method Not Allowed");
     return;
@@ -177,6 +520,9 @@ export function handleRequest(req, res) {
       "cache-control": ext === ".html" ? "public, max-age=0, s-maxage=300" : "public, max-age=86400",
       "x-content-type-options": "nosniff",
     };
+    if (url.pathname === "/pace" || url.pathname.startsWith("/pace/")) {
+      headers["x-robots-tag"] = "noindex, nofollow";
+    }
     if (req.method === "HEAD") {
       send(res, 200, headers, "");
       return;
