@@ -23,6 +23,7 @@ Plain code, no AI per send. Off unless `PACE_WELCOME_ENABLED` is exactly `true`.
 | Q `welcome_sent_at` | MT send time `YYYY-MM-DD HH:MM:SS`; `claim:<instance>:<ms>` while sending; `failed:<status>` after 3 Gmail errors |
 | R `welcome_message_id` | Gmail message id |
 | Q1, R1 | Header names, written once if both are blank. If they hold anything else the poller stops (`header-mismatch`). |
+| S1 | Cycle lock: `claim:<instance>:<ms>` while one process runs a send cycle, blank otherwise. Do not type in it. |
 | T1 | `PAUSE` (any case) stops all sends within 30 s |
 
 ## Who gets an email
@@ -39,7 +40,18 @@ existing signups are protected. Missing or unparsable value: nothing is sent
 
 ## At most once
 
-Claim Q, wait 1.5 s, re-read Q (and T1). Only if the claim is still ours, send. On success write Q
+**Run the web service as a single Render instance.** The S1 cycle lock is the safety net if two
+processes overlap (for example during a deploy). A cycle that has rows to send first checks S1:
+empty (or our own claim) is free; a foreign `claim:` newer than 3 min means skip the cycle
+(`cycle-lock-held`); a `claim:` older than 3 min is treated as free (`stale-cycle-lock`, that
+process is assumed dead); anything else is never overwritten and the cycle is skipped
+(`cycle-lock-mismatch`). Then write our claim to S1, wait 1.5 s, re-read the Sheet; only if S1
+is exactly our claim does the cycle go on (else `cycle-lock-lost`). S1 is re-checked before each
+row, no new row starts after 90 s, and S1 is cleared at the end (also after PAUSE or a cap stop)
+only if it still holds our claim. Idle cycles never write S1.
+
+Per row: re-read Q right before claiming; if it is not empty (another claim or a sent mark), skip
+(`claim-lost`) without writing. Then claim Q, wait 1.5 s, re-read Q (and T1). Only if the claim is still ours, send. On success write Q
 and R (5 tries with backoff; if all fail, log `sent-but-unmarked` and never resend in this process;
 the claim stays in Q so no other process sends either). Gmail non-2xx: clear Q and retry on later
 cycles, 3 attempts total, then `failed:<status>`. Timeout or network error: leave the claim, log
@@ -56,7 +68,7 @@ Logs never hold names, phones or full emails (`j***@example.com`).
 | `PACE_WELCOME_FROM_MT` | Cutover, MT `YYYY-MM-DD HH:MM:SS` |
 | `PACE_WELCOME_GMAIL_CLIENT_ID` | OAuth client id (RQF Google project) |
 | `PACE_WELCOME_GMAIL_CLIENT_SECRET` | OAuth client secret |
-| `PACE_WELCOME_GMAIL_REFRESH_TOKEN` | connor@ refresh token, `gmail.send` scope |
+| `PACE_WELCOME_GMAIL_REFRESH_TOKEN` | connor@ refresh token, `gmail.send` and `gmail.metadata` scopes |
 | `PACE_SHEET_ID`, `GOOGLE_SA_JSON`, `PACE_SHEET_RANGE` | Existing Sheet settings, reused |
 
 `PACE_EMAIL_ENABLED` and `GMAIL_*` no longer do anything.
