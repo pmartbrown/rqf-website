@@ -71,7 +71,7 @@ PACE_CSS = '''<style>
 .pfoot p{margin:0 0 8px}
 .pfoot a{text-decoration:underline}
 body{background:var(--deep)}
-@media(max-width:560px){.wrap{padding:0 18px}.pform{padding:20px 18px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
+@media(max-width:560px){.wrap{padding:0 18px}.pacehero{padding:2px 0 24px}.pacehero .grid{row-gap:4px}.pacehero .sub{margin-top:6px}.when2{margin-top:6px}.pform{padding:20px 18px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
 </style>
 '''
 
@@ -165,7 +165,7 @@ pace = head('Free Transactional Funding Playbook + Live Morby Method Call | Real
       <label><input type="radio" name="track" value="borrower" checked>Fund my deals</label>
       <label><input type="radio" name="track" value="funder">Earn by funding or referring deals</label>
     </div>
-    <label class="dealbox"><input type="checkbox" name="deal_call" value="1"> <span>I have a deal that needs escrow protected or transactional funding, or I know someone who does. Set up a call to discuss the deal.</span></label>
+    <label class="dealbox"><input type="checkbox" name="deal_call" value="1"> <span>I have a deal now</span></label>
     <div class="hp" aria-hidden="true"><label>Company website <input name="company_website" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="page_url" value=""><input type="hidden" name="referrer" value="">
     <input type="hidden" name="utm_source" value=""><input type="hidden" name="utm_medium" value=""><input type="hidden" name="utm_campaign" value=""><input type="hidden" name="utm_term" value=""><input type="hidden" name="utm_content" value="">
@@ -298,7 +298,8 @@ assert 'name="intent"' not in pace
 assert 'Fund my deals' in pace
 assert 'Earn by funding or referring deals' in pace
 assert 'Earn on referrals' not in pace
-assert 'I have a deal that needs escrow protected or transactional funding' in pace
+assert 'I have a deal now' in pace
+assert 'I have a deal that needs escrow protected or transactional funding' not in pace
 assert 'Phone (optional)' in pace
 assert 'we\'ll reach out' not in (pace + thanks).lower()
 assert 'check your email' not in (pace + thanks).lower()
