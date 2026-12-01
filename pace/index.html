@@ -282,7 +282,9 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 .pform{background:#fff;border-radius:24px;padding:26px;box-shadow:0 50px 110px -30px rgba(0,0,0,.75);color:var(--ink)}
 .pform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pform .fld input{font-family:'Inter',sans-serif;font-weight:500;font-size:16px;padding:11px 12px}
-.pform .pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.pform .pills{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}
+.dealbox{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#54524b;margin:8px 0 0;cursor:pointer;line-height:1.45}
+.dealbox input{width:18px;height:18px;margin-top:2px;accent-color:var(--orange-d);flex:none}
 .pform .pills label{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);border-radius:12px;padding:9px 6px;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;min-height:44px;background:#fff}
 .pform .pills input{position:absolute;opacity:0;pointer-events:none}
 .pform .pills label:has(input:checked){border-color:var(--orange);background:#fff7ea}
@@ -325,19 +327,23 @@ body{background:var(--deep)}
     <div class="ferr" id="ferr" role="alert"></div>
     <div class="row2">
       <div class="fld"><label for="p_first">First name</label><div class="inwrap"><input id="p_first" name="firstname" autocomplete="given-name" required maxlength="60"></div></div>
+      <div class="fld"><label for="p_last">Last name</label><div class="inwrap"><input id="p_last" name="lastname" autocomplete="family-name" required maxlength="60"></div></div>
+    </div>
+    <div class="row2">
       <div class="fld"><label for="p_email">Email</label><div class="inwrap"><input id="p_email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div></div>
+      <div class="fld"><label for="p_phone">Phone (optional)</label><div class="inwrap"><input id="p_phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40"></div></div>
     </div>
     <div class="q">I want to...</div>
     <div class="pills" role="radiogroup">
-      <label><input type="radio" name="intent" value="borrower" checked>Fund my deals</label>
-      <label><input type="radio" name="intent" value="deal_now">I have a deal now</label>
-      <label><input type="radio" name="intent" value="funder">Earn on referrals</label>
+      <label><input type="radio" name="track" value="borrower" checked>Fund my deals</label>
+      <label><input type="radio" name="track" value="funder">Earn by funding or referring deals</label>
     </div>
+    <label class="dealbox"><input type="checkbox" name="deal_call" value="1"> <span>I have a deal that needs escrow protected or transactional funding, or I know someone who does. Set up a call to discuss the deal.</span></label>
     <div class="hp" aria-hidden="true"><label>Company website <input name="company_website" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="page_url" value=""><input type="hidden" name="referrer" value="">
     <input type="hidden" name="utm_source" value=""><input type="hidden" name="utm_medium" value=""><input type="hidden" name="utm_campaign" value=""><input type="hidden" name="utm_term" value=""><input type="hidden" name="utm_content" value="">
     <button class="btn" type="submit" id="p_submit">Get the Playbook + my seat</button>
-    <p class="consent">By signing up, you agree to get emails from Real Quick Funds about funding and this call. Unsubscribe any time. <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></p>
+    <p class="consent">By signing up, you agree to get emails from Real Quick Funds about funding and this call. Unsubscribe any time. <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a>.<span id="p_phone_consent" hidden> Because you shared your phone number, you agree Real Quick Funds may contact you at that number about your request.</span></p>
   </form>
   <div class="affil" role="note">
     <p><strong>Not affiliated with Pace Morby.</strong> Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies. This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.</p>
@@ -366,22 +372,25 @@ body{background:var(--deep)}
   var q=new URLSearchParams(location.search);
   f.page_url.value=location.href.split('#')[0];f.referrer.value=(document.referrer||'').slice(0,500);
   ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){if(q.get(k))f[k].value=q.get(k).slice(0,200)});
-  var MSG={firstname:'Please enter your first name.',email:'Please enter a valid email.',intent:'Please choose what you want to do.',track:'Please choose what you want to do.',form:'Something went wrong. Please try again.'};
+  var MSG={firstname:'Please enter your first name.',lastname:'Please enter your last name.',email:'Please enter a valid email.',phone:'Please enter a valid phone number, or leave it blank.',track:'Please choose what you want to do.',form:'Something went wrong. Please try again.'};
   function show(m){err.textContent=m;err.classList.add('on');err.scrollIntoView({block:'center',behavior:'smooth'})}
   if(q.get('error'))show(MSG[q.get('error')]||MSG.form);
+  var phone=f.phone,pc=document.getElementById('p_phone_consent');
+  phone.addEventListener('input',function(){pc.hidden=!phone.value.trim()});
   f.addEventListener('submit',function(e){
     e.preventDefault();err.classList.remove('on');
     if(!f.firstname.value.trim())return show(MSG.firstname);
+    if(!f.lastname.value.trim())return show(MSG.lastname);
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim()))return show(MSG.email);
-    var intent=f.querySelector('input[name=intent]:checked');
-    if(!intent)return show(MSG.intent);
-    var data={};new FormData(f).forEach(function(v,k){data[k]=v});
-    var track=intent.value==='funder'?'funder':'borrower';
+    var d=phone.value.replace(/\D/g,'');if(phone.value.trim()&&(d.length<7||d.length>15))return show(MSG.phone);
+    var t=f.querySelector('input[name=track]:checked');
+    if(!t)return show(MSG.track);
+    var data={};new FormData(f).forEach(function(v,k){data[k]=v});data.deal_call=f.deal_call.checked;
     btn.disabled=true;btn.textContent='Sending...';
     fetch('/api/pace',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
       .then(function(r){return r.json()})
       .then(function(j){
-        if(j.ok){if(window.gtag)gtag('event','generate_lead',{lead_source:'pace-burner-2026-12-01',lead_track:track,lead_intent:intent.value});location.href=j.redirect||'/pace/thanks/';return}
+        if(j.ok){if(window.gtag)gtag('event','generate_lead',{lead_source:'pace-burner-2026-12-01',lead_track:t.value,lead_deal_call:f.deal_call.checked});location.href=j.redirect||'/pace/thanks/';return}
         show(j.error||MSG.form);btn.disabled=false;btn.textContent=LABEL;
       })
       .catch(function(){show('We could not reach our server. Please check your connection and try again.');btn.disabled=false;btn.textContent=LABEL});

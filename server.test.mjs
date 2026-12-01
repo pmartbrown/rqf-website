@@ -122,7 +122,11 @@ test("HTTP: 410 spam, 200 real pages, 404 unknown, sitemap preserved", async () 
     assert.doesNotMatch(pace.body + thanks.body, /meetings-na2\.hubspot\.com/);
     assert.doesNotMatch(pace.body + thanks.body, /id="dealcall"|id="booksmall"|Get Funding|Skool Community|Same day decisions/);
     assert.match(pace.body, /name="referrer"/);
-    assert.match(pace.body, /name="intent"/);
+    assert.match(pace.body, /name="track"/);
+    assert.match(pace.body, /name="lastname"/);
+    assert.match(pace.body, /name="phone"/);
+    assert.match(pace.body, /name="deal_call"/);
+    assert.doesNotMatch(pace.body, /name="intent"/);
     assert.match(pace.body, /<nav><div class="wrap nav-in"><a class="brand"/);
     assert.doesNotMatch(pace.body, /<div class="nav-links"/);
     assert.match(pace.body, /Get the Playbook \+ my seat/);
@@ -498,32 +502,27 @@ test("/api/pace: missing email is rejected", async () => {
   assert.equal(h.calls.length, 0);
 });
 
-test("/api/pace: first name and email are required; last name is optional; a single name field still works", async () => {
+test("/api/pace: first and last name are required; a single name field still works", async () => {
   const h = paceHarness();
   await withServer(async (port) => {
     const noFirst = await post(port, "/api/pace", { ...VALID, firstname: "" });
     assert.equal(noFirst.status, 400);
     assert.equal(noFirst.json.field, "firstname");
     const noLast = await post(port, "/api/pace", { ...VALID, lastname: " ", email: "nolast@example.com" });
-    assert.equal(noLast.status, 200);
+    assert.equal(noLast.status, 400);
+    assert.equal(noLast.json.field, "lastname");
     const bad = await post(port, "/api/pace", { ...VALID, phone: "12" });
     assert.equal(bad.status, 400);
     assert.equal(bad.json.field, "phone");
-    const twoWord = await post(port, "/api/pace", { ...VALID, firstname: "Sam Lee", lastname: "", email: "samlee@example.com" });
-    assert.equal(twoWord.status, 200);
     const { firstname, lastname, ...rest } = VALID;
     const single = await post(port, "/api/pace", { ...rest, name: "Sam Lee", email: "single@example.com" });
     assert.equal(single.status, 200);
     await _paceIdle();
   });
   const rows = h.of("append");
-  assert.equal(rows.length, 3);
-  assert.equal(rows[0].body.values[0][1], "Jane");
-  assert.equal(rows[0].body.values[0][2], "");
-  assert.equal(rows[1].body.values[0][1], "Sam");
-  assert.equal(rows[1].body.values[0][2], "Lee");
-  assert.equal(rows[2].body.values[0][1], "Sam");
-  assert.equal(rows[2].body.values[0][2], "Lee");
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].body.values[0][1], "Sam");
+  assert.equal(rows[0].body.values[0][2], "Lee");
 });
 
 test("/api/pace: missing or invalid track is rejected", async () => {
@@ -543,7 +542,7 @@ test("/api/pace: missing or invalid track is rejected", async () => {
 test("/api/pace: intent maps to track and deal_call; invalid intent is rejected", async () => {
   const h = paceHarness();
   await withServer(async (port) => {
-    const base = { firstname: "Jane", email: "intent@example.com" };
+    const base = { firstname: "Jane", lastname: "Q Investor", email: "intent@example.com" };
     const borrower = await post(port, "/api/pace", { ...base, email: "borrower@example.com", intent: "borrower" });
     assert.equal(borrower.status, 200);
     assert.equal(borrower.json.redirect, "/pace/thanks/?first=Jane&track=borrower");

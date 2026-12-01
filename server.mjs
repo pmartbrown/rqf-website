@@ -247,18 +247,10 @@ export function maskPhone(phone) {
 
 /** Returns { lead } or { error, field }. */
 export function validatePaceLead(body) {
-  // The page sends firstname + email. A single "name" field still works,
-  // and a two-word First name is split into lastname when lastname is blank.
+  // The page sends firstname + lastname; a single "name" field still works.
   const [nameFirst = "", ...nameRest] = str(body.name, 120).split(/\s+/);
-  let firstname = str(body.firstname, 60) || nameFirst;
-  let lastname = str(body.lastname, 60) || nameRest.join(" ");
-  if (!lastname) {
-    const parts = firstname.split(/\s+/).filter(Boolean);
-    if (parts.length >= 2) {
-      firstname = parts[0].slice(0, 60);
-      lastname = parts.slice(1).join(" ").slice(0, 60);
-    }
-  }
+  const firstname = str(body.firstname, 60) || nameFirst;
+  const lastname = str(body.lastname, 60) || nameRest.join(" ");
   const email = str(body.email, 254).toLowerCase();
   const phone = str(body.phone, 40);
   const intent = str(body.intent, 20).toLowerCase();
@@ -282,6 +274,7 @@ export function validatePaceLead(body) {
     deal_call = truthy(body.deal_call);
   }
   if (!firstname) return { field: "firstname", error: "Please enter your first name." };
+  if (!lastname) return { field: "lastname", error: "Please enter your last name." };
   if (!email) return { field: "email", error: "Please enter your email." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { field: "email", error: "Please enter a valid email." };
@@ -344,13 +337,13 @@ export function paceSheetRow(lead, hubspotSynced, now = new Date()) {
 function hubspotProperties(lead, env) {
   const props = {
     firstname: lead.firstname,
+    lastname: lead.lastname,
     email: lead.email,
     lead_source_detail: lead.lead_source_detail,
     lead_track: lead.lead_track,
     deal_call_requested: lead.deal_call_requested ? "true" : "false",
     playbook_requested_at: paceRequestDate(),
   };
-  if (lead.lastname) props.lastname = lead.lastname;
   if (lead.phone) props.phone = lead.phone;
   if (env.HUBSPOT_PACE_LEAD_STATUS) props.hs_lead_status = env.HUBSPOT_PACE_LEAD_STATUS;
   return props;
