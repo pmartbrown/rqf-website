@@ -71,6 +71,7 @@ const MIME = {
   ".woff2": "font/woff2",
   ".map": "application/json",
   ".pdf": "application/pdf",
+  ".ics": "text/calendar; charset=utf-8",
 };
 
 export function isGone(url) {
@@ -159,7 +160,7 @@ function send(res, status, headers, body) {
 // That fallback line is the only place a full phone number is ever logged.
 // ---------------------------------------------------------------------------
 
-export const PACE_LEAD_SOURCE = "pace-call-2026-12-01";
+export const PACE_LEAD_SOURCE = "pace-burner-2026-12-01";
 const PACE_TRACKS = new Set(["borrower", "funder"]);
 const PACE_MAX_BODY = 16 * 1024;
 const PACE_RATE_LIMIT = 8;
@@ -217,11 +218,15 @@ export function maskPhone(phone) {
 
 /** Returns { lead } or { error, field }. */
 export function validatePaceLead(body) {
-  const name = str(body.name, 120);
+  // The page sends firstname + lastname; a single "name" field still works.
+  const [nameFirst = "", ...nameRest] = str(body.name, 120).split(/\s+/);
+  const firstname = str(body.firstname, 60) || nameFirst;
+  const lastname = str(body.lastname, 60) || nameRest.join(" ");
   const email = str(body.email, 254).toLowerCase();
   const phone = str(body.phone, 40);
   const track = str(body.track, 20).toLowerCase();
-  if (!name) return { field: "name", error: "Please enter your name." };
+  if (!firstname) return { field: "firstname", error: "Please enter your first name." };
+  if (!lastname) return { field: "lastname", error: "Please enter your last name." };
   if (!email) return { field: "email", error: "Please enter your email." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { field: "email", error: "Please enter a valid email." };
@@ -233,7 +238,6 @@ export function validatePaceLead(body) {
   if (!PACE_TRACKS.has(track)) {
     return { field: "track", error: "Please choose how you want to work with us." };
   }
-  const [firstname, ...rest] = name.split(/\s+/);
   const utm = {};
   for (const k of PACE_UTM_KEYS) {
     const v = str(body[k], 200);
@@ -242,10 +246,10 @@ export function validatePaceLead(body) {
   return {
     lead: {
       firstname,
-      lastname: rest.join(" "),
+      lastname,
       email,
       phone,
-      lead_source: PACE_LEAD_SOURCE,
+      lead_source_detail: PACE_LEAD_SOURCE,
       lead_track: track,
       deal_call_requested: truthy(body.deal_call),
       page_url: str(body.page_url, 500),
@@ -254,14 +258,22 @@ export function validatePaceLead(body) {
   };
 }
 
+/** Submit date in Mountain Time as YYYY-MM-DD (HubSpot date property format). */
+function paceRequestDate(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(now);
+}
+
+// Property names follow Lila's build spec (page.md): lead_track,
+// deal_call_requested, lead_source_detail, playbook_requested_at.
 function hubspotProperties(lead, env) {
   const props = {
     firstname: lead.firstname,
     lastname: lead.lastname,
     email: lead.email,
-    lead_source: lead.lead_source,
+    lead_source_detail: lead.lead_source_detail,
     lead_track: lead.lead_track,
     deal_call_requested: lead.deal_call_requested ? "true" : "false",
+    playbook_requested_at: paceRequestDate(),
   };
   if (lead.phone) props.phone = lead.phone;
   if (env.HUBSPOT_PACE_LEAD_STATUS) props.hs_lead_status = env.HUBSPOT_PACE_LEAD_STATUS;
@@ -365,7 +377,7 @@ export async function handlePace(req, res) {
     return;
   }
 
-  const redirect = lead.deal_call_requested ? "/pace/thanks/?deal=1" : "/pace/thanks/";
+  const redirect = `/pace/thanks/?track=${lead.lead_track}` + (lead.deal_call_requested ? "&deal=1" : "");
   const token = paceDeps.env.HUBSPOT_PACE_TOKEN;
   if (!token) {
     await savePaceFallback(lead, "no-token");

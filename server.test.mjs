@@ -114,9 +114,18 @@ test("HTTP: 410 spam, 200 real pages, 404 unknown, sitemap preserved", async () 
     assert.equal(thanks.status, 200);
     assert.match(thanks.robots, /noindex/);
 
+    assert.doesNotMatch(pace.body + thanks.body, /PACE_|TODO-LILA|—/);
+    assert.match(thanks.body, /https:\/\/meet\.google\.com\/utv-sqhb-rbj/);
+    assert.match(thanks.body, /https:\/\/meetings-na2\.hubspot\.com\/justin-pilakka/);
+
     const pdf = await get("/pace/transactional-funding-playbook.pdf");
     assert.equal(pdf.status, 200);
     assert.match(pdf.type, /application\/pdf/);
+
+    const ics = await get("/pace/live-call.ics");
+    assert.equal(ics.status, 200);
+    assert.match(ics.type, /text\/calendar/);
+    assert.match(ics.body, /DTSTART:20261202T010000Z/);
 
     assert.doesNotMatch(sitemap.body, /\/pace/);
   } finally {
@@ -190,7 +199,8 @@ function paceHarness({ token = "test-token", respond } = {}) {
 }
 
 const VALID = {
-  name: "Jane Q Investor",
+  firstname: "Jane",
+  lastname: "Q Investor",
   email: "Jane@Example.com",
   phone: "(801) 555-0199",
   track: "borrower",
@@ -206,7 +216,7 @@ test("/api/pace: valid lead creates HubSpot contact and never logs the full phon
   await withServer(async (port) => {
     const r = await post(port, "/api/pace", VALID);
     assert.equal(r.status, 200);
-    assert.deepEqual(r.json, { ok: true, redirect: "/pace/thanks/?deal=1" });
+    assert.deepEqual(r.json, { ok: true, redirect: "/pace/thanks/?track=borrower&deal=1" });
   });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "https://api.hubapi.com/crm/v3/objects/contacts");
@@ -217,10 +227,12 @@ test("/api/pace: valid lead creates HubSpot contact and never logs the full phon
     lastname: "Q Investor",
     email: "jane@example.com",
     phone: "(801) 555-0199",
-    lead_source: "pace-call-2026-12-01",
+    lead_source_detail: "pace-burner-2026-12-01",
     lead_track: "borrower",
     deal_call_requested: "true",
+    playbook_requested_at: calls[0].body.properties.playbook_requested_at,
   });
+  assert.match(calls[0].body.properties.playbook_requested_at, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(logs.every((l) => !l.includes("555-0199") && !l.startsWith("PACE_LEAD")));
   assert.equal(maskPhone(VALID.phone), "***99");
 });
@@ -230,7 +242,7 @@ test("/api/pace: existing contact (409) is updated by email", async () => {
   await withServer(async (port) => {
     const r = await post(port, "/api/pace", { ...VALID, track: "funder", deal_call: "" });
     assert.equal(r.status, 200);
-    assert.equal(r.json.redirect, "/pace/thanks/");
+    assert.equal(r.json.redirect, "/pace/thanks/?track=funder");
   });
   assert.equal(calls.length, 2);
   assert.equal(calls[1].init.method, "PATCH");
@@ -251,6 +263,24 @@ test("/api/pace: missing email is rejected", async () => {
     assert.equal(bad.json.field, "email");
   });
   assert.equal(calls.length, 0);
+});
+
+test("/api/pace: first and last name are required; a single name field still works", async () => {
+  const { calls } = paceHarness();
+  await withServer(async (port) => {
+    const noFirst = await post(port, "/api/pace", { ...VALID, firstname: "" });
+    assert.equal(noFirst.status, 400);
+    assert.equal(noFirst.json.field, "firstname");
+    const noLast = await post(port, "/api/pace", { ...VALID, lastname: " " });
+    assert.equal(noLast.status, 400);
+    assert.equal(noLast.json.field, "lastname");
+    const { firstname, lastname, ...rest } = VALID;
+    const single = await post(port, "/api/pace", { ...rest, name: "Sam Lee" });
+    assert.equal(single.status, 200);
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].body.properties.firstname, "Sam");
+  assert.equal(calls[0].body.properties.lastname, "Lee");
 });
 
 test("/api/pace: missing or invalid track is rejected", async () => {
@@ -318,7 +348,7 @@ test("/api/pace: no-JS form post redirects; GET is 405; rate limit returns 429",
   await withServer(async (port) => {
     const ok = await post(port, "/api/pace", { ...VALID, deal_call: "" }, { json: false });
     assert.equal(ok.status, 303);
-    assert.equal(ok.headers.location, "/pace/thanks/");
+    assert.equal(ok.headers.location, "/pace/thanks/?track=borrower");
 
     const bad = await post(port, "/api/pace", { ...VALID, track: "" }, { json: false });
     assert.equal(bad.status, 303);

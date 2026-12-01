@@ -264,17 +264,26 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 </style>
 <style>
 .pacehero{padding:48px 0 56px}
-.pacehero .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:start}
-@media(max-width:900px){.pacehero .grid{grid-template-columns:1fr;gap:28px}}
-.gifts{display:grid;gap:12px;margin-top:22px}
+.pacehero .grid{display:grid;grid-template-columns:1.05fr 1fr;grid-template-areas:"intro form" "gifts form";column-gap:48px;align-items:start}
+.pacehero .intro{grid-area:intro}.pacehero .gifts{grid-area:gifts}.pacehero .pform{grid-area:form}
+@media(max-width:900px){.pacehero .grid{grid-template-columns:1fr;grid-template-areas:"intro" "form" "gifts";row-gap:24px}}
+.pacehero h1{font-size:clamp(30px,4.6vw,50px)}
+.pacehero .sub{margin:18px 0 0;max-width:560px}
+.gifts{display:grid;gap:12px;margin-top:22px;align-content:start}
+@media(max-width:900px){.gifts{margin-top:0}}
 .gift{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 18px}
 .gift .n{flex:none;width:34px;height:34px;border-radius:10px;background:var(--orange);color:#141311;font-family:var(--disp);font-weight:800;display:flex;align-items:center;justify-content:center}
 .gift h3{font-family:var(--disp);font-size:17px;color:#fff;font-weight:800;line-height:1.3}
-.gift p{font-size:14px;color:#b3b1a9;margin-top:2px}
-.ph{background:#fff2df;color:#8a4b00;border:1px dashed #e07f00;border-radius:6px;padding:0 6px;font-family:var(--mono);font-size:.85em;white-space:nowrap}
+.gift p{font-size:14.5px;color:#b3b1a9;margin-top:4px}
+.gift p.when{color:#fff;font-weight:600}
+.gift ul{margin:8px 0 0 18px;padding:0;font-size:14.5px;color:#b3b1a9}
+.gift li{margin:4px 0}
+.proof{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.proof span{font-size:13px;color:#fff;background:rgba(244,158,12,.14);border:1px solid rgba(244,158,12,.4);border-radius:999px;padding:5px 11px;font-weight:600}
 .pform{background:#fff;border-radius:24px;padding:26px;box-shadow:0 50px 110px -30px rgba(0,0,0,.75);color:var(--ink)}
-.pform h2{font-family:var(--disp);font-size:22px;font-weight:800;line-height:1.2}
-.pform .msub{font-size:14px;color:var(--mut);margin:4px 0 16px}
+.pform h2{font-family:var(--disp);font-size:22px;font-weight:800;line-height:1.2;margin-bottom:14px}
+.pform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:380px){.pform .row2{grid-template-columns:1fr;gap:0}}
 .pform .fld input{font-family:'Inter',sans-serif;font-weight:500;font-size:16px;padding:11px 12px}
 .pform fieldset{border:0;margin:6px 0 12px}
 .pform legend{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:6px}
@@ -290,17 +299,14 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 .ferr{display:none;background:#fdecec;color:#a02020;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 .ferr.on{display:block}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
-.offer{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;max-width:1080px}
-@media(max-width:900px){.offer{grid-template-columns:1fr 1fr}}
-@media(max-width:480px){.offer{grid-template-columns:1fr}}
-.offer div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.offer b{font-family:var(--disp);display:block}
-.offer span{font-size:13.5px;color:#54524b}
-.todo{font-size:12px;color:#8a4b00;font-family:var(--mono)}
 .tybox{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;max-width:760px;margin-top:16px;box-shadow:0 20px 50px -30px rgba(21,20,18,.25)}
 .tybox h2{margin:0 0 6px!important}
 .tybox .btn{margin-top:14px}
-@media(max-width:560px){.wrap{padding:0 18px}.pform{padding:20px 18px}.pacehero{padding:30px 0 40px}.ctaband{padding:36px 22px}}
+.tybox .when{font-weight:600;color:var(--ink)}
+.cal{font-size:14px;color:var(--mut);margin-top:12px}
+.cal a{text-decoration:underline}
+.lastline{margin-top:28px;color:var(--mut)}
+@media(max-width:560px){.wrap{padding:0 18px}.pform{padding:20px 18px}.pacehero{padding:30px 0 40px}.ctaband{padding:36px 22px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -312,19 +318,21 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
   <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal()">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
 </div></nav>
 <header class="pagehero"><div class="wrap">
-  <div class="k" style="color:var(--orange)">You're in</div>
-  <h1>Your gifts are <span class="grad">ready.</span></h1>
-  <p class="sub" style="max-width:640px">Download the playbook below and save the link for tonight's live Morby method call.</p>
+  <h1>You're in. Here are <span class="grad">both gifts.</span></h1>
 </div></header>
 <div class="content"><div class="wrap">
-<div class="tybox"><h2>1. The Transactional Funding Playbook</h2><p>Your free PDF guide to funding creative deals with no money of your own.</p>
-<a class="btn" href="../transactional-funding-playbook.pdf" download>Download the playbook (PDF)</a></div>
-<div class="tybox"><h2>2. Tonight's live Morby method call</h2><p>Tonight at <span class="ph" data-placeholder="PACE_CALL_TIME">PACE_CALL_TIME</span>. Add it to your calendar and bring your deal questions.</p>
-<a class="btn btn-dark" href="PACE_CALL_LINK" target="_blank" rel="noopener" data-placeholder="PACE_CALL_LINK">Join the live call</a></div>
-<div class="tybox" id="dealcall" hidden><h2>3. Book your deal call</h2><p>You told us you have a deal that needs escrow protected or transactional funding. Pick a time and we'll go through it with you.</p>
-<a class="btn" href="PACE_BOOKING_URL" target="_blank" rel="noopener" data-placeholder="PACE_BOOKING_URL">Book your deal call</a></div>
-<h2>While you wait</h2>
-<p>See how RealQuick Funds funds a <a href="../../double-close/" style="text-decoration:underline">double close</a>, <a href="../../emd/" style="text-decoration:underline">EMD</a>, the <a href="../../stack/" style="text-decoration:underline">Stack Method</a> and the <a href="../../echo/" style="text-decoration:underline">Echo Method</a>, or check numbers with our <a href="../../calculators/" style="text-decoration:underline">calculators</a>.</p>
+<div class="tybox"><h2>The Transactional Funding Playbook</h2>
+<a class="btn" id="pdf_link" href="/pace/transactional-funding-playbook.pdf" target="_blank" rel="noopener">Download the Transactional Funding Playbook</a></div>
+<div class="tybox"><h2>Tonight's live Morby method call</h2><p class="when">Tuesday, December 1 &middot; 6:00 PM MT (8:00 PM ET, 5:00 PM PT)</p>
+<a class="btn btn-dark" id="call_link" href="https://meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Join the call</a>
+<p class="cal">Add to calendar (<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Live%20Morby%20method%20call%20%28Real%20Quick%20Funds%29&dates=20261202T010000Z/20261202T020000Z&details=We%27ll%20walk%20through%20real%20Morby%20method%20deals%20live%3A%20how%20the%20stack%20is%20built%2C%20where%20the%20cash%20to%20close%20comes%20from%20and%20how%20everyone%20gets%20paid.%20Join%3A%20https%3A//meet.google.com/utv-sqhb-rbj&location=https%3A//meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Google</a> / <a href="https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=Live%20Morby%20method%20call%20%28Real%20Quick%20Funds%29&startdt=2026-12-02T01%3A00%3A00Z&enddt=2026-12-02T02%3A00%3A00Z&body=We%27ll%20walk%20through%20real%20Morby%20method%20deals%20live%3A%20how%20the%20stack%20is%20built%2C%20where%20the%20cash%20to%20close%20comes%20from%20and%20how%20everyone%20gets%20paid.%20Join%3A%20https%3A//meet.google.com/utv-sqhb-rbj&location=https%3A//meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Outlook</a> / <a href="/pace/live-call.ics" download>.ics</a>)</p></div>
+<div class="tybox" id="dealcall" hidden><h2>Let's talk about your deal.</h2><p>Pick a time that works and we'll walk through it with you.</p>
+<a class="btn" id="booking_link" href="https://meetings-na2.hubspot.com/justin-pilakka" target="_blank" rel="noopener">Book your deal call</a></div>
+<div class="tybox" data-track="borrower"><p>Got a deal ready now? Submit it at realquickfunds.com. It takes about two minutes.</p>
+<a class="btn" href="https://realquickfunds.com/">Submit a deal</a></div>
+<div class="tybox" data-track="funder"><p>Want to see how our funding partners get paid? Look around the Funding Hub.</p>
+<a class="btn btn-dark" href="https://www.skool.com/fundinghub/about" target="_blank" rel="noopener">Visit the Funding Hub</a></div>
+<p class="lastline">We also emailed you a copy, so you'll have it later.</p>
 </div></div>
 <footer id="contact"><div class="wrap">
   <div class="f-in">
@@ -340,11 +348,17 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 </div></footer>
 </main>
 <script>
-if(new URLSearchParams(location.search).get('deal')==='1')document.getElementById('dealcall').hidden=false;
-</script>
-<script>
-/* Links still set to a placeholder token are disabled so a half-filled page never sends people to a 404. */
-document.querySelectorAll('a[href^="PACE_"]').forEach(function(a){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.style.opacity='.55';a.style.pointerEvents='none';a.title='Link coming soon';});
+(function(){
+  var q=new URLSearchParams(location.search),track=q.get('track');
+  if(q.get('deal')==='1')document.getElementById('dealcall').hidden=false;
+  /* Show the block for their track; if the track is unknown, show both. */
+  if(track==='borrower'||track==='funder')document.querySelectorAll('[data-track]').forEach(function(el){el.hidden=el.getAttribute('data-track')!==track});
+  function ev(name,p){if(window.gtag)gtag('event',name,p||{})}
+  ev('playbook_signup',{lead_track:track||'unknown',deal_call_requested:q.get('deal')==='1'});
+  document.getElementById('pdf_link').addEventListener('click',function(){ev('playbook_pdf_click',{lead_track:track||'unknown'})});
+  document.getElementById('call_link').addEventListener('click',function(){ev('live_call_click',{lead_track:track||'unknown'})});
+  document.getElementById('booking_link').addEventListener('click',function(){ev('deal_call_booking_click',{lead_track:track||'unknown'})});
+})();
 </script>
 <!-- GET FUNDED MODAL -->
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">

@@ -8,7 +8,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GBE4HBBJPZ"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GBE4HBBJPZ');</script>
 <title>Free Transactional Funding Playbook + Live Morby Method Call | RealQuick Funds</title>
-<meta name="description" content="Get the free Transactional Funding Playbook and an invite to tonight's live Morby method call from RealQuick Funds.">
+<meta name="description" content="Get the Transactional Funding Playbook, plus a seat on tonight's live Morby method call.">
 <link rel="icon" type="image/png" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="canonical" href="https://realquickfunds.com/pace/">
@@ -264,17 +264,26 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 </style>
 <style>
 .pacehero{padding:48px 0 56px}
-.pacehero .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:start}
-@media(max-width:900px){.pacehero .grid{grid-template-columns:1fr;gap:28px}}
-.gifts{display:grid;gap:12px;margin-top:22px}
+.pacehero .grid{display:grid;grid-template-columns:1.05fr 1fr;grid-template-areas:"intro form" "gifts form";column-gap:48px;align-items:start}
+.pacehero .intro{grid-area:intro}.pacehero .gifts{grid-area:gifts}.pacehero .pform{grid-area:form}
+@media(max-width:900px){.pacehero .grid{grid-template-columns:1fr;grid-template-areas:"intro" "form" "gifts";row-gap:24px}}
+.pacehero h1{font-size:clamp(30px,4.6vw,50px)}
+.pacehero .sub{margin:18px 0 0;max-width:560px}
+.gifts{display:grid;gap:12px;margin-top:22px;align-content:start}
+@media(max-width:900px){.gifts{margin-top:0}}
 .gift{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 18px}
 .gift .n{flex:none;width:34px;height:34px;border-radius:10px;background:var(--orange);color:#141311;font-family:var(--disp);font-weight:800;display:flex;align-items:center;justify-content:center}
 .gift h3{font-family:var(--disp);font-size:17px;color:#fff;font-weight:800;line-height:1.3}
-.gift p{font-size:14px;color:#b3b1a9;margin-top:2px}
-.ph{background:#fff2df;color:#8a4b00;border:1px dashed #e07f00;border-radius:6px;padding:0 6px;font-family:var(--mono);font-size:.85em;white-space:nowrap}
+.gift p{font-size:14.5px;color:#b3b1a9;margin-top:4px}
+.gift p.when{color:#fff;font-weight:600}
+.gift ul{margin:8px 0 0 18px;padding:0;font-size:14.5px;color:#b3b1a9}
+.gift li{margin:4px 0}
+.proof{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.proof span{font-size:13px;color:#fff;background:rgba(244,158,12,.14);border:1px solid rgba(244,158,12,.4);border-radius:999px;padding:5px 11px;font-weight:600}
 .pform{background:#fff;border-radius:24px;padding:26px;box-shadow:0 50px 110px -30px rgba(0,0,0,.75);color:var(--ink)}
-.pform h2{font-family:var(--disp);font-size:22px;font-weight:800;line-height:1.2}
-.pform .msub{font-size:14px;color:var(--mut);margin:4px 0 16px}
+.pform h2{font-family:var(--disp);font-size:22px;font-weight:800;line-height:1.2;margin-bottom:14px}
+.pform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:380px){.pform .row2{grid-template-columns:1fr;gap:0}}
 .pform .fld input{font-family:'Inter',sans-serif;font-weight:500;font-size:16px;padding:11px 12px}
 .pform fieldset{border:0;margin:6px 0 12px}
 .pform legend{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:6px}
@@ -290,17 +299,14 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 .ferr{display:none;background:#fdecec;color:#a02020;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 .ferr.on{display:block}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
-.offer{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;max-width:1080px}
-@media(max-width:900px){.offer{grid-template-columns:1fr 1fr}}
-@media(max-width:480px){.offer{grid-template-columns:1fr}}
-.offer div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.offer b{font-family:var(--disp);display:block}
-.offer span{font-size:13.5px;color:#54524b}
-.todo{font-size:12px;color:#8a4b00;font-family:var(--mono)}
 .tybox{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;max-width:760px;margin-top:16px;box-shadow:0 20px 50px -30px rgba(21,20,18,.25)}
 .tybox h2{margin:0 0 6px!important}
 .tybox .btn{margin-top:14px}
-@media(max-width:560px){.wrap{padding:0 18px}.pform{padding:20px 18px}.pacehero{padding:30px 0 40px}.ctaband{padding:36px 22px}}
+.tybox .when{font-weight:600;color:var(--ink)}
+.cal{font-size:14px;color:var(--mut);margin-top:12px}
+.cal a{text-decoration:underline}
+.lastline{margin-top:28px;color:var(--mut)}
+@media(max-width:560px){.wrap{padding:0 18px}.pform{padding:20px 18px}.pacehero{padding:30px 0 40px}.ctaband{padding:36px 22px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -312,55 +318,51 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
   <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal()">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
 </div></nav>
 <header class="pagehero pacehero"><div class="wrap"><div class="grid">
-  <div>
-    <div class="k" style="color:var(--orange)">For Pace Morby's community</div>
-    <!-- TODO-LILA: replace hero copy with Lila's final copy from rqf-playbook/page.md -->
-    <h1>Two free gifts to get your next deal <span class="grad">funded.</span></h1>
-    <p class="sub" style="max-width:560px">You heard about RealQuick Funds on Pace's call. Grab the playbook we use to fund creative deals, then join us live tonight to walk through real Morby method deals.</p>
-    <div class="gifts">
-      <div class="gift"><div class="n">1</div><div><h3>The Transactional Funding Playbook (PDF)</h3><p>How double closes, EMD funding, the Stack Method and the Echo Method get funded, step by step, with no money of your own.</p></div></div>
-      <div class="gift"><div class="n">2</div><div><h3>Invite to tonight's live Morby method call</h3><p>Tonight at <span class="ph" data-placeholder="PACE_CALL_TIME">PACE_CALL_TIME</span>. Bring your deal questions. The link arrives on the next page.</p></div></div>
-    </div>
-    <p class="micro">Same-day decisions on most deals &middot; funding in all 50 states &middot; no credit pull on transactional funding</p>
+  <div class="intro">
+    <div class="k" style="color:var(--orange)">Two free gifts from Paul Brown</div>
+    <h1>Get the Transactional Funding Playbook, plus a seat on tonight's live <span class="grad">Morby method call</span></h1>
+    <p class="sub">The deals that die waiting on cash don't have to. Here's exactly how we fund EMD, double closes, Morby method and echo deals, and how you can close one this month.</p>
+  </div>
+  <div class="gifts">
+    <div class="gift"><div class="n">1</div><div><h3>Gift 1: The Transactional Funding Playbook (free PDF)</h3>
+      <ul>
+        <li>How EMD funding, double closes, Morby method funding and echo deals actually work</li>
+        <li>A simple example deal for each one, with the numbers laid out</li>
+        <li>Which product fits which problem, on one cheat sheet</li>
+        <li>The short version on hard money and DSCR</li>
+        <li>How funding partners get paid on deals without owning a property</li>
+      </ul></div></div>
+    <div class="gift"><div class="n">2</div><div><h3>Gift 2: The live Morby method call</h3>
+      <p class="when">Tuesday, December 1 at 6:00 PM MT (8:00 PM ET, 5:00 PM PT)</p>
+      <p>We'll walk through real Morby method deals live: how the stack is built, where the cash to close comes from and how everyone gets paid. Your join link comes on the next screen and in your email.</p></div></div>
+    <div class="proof"><span>800+ funded deals</span><span>$30M+ deployed</span><span>Funding in all 50 states</span><span>Same day decisions on most deals</span></div>
   </div>
   <form class="pform" id="form" action="/api/pace" method="post" novalidate>
     <h2>Send me both gifts</h2>
-    <div class="msub">Takes 30 seconds. The download link shows right away.</div>
     <div class="ferr" id="ferr" role="alert"></div>
-    <div class="fld"><label for="p_name">Name</label><div class="inwrap"><input id="p_name" name="name" autocomplete="name" required maxlength="120"></div></div>
+    <div class="row2">
+      <div class="fld"><label for="p_first">First name</label><div class="inwrap"><input id="p_first" name="firstname" autocomplete="given-name" required maxlength="60"></div></div>
+      <div class="fld"><label for="p_last">Last name</label><div class="inwrap"><input id="p_last" name="lastname" autocomplete="family-name" required maxlength="60"></div></div>
+    </div>
     <div class="fld"><label for="p_email">Email</label><div class="inwrap"><input id="p_email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div></div>
-    <div class="fld"><label for="p_phone">Phone <span class="hint">optional</span></label><div class="inwrap"><input id="p_phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40"></div></div>
+    <div class="fld"><label for="p_phone">Phone (optional)</label><div class="inwrap"><input id="p_phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40"></div></div>
     <fieldset id="p_track">
-      <legend>What do you want? (required)</legend>
+      <legend>I'm more interested in...</legend>
       <label class="choice"><input type="radio" name="track" value="borrower" required> Get my deals funded</label>
       <label class="choice"><input type="radio" name="track" value="funder"> Earn by funding or referring deals</label>
     </fieldset>
-    <label class="dealbox"><input type="checkbox" name="deal_call" value="1"> <span>I have a deal that needs escrow protected or transactional funding, or know someone who does. Set up a call to discuss the deal.</span></label>
+    <label class="dealbox"><input type="checkbox" name="deal_call" value="1"> <span>I have a deal that needs escrow protected or transactional funding, or I know someone who does. Set up a call to discuss the deal.</span></label>
     <div class="hp" aria-hidden="true"><label>Company website <input name="company_website" tabindex="-1" autocomplete="off"></label></div>
-    <input type="hidden" name="lead_source" value="pace-call-2026-12-01">
     <input type="hidden" name="page_url" value="">
     <input type="hidden" name="utm_source" value=""><input type="hidden" name="utm_medium" value=""><input type="hidden" name="utm_campaign" value=""><input type="hidden" name="utm_term" value=""><input type="hidden" name="utm_content" value="">
-    <button class="btn" type="submit" id="p_submit">Get the playbook + call invite</button>
-    <p class="consent">By submitting, you agree to our <a href="../privacy/">Privacy Policy</a> and <a href="../terms/">Terms of Use</a>.<span id="p_phone_consent" hidden> Because you shared your phone number, you agree RealQuick Funds may contact you at that number about your request.</span></p>
+    <button class="btn" type="submit" id="p_submit">Send me the Playbook</button>
+    <p class="consent">By submitting, you agree to get emails from Real Quick Funds about funding and this call. You can unsubscribe any time. See our <a href="../privacy/">Privacy Policy</a> and <a href="../terms/">Terms</a>.<span id="p_phone_consent" hidden> Because you shared your phone number, you agree Real Quick Funds may contact you at that number about your request.</span></p>
   </form>
 </div></div></header>
 <div class="content"><div class="wrap">
-<!-- TODO-LILA: body copy below is placeholder until Lila's page.md lands -->
-<h2>What's inside the playbook</h2>
-<ul><li>When to use a double close vs. an assignment, and how to keep your spread private</li><li>How EMD funding lets you lock up deals without tying up your cash</li><li>How the Stack Method and Echo Method fund Morby-style creative deals</li><li>What escrow protection looks like on a transactional funding deal</li><li>The checklist we use to say yes same day on most deals</li></ul>
-<h2>More ways RealQuick Funds funds your deals</h2>
-<p>Transactional funding is where most people meet us. When your deal needs a longer runway, RealQuick Funds also lends:</p>
-<div class="offer">
-  <div><b>Hard money (HML)</b><span>Asset-based loans for flips and value-add projects.</span></div>
-  <div><b>DSCR loans</b><span>Long-term rental financing based on the property's income.</span></div>
-  <div><b>Ground-up construction</b><span>Financing to build new from the dirt up.</span></div>
-  <div><b>RV park lending</b><span>Loans to buy, expand or reposition RV parks.</span></div>
-</div>
-<h2>Earn by funding or referring deals</h2>
-<p>Know investors with deals that need funding, or have capital you want working on short, escrow-protected deals? Pick "Earn by funding or referring deals" above and we'll walk you through how it works.</p>
-<div class="ctaband"><h2>Grab both gifts. <span class="grad">Real quick.</span></h2>
-<p>The playbook downloads on the next page, along with your link for tonight's call.</p>
-<a class="btn" href="#form">Get the playbook</a></div>
+<div class="ctaband"><h2>Send me both gifts</h2>
+<p>Tuesday, December 1 at 6:00 PM MT (8:00 PM ET, 5:00 PM PT)</p>
+<a class="btn" href="#form">Send me the Playbook</a></div>
 <p style="margin-top:48px;font-size:16px;color:#9a978d;font-style:italic">Nothing on this website is legal advice. It reflects our opinions and our experience. For legal questions, consult your own counsel.</p>
 </div></div>
 <footer id="contact"><div class="wrap">
@@ -378,36 +380,34 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 </main>
 <script>
 (function(){
-  var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit');
+  var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit'),LABEL='Send me the Playbook';
   var q=new URLSearchParams(location.search);
   f.page_url.value=location.href.split('#')[0];
   ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){if(q.get(k))f[k].value=q.get(k).slice(0,200)});
-  var MSG={name:'Please enter your name.',email:'Please enter a valid email.',phone:'Please enter a valid phone number, or leave it blank.',track:'Please choose how you want to work with us.',form:'Something went wrong. Please try again.'};
+  var MSG={firstname:'Please enter your first name.',lastname:'Please enter your last name.',email:'Please enter a valid email.',phone:'Please enter a valid phone number, or leave it blank.',track:'Please choose what you\'re more interested in.',form:'Something went wrong. Please try again.'};
   function show(m){err.textContent=m;err.classList.add('on');err.scrollIntoView({block:'center',behavior:'smooth'})}
   if(q.get('error'))show(MSG[q.get('error')]||MSG.form);
   var phone=f.phone,pc=document.getElementById('p_phone_consent');
   phone.addEventListener('input',function(){pc.hidden=!phone.value.trim()});
   f.addEventListener('submit',function(e){
     e.preventDefault();err.classList.remove('on');
-    if(!f.name.value.trim())return show(MSG.name);
+    if(!f.firstname.value.trim())return show(MSG.firstname);
+    if(!f.lastname.value.trim())return show(MSG.lastname);
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim()))return show(MSG.email);
     var d=phone.value.replace(/\D/g,'');if(phone.value.trim()&&(d.length<7||d.length>15))return show(MSG.phone);
-    if(!f.querySelector('input[name=track]:checked'))return show(MSG.track);
+    var t=f.querySelector('input[name=track]:checked');
+    if(!t)return show(MSG.track);
     var data={};new FormData(f).forEach(function(v,k){data[k]=v});data.deal_call=f.deal_call.checked;
     btn.disabled=true;btn.textContent='Sending...';
     fetch('/api/pace',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
       .then(function(r){return r.json()})
       .then(function(j){
-        if(j.ok){if(window.gtag)gtag('event','generate_lead',{lead_source:'pace-call-2026-12-01'});location.href=j.redirect||'/pace/thanks/';return}
-        show(j.error||MSG.form);btn.disabled=false;btn.textContent='Get the playbook + call invite';
+        if(j.ok){if(window.gtag)gtag('event','generate_lead',{lead_source:'pace-burner-2026-12-01',lead_track:t.value});location.href=j.redirect||'/pace/thanks/';return}
+        show(j.error||MSG.form);btn.disabled=false;btn.textContent=LABEL;
       })
-      .catch(function(){show('We could not reach our server. Please check your connection and try again.');btn.disabled=false;btn.textContent='Get the playbook + call invite'});
+      .catch(function(){show('We could not reach our server. Please check your connection and try again.');btn.disabled=false;btn.textContent=LABEL});
   });
 })();
-</script>
-<script>
-/* Links still set to a placeholder token are disabled so a half-filled page never sends people to a 404. */
-document.querySelectorAll('a[href^="PACE_"]').forEach(function(a){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.style.opacity='.55';a.style.pointerEvents='none';a.title='Link coming soon';});
 </script>
 <!-- GET FUNDED MODAL -->
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
