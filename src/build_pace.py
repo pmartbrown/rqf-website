@@ -239,6 +239,26 @@ pace = head('Free Transactional Funding Playbook + Live Morby Method Call | Real
 </script>
 ''' + tail
 
+
+def force_blank_anchors(html):
+    """Add target=_blank rel=noopener to every <a> so the thanks page stays open."""
+    def repl(m):
+        tag = m.group(0)
+        if not re.search(r'\btarget=', tag, re.I):
+            tag = re.sub(r'>$', ' target="_blank">', tag)
+        if re.search(r'\brel=', tag, re.I):
+            def add_rel(rm):
+                q, val = rm.group(1), rm.group(2)
+                parts = val.split()
+                if 'noopener' not in parts:
+                    val = (val + ' noopener').strip()
+                return f'rel={q}{val}{q}'
+            tag = re.sub(r'\brel=(["\'])([^"\']*)\1', add_rel, tag, count=1)
+        else:
+            tag = re.sub(r'>$', ' rel="noopener">', tag)
+        return tag
+    return re.sub(r'<a\b[^>]*>', repl, html, flags=re.I)
+
 # ---------------------------------------------------------------- /pace/thanks/
 nav, foot, tail = shell('../../')
 last_line = f'<p class="lastline">{EMAIL_COPY_LINE}</p>' if EMAIL_COPY_LINE else ''
@@ -251,12 +271,12 @@ thanks = head('You\'re in | RealQuick Funds', 'Your Transactional Funding Playbo
 <a class="btn" id="pdf_link" href="{PDF_URL}" target="_blank" rel="noopener">Download the Transactional Funding Playbook</a></div>
 <div class="tybox"><h2>Tonight's live Morby method call</h2><p class="when">{PACE_CALL_TIME_SHORT}</p>
 <a class="btn btn-dark" id="call_link" href="{PACE_CALL_LINK}" target="_blank" rel="noopener">Join the call</a>
-<p class="cal">Add to calendar (<a href="{GCAL_URL}" target="_blank" rel="noopener">Google</a> / <a href="{OUTLOOK_URL}" target="_blank" rel="noopener">Outlook</a> / <a href="/pace/live-call.ics" download>.ics</a>)</p></div>
+<p class="cal">Add to calendar (<a href="{GCAL_URL}" target="_blank" rel="noopener">Google</a> / <a href="{OUTLOOK_URL}" target="_blank" rel="noopener">Outlook</a> / <a href="/pace/live-call.ics" download target="_blank" rel="noopener">.ics</a>)</p></div>
 <div class="tybox" id="dealcall" hidden><h2>Let's talk about your deal.</h2><p>Pick a time that works and we'll walk through it with you.</p>
 <div class="bookbtns"><a class="btn" data-book="paul" href="{BOOK_PAUL_URL}" target="_blank" rel="noopener">Book a call with Paul</a>
 <a class="btn btn-dark" data-book="justin" href="{BOOK_JUSTIN_URL}" target="_blank" rel="noopener">Book a call with Justin</a></div></div>
 <div class="tybox" data-track="borrower"><p>Got a deal ready now? Submit it at realquickfunds.com. It takes about two minutes.</p>
-<a class="btn" href="{SUBMIT_DEAL_URL}">Submit a deal</a></div>
+<a class="btn" href="{SUBMIT_DEAL_URL}" target="_blank" rel="noopener">Submit a deal</a></div>
 <div class="tybox" data-track="funder"><p>Want to see how our funding partners get paid? Look around the Funding Hub.</p>
 <a class="btn btn-dark" href="{FUNDING_HUB_URL}" target="_blank" rel="noopener">Visit the Funding Hub</a></div>
 <div class="booksmall" id="booksmall"><p>Want to talk through a deal? Book a call any time.</p>
@@ -279,6 +299,7 @@ thanks = head('You\'re in | RealQuick Funds', 'Your Transactional Funding Playbo
 })();
 </script>
 ''' + tail
+thanks = force_blank_anchors(thanks)
 
 import os
 os.makedirs('pace/thanks', exist_ok=True)
@@ -289,4 +310,6 @@ for name, html in (('pace', pace), ('thanks', thanks), ('ics', ICS)):
     assert '—' not in html, f'em-dash in {name}'
     assert 'partner lender' not in html.lower(), f'"partner lenders" in {name}'
     assert 'PACE_' not in html and 'TODO-LILA' not in html, f'unfilled placeholder in {name}'
+for a in re.findall(r'<a\b[^>]*>', thanks, re.I):
+    assert 'target="_blank"' in a and 'noopener' in a, f'thanks anchor missing new-tab attrs: {a}'
 print('built pace/index.html, pace/thanks/index.html and pace/live-call.ics')
