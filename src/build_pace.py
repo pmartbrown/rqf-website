@@ -18,7 +18,7 @@ CALL_END_UTC = '20261202T020000Z'     # Tue Dec 1, 7:00 PM MST
 CALL_TITLE = 'Live Morby method call (Real Quick Funds)'
 CALL_DETAILS = ('We\'ll walk through real Morby method deals live: how the stack is built, '
                 'where the cash to close comes from and how everyone gets paid. Join: ' + PACE_CALL_LINK)
-PDF_URL = '/pace/transactional-funding-playbook.pdf'
+PDF_URL = '/pace/transactional-funding-playbook.pdf?v=4'
 
 src = open('double-close/index.html').read()
 HEAD_START = src[:src.index('<title>')]
