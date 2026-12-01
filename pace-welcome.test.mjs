@@ -176,7 +176,7 @@ test("render: both tracks, both call blocks, P.S., bold, name fallback, no dashe
         const m = renderWelcome({ firstName: "  ", track, deal }, now);
         all.push(m);
         assert.equal(m.subject, "Your Transactional Funding Playbook is here");
-        assert.match(m.text, /^Hi there,\n\nHere's your Transactional Funding Playbook:\nhttps:\/\/realquickfunds\.com\/pace\/transactional-funding-playbook\.pdf\?v=4\n\n/);
+        assert.match(m.text, /^Hi there,\n\nHere's your Transactional Funding Playbook:\nhttps:\/\/realquickfunds\.com\/pace\/transactional-funding-playbook\.pdf\?v=5\n\n/);
         assert.equal(m.block, now === before ? "tonight" : "evergreen");
         if (now === before) {
           assert.match(m.text, /Your second gift is tonight\..*\nhttps:\/\/meet\.google\.com\/utv-sqhb-rbj\n\nAdd it to your calendar:\nhttps:\/\/realquickfunds\.com\/pace\/live-call\.ics/);
@@ -195,7 +195,7 @@ test("render: both tracks, both call blocks, P.S., bold, name fallback, no dashe
         assert.match(m.text, /Real Quick Funds is not affiliated with, sponsored by, or endorsed by Pace Morby or his companies\./);
         assert.match(m.html, /<a href="mailto:connor@realquickfunds\.com"[^>]*>connor@realquickfunds\.com<\/a>/);
         assert.match(m.html, /<br><a href="https:\/\/realquickfunds\.com"[^>]*>realquickfunds\.com<\/a><\/p>/);
-        assert.match(m.html, /<a href="https:\/\/realquickfunds\.com\/pace\/transactional-funding-playbook\.pdf\?v=4"/);
+        assert.match(m.html, /<a href="https:\/\/realquickfunds\.com\/pace\/transactional-funding-playbook\.pdf\?v=5"/);
         assert.doesNotMatch(m.text, /<|\*\*|\{\{|-->/);
         if (track === "funder") {
           assert.match(m.html, /<strong>we split our profit 50\/50 with you<\/strong> as a referral partner/);
