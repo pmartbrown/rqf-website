@@ -247,15 +247,41 @@ export function maskPhone(phone) {
 
 /** Returns { lead } or { error, field }. */
 export function validatePaceLead(body) {
-  // The page sends firstname + lastname; a single "name" field still works.
+  // The page sends firstname + email. A single "name" field still works,
+  // and a two-word First name is split into lastname when lastname is blank.
   const [nameFirst = "", ...nameRest] = str(body.name, 120).split(/\s+/);
-  const firstname = str(body.firstname, 60) || nameFirst;
-  const lastname = str(body.lastname, 60) || nameRest.join(" ");
+  let firstname = str(body.firstname, 60) || nameFirst;
+  let lastname = str(body.lastname, 60) || nameRest.join(" ");
+  if (!lastname) {
+    const parts = firstname.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      firstname = parts[0].slice(0, 60);
+      lastname = parts.slice(1).join(" ").slice(0, 60);
+    }
+  }
   const email = str(body.email, 254).toLowerCase();
   const phone = str(body.phone, 40);
-  const track = str(body.track, 20).toLowerCase();
+  const intent = str(body.intent, 20).toLowerCase();
+  const INTENT = {
+    borrower: { track: "borrower", deal: false },
+    deal_now: { track: "borrower", deal: true },
+    funder: { track: "funder", deal: false },
+  };
+  let track;
+  let deal_call;
+  if (intent) {
+    const mapped = INTENT[intent];
+    if (!mapped) return { field: "intent", error: "Please choose what you want to do." };
+    track = mapped.track;
+    deal_call = mapped.deal;
+  } else {
+    track = str(body.track, 20).toLowerCase();
+    if (!PACE_TRACKS.has(track)) {
+      return { field: "track", error: "Please choose how you want to work with us." };
+    }
+    deal_call = truthy(body.deal_call);
+  }
   if (!firstname) return { field: "firstname", error: "Please enter your first name." };
-  if (!lastname) return { field: "lastname", error: "Please enter your last name." };
   if (!email) return { field: "email", error: "Please enter your email." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { field: "email", error: "Please enter a valid email." };
@@ -263,9 +289,6 @@ export function validatePaceLead(body) {
   const digits = phone.replace(/\D/g, "");
   if (phone && (digits.length < 7 || digits.length > 15)) {
     return { field: "phone", error: "Please enter a valid phone number, or leave it blank." };
-  }
-  if (!PACE_TRACKS.has(track)) {
-    return { field: "track", error: "Please choose how you want to work with us." };
   }
   const utm = {};
   for (const k of PACE_UTM_KEYS) {
@@ -280,7 +303,7 @@ export function validatePaceLead(body) {
       phone,
       lead_source_detail: PACE_LEAD_SOURCE,
       lead_track: track,
-      deal_call_requested: truthy(body.deal_call),
+      deal_call_requested: deal_call,
       page_url: str(body.page_url, 500),
       referrer: str(body.referrer, 500),
       utm,
@@ -321,13 +344,13 @@ export function paceSheetRow(lead, hubspotSynced, now = new Date()) {
 function hubspotProperties(lead, env) {
   const props = {
     firstname: lead.firstname,
-    lastname: lead.lastname,
     email: lead.email,
     lead_source_detail: lead.lead_source_detail,
     lead_track: lead.lead_track,
     deal_call_requested: lead.deal_call_requested ? "true" : "false",
     playbook_requested_at: paceRequestDate(),
   };
+  if (lead.lastname) props.lastname = lead.lastname;
   if (lead.phone) props.phone = lead.phone;
   if (env.HUBSPOT_PACE_LEAD_STATUS) props.hs_lead_status = env.HUBSPOT_PACE_LEAD_STATUS;
   return props;
@@ -430,7 +453,11 @@ export async function handlePace(req, res) {
     return;
   }
 
-  const redirect = `/pace/thanks/?track=${lead.lead_track}` + (lead.deal_call_requested ? "&deal=1" : "");
+  const qs = new URLSearchParams();
+  qs.set("first", lead.firstname);
+  qs.set("track", lead.lead_track);
+  if (lead.deal_call_requested) qs.set("deal", "1");
+  const redirect = `/pace/thanks/?${qs.toString()}`;
   const env = paceDeps.env;
   const token = env.HUBSPOT_PACE_TOKEN;
   const status = { sheet: "ok", hubspot: token ? "no" : "skipped" };
