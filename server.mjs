@@ -70,6 +70,7 @@ const MIME = {
   ".woff": "font/woff",
   ".woff2": "font/woff2",
   ".map": "application/json",
+  ".pdf": "application/pdf",
 };
 
 export function isGone(url) {
@@ -149,6 +150,236 @@ function send(res, status, headers, body) {
   res.end(body);
 }
 
+// ---------------------------------------------------------------------------
+// /api/pace: lead capture for the /pace landing page.
+// Creates or updates a HubSpot contact (CRM v3) using HUBSPOT_PACE_TOKEN.
+// If the token is missing or HubSpot fails, the lead is written as one
+// "PACE_LEAD {json}" line to stdout (and appended to PACE_FALLBACK_FILE when
+// set) and the visitor still gets a success response, so no lead is lost.
+// That fallback line is the only place a full phone number is ever logged.
+// ---------------------------------------------------------------------------
+
+export const PACE_LEAD_SOURCE = "pace-call-2026-12-01";
+const PACE_TRACKS = new Set(["borrower", "funder"]);
+const PACE_MAX_BODY = 16 * 1024;
+const PACE_RATE_LIMIT = 8;
+const PACE_RATE_WINDOW_MS = 10 * 60 * 1000;
+const PACE_UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+const HUBSPOT_CONTACTS = "https://api.hubapi.com/crm/v3/objects/contacts";
+
+const paceDeps = {
+  fetch: (...args) => globalThis.fetch(...args),
+  log: (line) => console.log(line),
+  appendFile: (file, data) => fs.promises.appendFile(file, data),
+  env: process.env,
+};
+const paceHits = new Map();
+
+/** Test hook: swap fetch/log/env and clear the rate limiter. */
+export function _setPaceDeps(overrides = {}) {
+  Object.assign(paceDeps, overrides);
+  paceHits.clear();
+}
+
+function paceRateLimited(ip, now = Date.now()) {
+  const recent = (paceHits.get(ip) || []).filter((t) => now - t < PACE_RATE_WINDOW_MS);
+  if (recent.length >= PACE_RATE_LIMIT) {
+    paceHits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  paceHits.set(ip, recent);
+  if (paceHits.size > 5000) {
+    for (const [key, times] of paceHits) {
+      if (!times.some((t) => now - t < PACE_RATE_WINDOW_MS)) paceHits.delete(key);
+    }
+  }
+  return false;
+}
+
+function clientIp(req) {
+  const fwd = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  return fwd || req.socket?.remoteAddress || "unknown";
+}
+
+function str(v, max) {
+  return String(v ?? "").trim().slice(0, max);
+}
+
+function truthy(v) {
+  return v === true || ["1", "true", "on", "yes"].includes(String(v ?? "").toLowerCase());
+}
+
+export function maskPhone(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  return digits ? "***" + digits.slice(-2) : "";
+}
+
+/** Returns { lead } or { error, field }. */
+export function validatePaceLead(body) {
+  const name = str(body.name, 120);
+  const email = str(body.email, 254).toLowerCase();
+  const phone = str(body.phone, 40);
+  const track = str(body.track, 20).toLowerCase();
+  if (!name) return { field: "name", error: "Please enter your name." };
+  if (!email) return { field: "email", error: "Please enter your email." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { field: "email", error: "Please enter a valid email." };
+  }
+  const digits = phone.replace(/\D/g, "");
+  if (phone && (digits.length < 7 || digits.length > 15)) {
+    return { field: "phone", error: "Please enter a valid phone number, or leave it blank." };
+  }
+  if (!PACE_TRACKS.has(track)) {
+    return { field: "track", error: "Please choose how you want to work with us." };
+  }
+  const [firstname, ...rest] = name.split(/\s+/);
+  const utm = {};
+  for (const k of PACE_UTM_KEYS) {
+    const v = str(body[k], 200);
+    if (v) utm[k] = v;
+  }
+  return {
+    lead: {
+      firstname,
+      lastname: rest.join(" "),
+      email,
+      phone,
+      lead_source: PACE_LEAD_SOURCE,
+      lead_track: track,
+      deal_call_requested: truthy(body.deal_call),
+      page_url: str(body.page_url, 500),
+      utm,
+    },
+  };
+}
+
+function hubspotProperties(lead, env) {
+  const props = {
+    firstname: lead.firstname,
+    lastname: lead.lastname,
+    email: lead.email,
+    lead_source: lead.lead_source,
+    lead_track: lead.lead_track,
+    deal_call_requested: lead.deal_call_requested ? "true" : "false",
+  };
+  if (lead.phone) props.phone = lead.phone;
+  if (env.HUBSPOT_PACE_LEAD_STATUS) props.hs_lead_status = env.HUBSPOT_PACE_LEAD_STATUS;
+  return props;
+}
+
+/** Create the contact; on 409 (already exists) update it by email. Throws on failure. */
+async function syncPaceLeadToHubSpot(lead, token) {
+  const headers = { authorization: `Bearer ${token}`, "content-type": "application/json" };
+  const properties = hubspotProperties(lead, paceDeps.env);
+  const call = (url, method) =>
+    paceDeps.fetch(url, {
+      method,
+      headers,
+      body: JSON.stringify({ properties }),
+      signal: AbortSignal.timeout(8000),
+    });
+  let res = await call(HUBSPOT_CONTACTS, "POST");
+  if (res.status === 409) {
+    res = await call(`${HUBSPOT_CONTACTS}/${encodeURIComponent(lead.email)}?idProperty=email`, "PATCH");
+  }
+  if (!res.ok) throw new Error(`hubspot status ${res.status}`);
+}
+
+async function savePaceFallback(lead, reason) {
+  const line = "PACE_LEAD " + JSON.stringify({ ts: new Date().toISOString(), reason, ...lead });
+  paceDeps.log(line);
+  const file = paceDeps.env.PACE_FALLBACK_FILE;
+  if (file) {
+    try {
+      await paceDeps.appendFile(file, line.slice("PACE_LEAD ".length) + "\n");
+    } catch (err) {
+      paceDeps.log(`pace: fallback file write failed (${err.code || err.message})`);
+    }
+  }
+}
+
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (c) => {
+      size += c.length;
+      if (size > limit) {
+        reject(Object.assign(new Error("too large"), { status: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(c);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+export async function handlePace(req, res) {
+  const wantsJson =
+    String(req.headers["content-type"] || "").includes("application/json") ||
+    String(req.headers.accept || "").includes("application/json");
+  const reply = (status, payload) => {
+    if (wantsJson) {
+      send(res, status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, JSON.stringify(payload));
+    } else if (payload.ok) {
+      send(res, 303, { location: payload.redirect, "cache-control": "no-store" }, "");
+    } else {
+      send(res, 303, { location: `/pace/?error=${encodeURIComponent(payload.field || "form")}#form`, "cache-control": "no-store" }, "");
+    }
+  };
+
+  if (req.method !== "POST") {
+    send(res, 405, { allow: "POST", "content-type": "text/plain; charset=utf-8" }, "Method Not Allowed");
+    return;
+  }
+
+  let body;
+  try {
+    const raw = await readBody(req, PACE_MAX_BODY);
+    body = wantsJson && raw.trim().startsWith("{")
+      ? JSON.parse(raw)
+      : Object.fromEntries(new URLSearchParams(raw));
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("bad body");
+  } catch (err) {
+    reply(err.status || 400, { ok: false, field: "form", error: "Could not read the form. Please try again." });
+    return;
+  }
+
+  // Honeypot: real visitors never see or fill this field. Pretend success.
+  if (str(body.company_website, 200)) {
+    reply(200, { ok: true, redirect: "/pace/thanks/" });
+    return;
+  }
+
+  if (paceRateLimited(clientIp(req))) {
+    reply(429, { ok: false, field: "form", error: "Too many submissions. Please wait a few minutes and try again." });
+    return;
+  }
+
+  const { lead, field, error } = validatePaceLead(body);
+  if (!lead) {
+    reply(400, { ok: false, field, error });
+    return;
+  }
+
+  const redirect = lead.deal_call_requested ? "/pace/thanks/?deal=1" : "/pace/thanks/";
+  const token = paceDeps.env.HUBSPOT_PACE_TOKEN;
+  if (!token) {
+    await savePaceFallback(lead, "no-token");
+  } else {
+    try {
+      await syncPaceLeadToHubSpot(lead, token);
+      paceDeps.log(`pace: hubspot ok track=${lead.lead_track} deal_call=${lead.deal_call_requested} phone=${maskPhone(lead.phone) || "none"}`);
+    } catch (err) {
+      await savePaceFallback(lead, err.name === "TimeoutError" ? "hubspot-timeout" : err.message);
+    }
+  }
+  reply(200, { ok: true, redirect });
+}
+
 export function handleRequest(req, res) {
   const host = req.headers.host || "realquickfunds.com";
   let url;
@@ -161,6 +392,13 @@ export function handleRequest(req, res) {
 
   if (isGone(url)) {
     send(res, 410, goneHeaders(), "Gone");
+    return;
+  }
+
+  if (url.pathname === "/api/pace") {
+    handlePace(req, res).catch(() => {
+      if (!res.headersSent) send(res, 500, { "content-type": "text/plain; charset=utf-8" }, "Server Error");
+    });
     return;
   }
 
@@ -177,6 +415,9 @@ export function handleRequest(req, res) {
       "cache-control": ext === ".html" ? "public, max-age=0, s-maxage=300" : "public, max-age=86400",
       "x-content-type-options": "nosniff",
     };
+    if (url.pathname === "/pace" || url.pathname.startsWith("/pace/")) {
+      headers["x-robots-tag"] = "noindex, nofollow";
+    }
     if (req.method === "HEAD") {
       send(res, 200, headers, "");
       return;
