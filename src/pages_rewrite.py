@@ -1,8 +1,9 @@
 import os
 PAGES = ['calculators/stack','calculators/echo','calculators/dscr','calculators/hml','calculators','affiliates','about','faq','privacy','terms','stack','echo','double-close','emd','hml','dscr']
+LINKS = PAGES + ['compare']  # compare/ is hand-built, not generated; only its links are rewritten
 def rewrite(fp, up):
     h = open(fp).read()
-    for p in PAGES:
+    for p in LINKS:
         h = h.replace('href="/%s/"' % p, 'href="%s%s/"' % (up, p))
     h = h.replace('href="/#', 'href="%s#' % ('./' if up=='' else up))
     h = h.replace('href="/"', 'href="%s"' % ('./' if up=='' else up))

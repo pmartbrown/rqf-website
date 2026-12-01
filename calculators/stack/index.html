@@ -294,7 +294,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
       <div class="fld"><label>Est. closing costs <span class="hint" id="s_cc_d"></span></label><div class="inwrap"><input class="pctin" id="s_ccp" value="3.0" oninput="fmtp(this);stack()"><span class="sfx">%</span></div></div>
     </div>
     <div class="cgrid3">
-      <div class="fld"><label>Funding fee <span class="hint" id="s_fp_d"></span></label><div class="inwrap"><input class="pctin" id="s_fp" value="2.5" oninput="fmtp(this);stack()"><span class="sfx">%</span></div></div>
+      <div class="fld"><label>Funding fee <span class="hint" id="s_fp_d"></span></label><div class="inwrap"><input class="pctin" id="s_fp" value="" oninput="fmtp(this);stack()"><span class="sfx">%</span></div></div>
       <div class="fld"><label>TC fee</label><div class="inwrap"><span>$</span><input id="s_tc" value="3,000" oninput="fmt(this);stack()"></div></div>
       <div class="fld"><label>2nd closing</label><div class="inwrap"><span>$</span><input id="s_x2" value="1,200" oninput="fmt(this);stack()"></div></div>
     </div>
@@ -349,7 +349,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 <p>The Stack Method - also called the Morby Method - combines a seller-carried note with a primary lender so the capital stack covers the purchase. The purchase analysis tab answers the question that decides the deal: can you close this structure? It checks that the seller carry can repay the transactional funding and fees, caps the funding accordingly, and shows exactly what lands on you at the closing table - cash to bring, or cash back.</p>
 <p>Then flip to the cash flow analysis tab: a full monthly rental P&amp;L on the same numbers - vacancy, taxes, insurance, maintenance, CapEx, property management, both loan payments, the carry balloon, and your DSCR. Whether you can close it and whether you should keep it, on one card.</p>
 <h2>How to use it</h2>
-<ul><li>Enter the purchase price, the seller carry, and the primary lender's percentage - the dollar equivalents show beside each field.</li><li>The fee fields are pre-filled estimates and every one of them is editable - exact figures come with your written terms.</li><li>Watch the result flip between cash to close and cash back as you adjust the structure.</li><li>Flip to cash flow analysis to see the property as a rental - payments, balloon, and DSCR included.</li></ul>
+<ul><li>Enter the purchase price, the seller carry, and the primary lender's percentage - the dollar equivalents show beside each field.</li><li>Enter a funding fee to run the estimate. TC fee and 2nd closing are editable estimates. Exact figures come with your written terms.</li><li>Watch the result flip between cash to close and cash back as you adjust the structure.</li><li>Flip to cash flow analysis to see the property as a rental - payments, balloon, and DSCR included.</li></ul>
 <p>Want the full mechanics? Read the <a href="../../stack/">Stack Method deep dive</a> or ask in <a href="https://www.skool.com/fundinghub">the community</a>. When the numbers work, hit Submit - the funding request pre-fills from your calculator inputs.</p>
 <p style="margin-top:18px"><a href="../../calculators/" style="color:var(--orange-d);font-weight:700">&larr; All deal calculators</a></p>
 <div class="ctaband"><h2>Got a deal? Get funded. <span class="grad">Real quick.</span></h2>
@@ -408,15 +408,16 @@ function setT(id,t){var el=document.getElementById(id);if(el)el.textContent=t}
 function stack(){const pp=num('s_pp'),scp=pct('s_scp'),plp=pct('s_plp'),ccp=pct('s_ccp'),fp=pct('s_fp'),tc=num('s_tc'),x2=num('s_x2');
   const sc=pp*scp/100,pl=pp*plp/100,cc=pp*ccp/100,scash=pp-sc;
   setT('s_sc_d','= '+money(sc));setT('s_pl_d','= '+money(pl));setT('s_cc_d','= '+money(cc));setT('s_scash',money(scash));
-  const res=document.getElementById('s_res'),rl=document.getElementById('s_rl'),rv=document.getElementById('s_rv');
+  const res=document.getElementById('s_res'),rl=document.getElementById('s_rl'),rv=document.getElementById('s_rv'),fpEl=document.getElementById('s_fp');
   if(scp>100||plp>100){window.CALC_TF=0;setT('s_fp_d','—');res.className='result bring';rv.textContent='—';rl.textContent='Check your ratios';
     setT('s_sub',(scp>100?'Seller carry can’t exceed 100% of the purchase price.':'Primary loan can’t exceed 100% of the purchase price.')+' Adjust the inputs to a fundable structure.');return}
-  const MINFEE=(typeof DEALMIN!=='undefined'&&DEALMIN&&DEALMIN.STACK&&+DEALMIN.STACK.minimum_fee>0)?+DEALMIN.STACK.minimum_fee:2500;
+  if(!fpEl||fpEl.value.trim()===''){window.CALC_TF=0;setT('s_fp_d','');res.className='result bring';rv.textContent='';rl.textContent='Enter a funding fee to estimate';
+    setT('s_sub','Enter your funding fee % above to estimate cash to close.');return}
   const gap=pp+cc-pl; /* first-close cash needed above the primary loan */
   const capF=Math.max((sc-tc-x2)/(1+fp/100),0); /* most TF the seller carry can repay */
   const F=Math.min(Math.max(gap,0),capF); /* transactional funding actually deployed */
-  let fee=0,mf=false;if(F>0){fee=F*fp/100;if(fee<MINFEE){fee=MINFEE;mf=true}}
-  window.CALC_TF=F;setT('s_fp_d',F<=0?'—':(mf?'min '+money(MINFEE):'= '+money(fee)));
+  const fee=F>0?F*fp/100:0;
+  window.CALC_TF=F;setT('s_fp_d',F<=0?'—':'= '+money(fee));
   const net=(pp+cc+fee+tc+x2)-(pl+sc); /* + bring · − cash back · fee on TF deployed only */
   rv.textContent=money(net);
   if(net>0.5){res.className='result bring';rl.textContent='Estimated cash to close';
@@ -429,15 +430,17 @@ function stack(){const pp=num('s_pp'),scp=pct('s_scp'),plp=pct('s_plp'),ccp=pct(
     let s='Seller nets '+money(scash)+' cash; RQF funds '+money(F)+' repaid by the carry, and the surplus comes back to you. ';
     if(pl+sc>pp+0.5)s+='Note: primary + carry = '+ltv+'% of price — the seller carries above the property’s equity and the primary funds cash-out, so confirm both parties are aligned. ';
     s+='Final structure set in your written terms.';setT('s_sub',s)}}
-function echo(){const ab=num('e_ab'),bc=num('e_bc'),lv=pct('e_lv'),ccp=pct('e_ccp'),fp=pct('e_fp');
-  const MINF=(typeof DEALMIN!=='undefined'&&DEALMIN&&DEALMIN.ECHO&&+DEALMIN.ECHO.minimum_fee>0)?+DEALMIN.ECHO.minimum_fee:2500;
+function echo(){const ab=num('e_ab'),bc=num('e_bc'),lv=pct('e_lv'),ccp=pct('e_ccp'),fp=pct('e_fp'),fpEl=document.getElementById('e_fp');
   const loan=bc*lv/100;
   const ctc=bc*(1-lv/100)+bc*ccp/100; /* end buyer down payment + closing costs — what RQF funds on the B-C close */
-  let fee=ctc*fp/100,mf=false;if(fee<MINF&&ctc>0){fee=MINF;mf=true}
-  const repay=ctc+fee,spread=bc-ab,net=spread-repay;
   window.CALC_ECHO=ctc;
-  setT('e_ln_d',money(loan));setT('e_cc_d',money(bc*ccp/100));setT('e_ff_d',mf?'min '+money(MINF):money(fee));
-  const res=document.getElementById('e_res');document.getElementById('e_rv').textContent=money(net);
+  setT('e_ln_d',money(loan));setT('e_cc_d',money(bc*ccp/100));
+  const res=document.getElementById('e_res');
+  if(!fpEl||fpEl.value.trim()===''){setT('e_ff_d','');res.className='result bring';setT('e_rv','');setT('e_rl','Enter a funding fee to estimate');
+    setT('e_sub','Enter your funding fee % above to see whether the spread covers the Echo.');return}
+  const fee=ctc*fp/100,repay=ctc+fee,spread=bc-ab,net=spread-repay;
+  setT('e_ff_d',money(fee));
+  document.getElementById('e_rv').textContent=money(net);
   if(net>=0){res.className='result out';document.getElementById('e_rl').textContent='Spread covers the Echo ✓ — left for the wholesaler';
     setT('e_sub','RQF funds '+money(ctc)+' of end-buyer cash to close · repaid '+money(repay)+' from the spread on the same settlement · end buyer brings $0 down.')}
   else{res.className='result bring';document.getElementById('e_rl').textContent='Spread comes up short by';
