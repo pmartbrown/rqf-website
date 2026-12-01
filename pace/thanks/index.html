@@ -306,6 +306,12 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 .cal{font-size:14px;color:var(--mut);margin-top:12px}
 .cal a{text-decoration:underline}
 .lastline{margin-top:28px;color:var(--mut)}
+.bookbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.bookbtns .btn{margin-top:0}
+.booksmall{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);max-width:760px}
+.booksmall p{font-size:15px;color:var(--mut);margin:0}
+.booksmall .bookbtns .btn{font-size:14px;padding:9px 16px}
+@media(max-width:560px){.tybox .bookbtns .btn{width:100%;justify-content:center}}
 @media(max-width:560px){.wrap{padding:0 18px}.pform{padding:20px 18px}.pacehero{padding:30px 0 40px}.ctaband{padding:36px 22px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
 </style>
 </head>
@@ -327,12 +333,16 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 <a class="btn btn-dark" id="call_link" href="https://meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Join the call</a>
 <p class="cal">Add to calendar (<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Live%20Morby%20method%20call%20%28Real%20Quick%20Funds%29&dates=20261202T010000Z/20261202T020000Z&details=We%27ll%20walk%20through%20real%20Morby%20method%20deals%20live%3A%20how%20the%20stack%20is%20built%2C%20where%20the%20cash%20to%20close%20comes%20from%20and%20how%20everyone%20gets%20paid.%20Join%3A%20https%3A//meet.google.com/utv-sqhb-rbj&location=https%3A//meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Google</a> / <a href="https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=Live%20Morby%20method%20call%20%28Real%20Quick%20Funds%29&startdt=2026-12-02T01%3A00%3A00Z&enddt=2026-12-02T02%3A00%3A00Z&body=We%27ll%20walk%20through%20real%20Morby%20method%20deals%20live%3A%20how%20the%20stack%20is%20built%2C%20where%20the%20cash%20to%20close%20comes%20from%20and%20how%20everyone%20gets%20paid.%20Join%3A%20https%3A//meet.google.com/utv-sqhb-rbj&location=https%3A//meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Outlook</a> / <a href="/pace/live-call.ics" download>.ics</a>)</p></div>
 <div class="tybox" id="dealcall" hidden><h2>Let's talk about your deal.</h2><p>Pick a time that works and we'll walk through it with you.</p>
-<a class="btn" id="booking_link" href="https://meetings-na2.hubspot.com/justin-pilakka" target="_blank" rel="noopener">Book your deal call</a></div>
+<div class="bookbtns"><a class="btn" data-book="paul" href="https://meetings-na2.hubspot.com/admin3005" target="_blank" rel="noopener">Book a call with Paul</a>
+<a class="btn btn-dark" data-book="justin" href="https://meetings-na2.hubspot.com/justin-pilakka" target="_blank" rel="noopener">Book a call with Justin</a></div></div>
 <div class="tybox" data-track="borrower"><p>Got a deal ready now? Submit it at realquickfunds.com. It takes about two minutes.</p>
 <a class="btn" href="https://realquickfunds.com/">Submit a deal</a></div>
 <div class="tybox" data-track="funder"><p>Want to see how our funding partners get paid? Look around the Funding Hub.</p>
 <a class="btn btn-dark" href="https://www.skool.com/fundinghub/about" target="_blank" rel="noopener">Visit the Funding Hub</a></div>
-<p class="lastline">We also emailed you a copy, so you'll have it later.</p>
+<div class="booksmall" id="booksmall"><p>Want to talk through a deal? Book a call any time.</p>
+<div class="bookbtns"><a class="btn btn-dark" data-book="paul" href="https://meetings-na2.hubspot.com/admin3005" target="_blank" rel="noopener">Book a call with Paul</a>
+<a class="btn btn-dark" data-book="justin" href="https://meetings-na2.hubspot.com/justin-pilakka" target="_blank" rel="noopener">Book a call with Justin</a></div></div>
+
 </div></div>
 <footer id="contact"><div class="wrap">
   <div class="f-in">
@@ -350,14 +360,15 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 <script>
 (function(){
   var q=new URLSearchParams(location.search),track=q.get('track');
-  if(q.get('deal')==='1')document.getElementById('dealcall').hidden=false;
+  /* Deal box checked: big booking block up top; otherwise the small one at the bottom. */
+  if(q.get('deal')==='1'){document.getElementById('dealcall').hidden=false;document.getElementById('booksmall').hidden=true}
   /* Show the block for their track; if the track is unknown, show both. */
   if(track==='borrower'||track==='funder')document.querySelectorAll('[data-track]').forEach(function(el){el.hidden=el.getAttribute('data-track')!==track});
   function ev(name,p){if(window.gtag)gtag('event',name,p||{})}
   ev('playbook_signup',{lead_track:track||'unknown',deal_call_requested:q.get('deal')==='1'});
   document.getElementById('pdf_link').addEventListener('click',function(){ev('playbook_pdf_click',{lead_track:track||'unknown'})});
   document.getElementById('call_link').addEventListener('click',function(){ev('live_call_click',{lead_track:track||'unknown'})});
-  document.getElementById('booking_link').addEventListener('click',function(){ev('deal_call_booking_click',{lead_track:track||'unknown'})});
+  document.querySelectorAll('[data-book]').forEach(function(a){a.addEventListener('click',function(){ev('deal_call_booking_click',{lead_track:track||'unknown',booked_with:a.getAttribute('data-book'),deal_call_requested:q.get('deal')==='1'})})});
 })();
 </script>
 <!-- GET FUNDED MODAL -->

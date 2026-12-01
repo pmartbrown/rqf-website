@@ -306,6 +306,12 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 .cal{font-size:14px;color:var(--mut);margin-top:12px}
 .cal a{text-decoration:underline}
 .lastline{margin-top:28px;color:var(--mut)}
+.bookbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.bookbtns .btn{margin-top:0}
+.booksmall{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);max-width:760px}
+.booksmall p{font-size:15px;color:var(--mut);margin:0}
+.booksmall .bookbtns .btn{font-size:14px;padding:9px 16px}
+@media(max-width:560px){.tybox .bookbtns .btn{width:100%;justify-content:center}}
 @media(max-width:560px){.wrap{padding:0 18px}.pform{padding:20px 18px}.pacehero{padding:30px 0 40px}.ctaband{padding:36px 22px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
 </style>
 </head>
@@ -353,7 +359,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
     </fieldset>
     <label class="dealbox"><input type="checkbox" name="deal_call" value="1"> <span>I have a deal that needs escrow protected or transactional funding, or I know someone who does. Set up a call to discuss the deal.</span></label>
     <div class="hp" aria-hidden="true"><label>Company website <input name="company_website" tabindex="-1" autocomplete="off"></label></div>
-    <input type="hidden" name="page_url" value="">
+    <input type="hidden" name="page_url" value=""><input type="hidden" name="referrer" value="">
     <input type="hidden" name="utm_source" value=""><input type="hidden" name="utm_medium" value=""><input type="hidden" name="utm_campaign" value=""><input type="hidden" name="utm_term" value=""><input type="hidden" name="utm_content" value="">
     <button class="btn" type="submit" id="p_submit">Send me the Playbook</button>
     <p class="consent">By submitting, you agree to get emails from Real Quick Funds about funding and this call. You can unsubscribe any time. See our <a href="../privacy/">Privacy Policy</a> and <a href="../terms/">Terms</a>.<span id="p_phone_consent" hidden> Because you shared your phone number, you agree Real Quick Funds may contact you at that number about your request.</span></p>
@@ -382,7 +388,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 (function(){
   var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit'),LABEL='Send me the Playbook';
   var q=new URLSearchParams(location.search);
-  f.page_url.value=location.href.split('#')[0];
+  f.page_url.value=location.href.split('#')[0];f.referrer.value=(document.referrer||'').slice(0,500);
   ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){if(q.get(k))f[k].value=q.get(k).slice(0,200)});
   var MSG={firstname:'Please enter your first name.',lastname:'Please enter your last name.',email:'Please enter a valid email.',phone:'Please enter a valid phone number, or leave it blank.',track:'Please choose what you\'re more interested in.',form:'Something went wrong. Please try again.'};
   function show(m){err.textContent=m;err.classList.add('on');err.scrollIntoView({block:'center',behavior:'smooth'})}

@@ -12,7 +12,8 @@ from urllib.parse import quote
 PACE_CALL_TIME = 'Tuesday, December 1 at 6:00 PM MT (8:00 PM ET, 5:00 PM PT)'
 PACE_CALL_TIME_SHORT = 'Tuesday, December 1 &middot; 6:00 PM MT (8:00 PM ET, 5:00 PM PT)'
 PACE_CALL_LINK = 'https://meet.google.com/utv-sqhb-rbj'
-PACE_BOOKING_URL = 'https://meetings-na2.hubspot.com/justin-pilakka'
+BOOK_PAUL_URL = 'https://meetings-na2.hubspot.com/admin3005'
+BOOK_JUSTIN_URL = 'https://meetings-na2.hubspot.com/justin-pilakka'
 CALL_START_UTC = '20261202T010000Z'   # Tue Dec 1, 6:00 PM MST
 CALL_END_UTC = '20261202T020000Z'     # Tue Dec 1, 7:00 PM MST
 CALL_TITLE = 'Live Morby method call (Real Quick Funds)'
@@ -21,9 +22,10 @@ CALL_DETAILS = ('We\'ll walk through real Morby method deals live: how the stack
 PDF_URL = '/pace/transactional-funding-playbook.pdf'
 SUBMIT_DEAL_URL = 'https://realquickfunds.com/'
 FUNDING_HUB_URL = 'https://www.skool.com/fundinghub/about'
-# Lila's thank-you line. Only true once the HubSpot welcome emails are live;
-# set to '' to drop it if the emails aren't running at launch.
-EMAIL_COPY_LINE = 'We also emailed you a copy, so you\'ll have it later.'
+# Lila's thank-you line. Only true once the instant email is live
+# (PACE_EMAIL_ENABLED=true on Render). Off at launch, so the line is dropped.
+# To restore: EMAIL_COPY_LINE = 'We also emailed you a copy, so you\'ll have it later.'
+EMAIL_COPY_LINE = ''
 
 src = open('double-close/index.html').read()
 HEAD_START = src[:src.index('<title>')]
@@ -79,6 +81,12 @@ PACE_CSS = '''<style>
 .cal{font-size:14px;color:var(--mut);margin-top:12px}
 .cal a{text-decoration:underline}
 .lastline{margin-top:28px;color:var(--mut)}
+.bookbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.bookbtns .btn{margin-top:0}
+.booksmall{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);max-width:760px}
+.booksmall p{font-size:15px;color:var(--mut);margin:0}
+.booksmall .bookbtns .btn{font-size:14px;padding:9px 16px}
+@media(max-width:560px){.tybox .bookbtns .btn{width:100%;justify-content:center}}
 @media(max-width:560px){.wrap{padding:0 18px}.pform{padding:20px 18px}.pacehero{padding:30px 0 40px}.ctaband{padding:36px 22px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
 </style>
 '''
@@ -178,7 +186,7 @@ pace = head('Free Transactional Funding Playbook + Live Morby Method Call | Real
     </fieldset>
     <label class="dealbox"><input type="checkbox" name="deal_call" value="1"> <span>I have a deal that needs escrow protected or transactional funding, or I know someone who does. Set up a call to discuss the deal.</span></label>
     <div class="hp" aria-hidden="true"><label>Company website <input name="company_website" tabindex="-1" autocomplete="off"></label></div>
-    <input type="hidden" name="page_url" value="">
+    <input type="hidden" name="page_url" value=""><input type="hidden" name="referrer" value="">
     <input type="hidden" name="utm_source" value=""><input type="hidden" name="utm_medium" value=""><input type="hidden" name="utm_campaign" value=""><input type="hidden" name="utm_term" value=""><input type="hidden" name="utm_content" value="">
     <button class="btn" type="submit" id="p_submit">Send me the Playbook</button>
     <p class="consent">By submitting, you agree to get emails from Real Quick Funds about funding and this call. You can unsubscribe any time. See our <a href="../privacy/">Privacy Policy</a> and <a href="../terms/">Terms</a>.<span id="p_phone_consent" hidden> Because you shared your phone number, you agree Real Quick Funds may contact you at that number about your request.</span></p>
@@ -194,7 +202,7 @@ pace = head('Free Transactional Funding Playbook + Live Morby Method Call | Real
 (function(){
   var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit'),LABEL='Send me the Playbook';
   var q=new URLSearchParams(location.search);
-  f.page_url.value=location.href.split('#')[0];
+  f.page_url.value=location.href.split('#')[0];f.referrer.value=(document.referrer||'').slice(0,500);
   ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){if(q.get(k))f[k].value=q.get(k).slice(0,200)});
   var MSG={firstname:'Please enter your first name.',lastname:'Please enter your last name.',email:'Please enter a valid email.',phone:'Please enter a valid phone number, or leave it blank.',track:'Please choose what you\\'re more interested in.',form:'Something went wrong. Please try again.'};
   function show(m){err.textContent=m;err.classList.add('on');err.scrollIntoView({block:'center',behavior:'smooth'})}
@@ -237,24 +245,29 @@ thanks = head('You\'re in | RealQuick Funds', 'Your Transactional Funding Playbo
 <a class="btn btn-dark" id="call_link" href="{PACE_CALL_LINK}" target="_blank" rel="noopener">Join the call</a>
 <p class="cal">Add to calendar (<a href="{GCAL_URL}" target="_blank" rel="noopener">Google</a> / <a href="{OUTLOOK_URL}" target="_blank" rel="noopener">Outlook</a> / <a href="/pace/live-call.ics" download>.ics</a>)</p></div>
 <div class="tybox" id="dealcall" hidden><h2>Let's talk about your deal.</h2><p>Pick a time that works and we'll walk through it with you.</p>
-<a class="btn" id="booking_link" href="{PACE_BOOKING_URL}" target="_blank" rel="noopener">Book your deal call</a></div>
+<div class="bookbtns"><a class="btn" data-book="paul" href="{BOOK_PAUL_URL}" target="_blank" rel="noopener">Book a call with Paul</a>
+<a class="btn btn-dark" data-book="justin" href="{BOOK_JUSTIN_URL}" target="_blank" rel="noopener">Book a call with Justin</a></div></div>
 <div class="tybox" data-track="borrower"><p>Got a deal ready now? Submit it at realquickfunds.com. It takes about two minutes.</p>
 <a class="btn" href="{SUBMIT_DEAL_URL}">Submit a deal</a></div>
 <div class="tybox" data-track="funder"><p>Want to see how our funding partners get paid? Look around the Funding Hub.</p>
 <a class="btn btn-dark" href="{FUNDING_HUB_URL}" target="_blank" rel="noopener">Visit the Funding Hub</a></div>
+<div class="booksmall" id="booksmall"><p>Want to talk through a deal? Book a call any time.</p>
+<div class="bookbtns"><a class="btn btn-dark" data-book="paul" href="{BOOK_PAUL_URL}" target="_blank" rel="noopener">Book a call with Paul</a>
+<a class="btn btn-dark" data-book="justin" href="{BOOK_JUSTIN_URL}" target="_blank" rel="noopener">Book a call with Justin</a></div></div>
 {last_line}
 </div></div>
 ''' + foot + '\n</main>\n' + '''<script>
 (function(){
   var q=new URLSearchParams(location.search),track=q.get('track');
-  if(q.get('deal')==='1')document.getElementById('dealcall').hidden=false;
+  /* Deal box checked: big booking block up top; otherwise the small one at the bottom. */
+  if(q.get('deal')==='1'){document.getElementById('dealcall').hidden=false;document.getElementById('booksmall').hidden=true}
   /* Show the block for their track; if the track is unknown, show both. */
   if(track==='borrower'||track==='funder')document.querySelectorAll('[data-track]').forEach(function(el){el.hidden=el.getAttribute('data-track')!==track});
   function ev(name,p){if(window.gtag)gtag('event',name,p||{})}
   ev('playbook_signup',{lead_track:track||'unknown',deal_call_requested:q.get('deal')==='1'});
   document.getElementById('pdf_link').addEventListener('click',function(){ev('playbook_pdf_click',{lead_track:track||'unknown'})});
   document.getElementById('call_link').addEventListener('click',function(){ev('live_call_click',{lead_track:track||'unknown'})});
-  document.getElementById('booking_link').addEventListener('click',function(){ev('deal_call_booking_click',{lead_track:track||'unknown'})});
+  document.querySelectorAll('[data-book]').forEach(function(a){a.addEventListener('click',function(){ev('deal_call_booking_click',{lead_track:track||'unknown',booked_with:a.getAttribute('data-book'),deal_call_requested:q.get('deal')==='1'})})});
 })();
 </script>
 ''' + tail

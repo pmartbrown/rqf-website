@@ -9,6 +9,8 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { appendSheetRow, lastCellOf, updateSheetRange } from "./lib/pace-google.mjs";
+import { sendPaceEmail } from "./lib/pace-email.mjs";
 
 export const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -125,6 +127,9 @@ function isSafeSegment(seg) {
   return seg !== "" && seg !== "." && seg !== ".." && !seg.startsWith(".");
 }
 
+// Server-side code is never served as a static file.
+const PRIVATE_TOP = new Set(["lib", "server.mjs", "server.test.mjs", "package.json", "package-lock.json"]);
+
 export function resolveStatic(urlPath) {
   let decoded;
   try {
@@ -135,6 +140,7 @@ export function resolveStatic(urlPath) {
   if (!decoded.startsWith("/")) decoded = "/" + decoded;
   const parts = decoded.split("/").filter(Boolean);
   if (!parts.every(isSafeSegment)) return null;
+  if (parts.length && PRIVATE_TOP.has(parts[0].toLowerCase())) return null;
   const abs = path.resolve(ROOT, ...parts);
   const rel = path.relative(ROOT, abs);
   if (rel.startsWith("..") || path.isAbsolute(rel)) return null;
@@ -153,11 +159,17 @@ function send(res, status, headers, body) {
 
 // ---------------------------------------------------------------------------
 // /api/pace: lead capture for the /pace landing page.
-// Creates or updates a HubSpot contact (CRM v3) using HUBSPOT_PACE_TOKEN.
-// If the token is missing or HubSpot fails, the lead is written as one
-// "PACE_LEAD {json}" line to stdout (and appended to PACE_FALLBACK_FILE when
-// set) and the visitor still gets a success response, so no lead is lost.
-// That fallback line is the only place a full phone number is ever logged.
+// 1. Appends one row to the Google Sheet (PACE_SHEET_ID, service account in
+//    GOOGLE_SA_JSON). The Sheet is the source of truth.
+// 2. If HUBSPOT_PACE_TOKEN is set, creates or updates the HubSpot contact
+//    (CRM v3) and writes hubspot_synced yes/no back to the row.
+// 3. If the Sheet append fails (or isn't configured), the lead is written as
+//    one "PACE_LEAD {json}" line to stdout (and appended to PACE_FALLBACK_FILE
+//    when set). The visitor gets the thank-you page either way.
+// 4. After replying, sends the confirmation email if PACE_EMAIL_ENABLED is
+//    exactly "true" (lib/pace-email.mjs), and logs email_sent yes/no/off.
+// The Sheet row and the fallback line are the only places a full phone number
+// is ever written.
 // ---------------------------------------------------------------------------
 
 export const PACE_LEAD_SOURCE = "pace-burner-2026-12-01";
@@ -168,18 +180,31 @@ const PACE_RATE_WINDOW_MS = 10 * 60 * 1000;
 const PACE_UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
 const HUBSPOT_CONTACTS = "https://api.hubapi.com/crm/v3/objects/contacts";
 
+export const PACE_SHEET_COLUMNS = [
+  "timestamp_mt", "first_name", "last_name", "email", "phone", "track", "deal_call_requested",
+  "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
+  "referrer", "page_url", "lead_source", "hubspot_synced",
+];
+
 const paceDeps = {
   fetch: (...args) => globalThis.fetch(...args),
   log: (line) => console.log(line),
   appendFile: (file, data) => fs.promises.appendFile(file, data),
+  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   env: process.env,
 };
 const paceHits = new Map();
+const paceBackground = new Set();
 
-/** Test hook: swap fetch/log/env and clear the rate limiter. */
+/** Test hook: swap fetch/log/env/sleep and clear the rate limiter. */
 export function _setPaceDeps(overrides = {}) {
   Object.assign(paceDeps, overrides);
   paceHits.clear();
+}
+
+/** Test hook: resolves once post-reply work (email + summary log) is done. */
+export async function _paceIdle() {
+  while (paceBackground.size) await Promise.all([...paceBackground]);
 }
 
 function paceRateLimited(ip, now = Date.now()) {
@@ -253,6 +278,7 @@ export function validatePaceLead(body) {
       lead_track: track,
       deal_call_requested: truthy(body.deal_call),
       page_url: str(body.page_url, 500),
+      referrer: str(body.referrer, 500),
       utm,
     },
   };
@@ -261,6 +287,29 @@ export function validatePaceLead(body) {
 /** Submit date in Mountain Time as YYYY-MM-DD (HubSpot date property format). */
 function paceRequestDate(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(now);
+}
+
+/** Mountain Time as "YYYY-MM-DD HH:MM:SS" for the Sheet. */
+export function paceTimestampMt(now = new Date()) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Denver",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+    }).formatToParts(now).map((p) => [p.type, p.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
+}
+
+/** One Sheet row, in PACE_SHEET_COLUMNS order (escaping happens in appendSheetRow). */
+export function paceSheetRow(lead, hubspotSynced, now = new Date()) {
+  return [
+    paceTimestampMt(now), lead.firstname, lead.lastname, lead.email, lead.phone, lead.lead_track,
+    lead.deal_call_requested ? "yes" : "no",
+    lead.utm.utm_source || "", lead.utm.utm_medium || "", lead.utm.utm_campaign || "",
+    lead.utm.utm_content || "", lead.utm.utm_term || "",
+    lead.referrer, lead.page_url, lead.lead_source_detail, hubspotSynced,
+  ];
 }
 
 // Property names follow Lila's build spec (page.md): lead_track,
@@ -378,18 +427,58 @@ export async function handlePace(req, res) {
   }
 
   const redirect = `/pace/thanks/?track=${lead.lead_track}` + (lead.deal_call_requested ? "&deal=1" : "");
-  const token = paceDeps.env.HUBSPOT_PACE_TOKEN;
-  if (!token) {
-    await savePaceFallback(lead, "no-token");
-  } else {
+  const env = paceDeps.env;
+  const token = env.HUBSPOT_PACE_TOKEN;
+  const status = { sheet: "ok", hubspot: token ? "no" : "skipped" };
+  const reasonOf = (err) => (err.name === "TimeoutError" ? "timeout" : err.message);
+
+  // 1. Sheet first (source of truth).
+  let sheetRange = "";
+  try {
+    sheetRange = await appendSheetRow(paceDeps, paceSheetRow(lead, token ? "pending" : "no"));
+  } catch (err) {
+    status.sheet = "fail";
+    status.sheet_reason = reasonOf(err);
+  }
+
+  // 2. HubSpot second, only when configured.
+  if (token) {
     try {
       await syncPaceLeadToHubSpot(lead, token);
-      paceDeps.log(`pace: hubspot ok track=${lead.lead_track} deal_call=${lead.deal_call_requested} phone=${maskPhone(lead.phone) || "none"}`);
+      status.hubspot = "yes";
     } catch (err) {
-      await savePaceFallback(lead, err.name === "TimeoutError" ? "hubspot-timeout" : err.message);
+      status.hubspot_reason = err.name === "TimeoutError" ? "hubspot-timeout" : err.message;
+    }
+    const cell = status.sheet === "ok" && lastCellOf(sheetRange);
+    if (cell) {
+      try {
+        await updateSheetRange(paceDeps, cell, [status.hubspot]);
+      } catch (err) {
+        paceDeps.log(`pace: hubspot_synced cell update failed (${reasonOf(err)})`);
+      }
     }
   }
+
+  // 3. No Sheet row means the log line is the record.
+  if (status.sheet !== "ok") {
+    await savePaceFallback({ ...lead, hubspot_synced: status.hubspot === "yes" ? "yes" : "no" }, status.sheet_reason);
+  }
   reply(200, { ok: true, redirect });
+
+  // 4. After the reply: confirmation email, then one summary line.
+  const job = sendPaceEmail(paceDeps, lead)
+    .catch((err) => ({ email_sent: "no", email_reason: err.message }))
+    .then((mail) => {
+      const extra = [status.sheet_reason && `sheet_reason="${status.sheet_reason}"`, status.hubspot_reason && `hubspot_reason="${status.hubspot_reason}"`, mail.email_reason && `email_reason="${mail.email_reason}"`]
+        .filter(Boolean).join(" ");
+      paceDeps.log(
+        `pace: lead sheet=${status.sheet} hubspot=${status.hubspot} email_sent=${mail.email_sent} ` +
+          `track=${lead.lead_track} deal_call=${lead.deal_call_requested} phone=${maskPhone(lead.phone) || "none"}` +
+          (extra ? " " + extra : ""),
+      );
+    })
+    .finally(() => paceBackground.delete(job));
+  paceBackground.add(job);
 }
 
 export function handleRequest(req, res) {
