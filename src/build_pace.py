@@ -32,10 +32,18 @@ HEAD_START = src[:src.index('<title>')]
 STYLE = re.search(r'<style>.*?</style>', src, re.S).group(0)
 FONTS = src[src.index('<link rel="preconnect"'):src.index('<style>')]
 NAV = re.search(r'<nav>.*?</nav>', src, re.S).group(0)
+NAV = NAV.replace('Get Funded ⚡', 'Get Funding ⚡')  # no "funded" on /pace (Connor's audit 12/1)
 FOOTER = re.search(r'<footer id="contact">.*?</footer>', src, re.S).group(0)
+# Connor's audit (12/1): footer legal line for /pace.
+FOOTER = re.sub(r'(<div class="f-legal">).*?(<br>)', r'\1© 2026 Real Quick Funds, LLC · Lehi, Utah · Business purpose funding for investment property only. We do not provide consumer funding.\2', FOOTER, count=1, flags=re.S)
+assert 'We do not provide consumer funding.' in FOOTER
 TAIL = src[src.index('<!-- GET FUNDED MODAL -->'):]
 # House rule for this page: no em-dashes anywhere in the rendered page.
 TAIL = TAIL.replace(' — ', ' - ').replace('—', '-')
+# Connor's audit (12/1): never the word "funded" on /pace, including the shared popup text.
+TAIL = (TAIL.replace('End-buyer down payment funded from the spread', 'End-buyer down payment paid from the spread')
+            .replace('reduce the funded amount', 'reduce the funding amount')
+            .replace('Your end buyer is ready and funded', 'Your end buyer is ready with financing'))
 
 PACE_CSS = '''<style>
 .pacehero{padding:48px 0 56px}
@@ -168,7 +176,7 @@ pace = head('Free Transactional Funding Playbook + Live Morby Method Call | Real
     <div class="gift"><div class="n">2</div><div><h3>Gift 2: The live Morby method call</h3>
       <p class="when">{PACE_CALL_TIME}</p>
       <p>We'll walk through real Morby method deals live: how the stack is built, where the cash to close comes from and how everyone gets paid. Your join link comes on the next screen and in your email.</p></div></div>
-    <div class="proof"><span>800+ funded deals</span><span>$30M+ deployed</span><span>Funding in all 50 states</span><span>Same day decisions on most deals</span></div>
+    <div class="proof"><span>1,000+ deals reviewed in the last 12 months</span><span>Funding available nationwide, depending on the state and the deal</span><span>Same day decisions on most deals</span></div>
   </div>
   <form class="pform" id="form" action="/api/pace" method="post" novalidate>
     <h2>Send me both gifts</h2>
@@ -181,7 +189,7 @@ pace = head('Free Transactional Funding Playbook + Live Morby Method Call | Real
     <div class="fld"><label for="p_phone">Phone (optional)</label><div class="inwrap"><input id="p_phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40"></div></div>
     <fieldset id="p_track">
       <legend>I'm more interested in...</legend>
-      <label class="choice"><input type="radio" name="track" value="borrower" required> Get my deals funded</label>
+      <label class="choice"><input type="radio" name="track" value="borrower" required> Get funding for my deals</label>
       <label class="choice"><input type="radio" name="track" value="funder"> Earn by funding or referring deals</label>
     </fieldset>
     <label class="dealbox"><input type="checkbox" name="deal_call" value="1"> <span>I have a deal that needs escrow protected or transactional funding, or I know someone who does. Set up a call to discuss the deal.</span></label>

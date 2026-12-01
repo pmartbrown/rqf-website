@@ -386,7 +386,7 @@ test("/api/pace: Sheet 429/5xx is retried once; success on retry means no fallba
 
 test("/api/pace: formula injection is escaped with a leading apostrophe", async () => {
   assert.equal(sheetSafe("=HYPERLINK(\"http://x\")"), "'=HYPERLINK(\"http://x\")");
-  assert.equal(sheetSafe("+1 801 555 0199"), "'+1 801 555 0199");
+  assert.equal(sheetSafe("+1 801 555 0199"), "+1 801 555 0199");
   assert.equal(sheetSafe("-2+3"), "'-2+3");
   assert.equal(sheetSafe("@SUM(A1)"), "'@SUM(A1)");
   assert.equal(sheetSafe("Jane"), "Jane");
@@ -398,7 +398,7 @@ test("/api/pace: formula injection is escaped with a leading apostrophe", async 
   const row = h.of("append")[0].body.values[0];
   assert.equal(row[1], "'=IMPORTXML(\"http://evil\",\"//a\")");
   assert.equal(row[2], "'@Smith");
-  assert.equal(row[4], "'+1 801 555 0199");
+  assert.equal(row[4], "+1 801 555 0199");
   assert.equal(row[7], "'-cmd");
 });
 

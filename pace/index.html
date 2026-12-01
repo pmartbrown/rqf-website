@@ -321,7 +321,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 <nav><div class="wrap nav-in">
   <a class="brand" href="../"><img src="../assets/lockup_dark.png" alt="RealQuick Funds" width="68" height="46"></a>
   <div class="nav-links"><a href="../#types">Funding</a><a href="../calculators/">Calculators</a><a href="../#types">Learn</a><a href="../affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
-  <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal()">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
+  <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal()">Get Funding ⚡</button><button class="nav-burger" aria-label="Menu" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
 </div></nav>
 <header class="pagehero pacehero"><div class="wrap"><div class="grid">
   <div class="intro">
@@ -341,7 +341,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
     <div class="gift"><div class="n">2</div><div><h3>Gift 2: The live Morby method call</h3>
       <p class="when">Tuesday, December 1 at 6:00 PM MT (8:00 PM ET, 5:00 PM PT)</p>
       <p>We'll walk through real Morby method deals live: how the stack is built, where the cash to close comes from and how everyone gets paid. Your join link comes on the next screen and in your email.</p></div></div>
-    <div class="proof"><span>800+ funded deals</span><span>$30M+ deployed</span><span>Funding in all 50 states</span><span>Same day decisions on most deals</span></div>
+    <div class="proof"><span>1,000+ deals reviewed in the last 12 months</span><span>Funding available nationwide, depending on the state and the deal</span><span>Same day decisions on most deals</span></div>
   </div>
   <form class="pform" id="form" action="/api/pace" method="post" novalidate>
     <h2>Send me both gifts</h2>
@@ -354,7 +354,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
     <div class="fld"><label for="p_phone">Phone (optional)</label><div class="inwrap"><input id="p_phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40"></div></div>
     <fieldset id="p_track">
       <legend>I'm more interested in...</legend>
-      <label class="choice"><input type="radio" name="track" value="borrower" required> Get my deals funded</label>
+      <label class="choice"><input type="radio" name="track" value="borrower" required> Get funding for my deals</label>
       <label class="choice"><input type="radio" name="track" value="funder"> Earn by funding or referring deals</label>
     </fieldset>
     <label class="dealbox"><input type="checkbox" name="deal_call" value="1"> <span>I have a deal that needs escrow protected or transactional funding, or I know someone who does. Set up a call to discuss the deal.</span></label>
@@ -381,7 +381,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
       <div class="fcol"><b>Contact</b><a href="https://meetings-na2.hubspot.com/admin3005" target="_blank" rel="noopener">Schedule with Paul</a><a href="https://meetings-na2.hubspot.com/justin-pilakka" target="_blank" rel="noopener">Schedule with Justin</a><a href="mailto:admin@realquickfunds.com">admin@realquickfunds.com</a></div>
     </div>
   </div>
-  <div class="f-legal">© 2026 Real Quick Funds, LLC · Lehi, Utah · Funding in all 50 states · Transactional funding for real estate investors. Not a consumer lender.<br><span style="display:inline-block;margin-top:8px"><a href="../privacy/" style="text-decoration:underline">Privacy Policy</a> &nbsp;·&nbsp; <a href="../terms/" style="text-decoration:underline">Terms of Use</a></span></div>
+  <div class="f-legal">© 2026 Real Quick Funds, LLC · Lehi, Utah · Business purpose funding for investment property only. We do not provide consumer funding.<br><span style="display:inline-block;margin-top:8px"><a href="../privacy/" style="text-decoration:underline">Privacy Policy</a> &nbsp;·&nbsp; <a href="../terms/" style="text-decoration:underline">Terms of Use</a></span></div>
 </div></footer>
 </main>
 <script>
@@ -424,7 +424,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
       <div class="msub">Pick your deal type - we'll take you to a two-minute form built for it.</div>
       <div class="opts">
         <div class="opt" onclick="pick('morby')"><h4>Stack Method</h4><p>Seller carry + primary lender stack</p></div>
-        <div class="opt" onclick="pick('echo')"><h4>Echo Method</h4><p>End-buyer down payment funded from the spread</p></div>
+        <div class="opt" onclick="pick('echo')"><h4>Echo Method</h4><p>End-buyer down payment paid from the spread</p></div>
         <div class="opt" onclick="pick('dc')"><h4>Double Close</h4><p>100% A-to-B transactional funding</p></div>
         <div class="opt" onclick="pick('emd')"><h4>EMD</h4><p>Earnest money deposit funding</p></div>
         <div class="opt" onclick="pick('hml')"><h4>Hard Money Loan</h4><p>Asset-based flip / value-add financing</p></div>
@@ -482,7 +482,7 @@ function echo(){const ab=num('e_ab'),bc=num('e_bc'),lv=pct('e_lv'),ccp=pct('e_cc
   if(net>=0){res.className='result out';document.getElementById('e_rl').textContent='Spread covers the Echo ✓ - left for the wholesaler';
     setT('e_sub','RQF funds '+money(ctc)+' of end-buyer cash to close · repaid '+money(repay)+' from the spread on the same settlement · end buyer brings $0 down.')}
   else{res.className='result bring';document.getElementById('e_rl').textContent='Spread comes up short by';
-    setT('e_sub','The '+money(spread)+' spread can’t cover '+money(repay)+' in funding + fee. Raise the B-C price (appraisal permitting) or reduce the funded amount.')}}
+    setT('e_sub','The '+money(spread)+' spread can’t cover '+money(repay)+' in funding + fee. Raise the B-C price (appraisal permitting) or reduce the funding amount.')}}
 function hml(){const pp=num('h_pp'),rb=num('h_rb'),arv=num('h_arv'),pf=pct('h_pf'),rf=pct('h_rf'),ac=pct('h_ac'),rt=pct('h_rt'),pts=pct('h_pts'),mo=pct('h_mo'),sc=pct('h_sc');
   const costLoan=pp*pf/100+rb*rf/100,capLoan=arv*ac/100;
   const loan=Math.max(Math.min(costLoan,capLoan),0),bindCap=capLoan<costLoan;
@@ -832,7 +832,7 @@ const LEARN={
   <h4>Run your numbers first</h4><p>Use the <a href="../calculators/echo/" style="color:var(--orange-d);font-weight:700">Echo Calculator →</a> to see whether the spread covers the funding before you submit.</p>`},
  dc:{k:'Transactional',t:'Double Close',b:`
   <h4>What it is</h4><p>Back-to-back closings where we fund 100% of your A-to-B purchase, and your B-to-C sale repays us the same day. Your end buyer never sees your contract price - your spread stays private.</p>
-  <h4>When to use it</h4><ul><li>Assignments are restricted or you don't want your fee visible</li><li>Your end buyer is ready and funded</li><li>You need same-day in-and-out capital</li></ul>
+  <h4>When to use it</h4><ul><li>Assignments are restricted or you don't want your fee visible</li><li>Your end buyer is ready with financing</li><li>You need same-day in-and-out capital</li></ul>
   <h4>How RQF funds it</h4><div class="steps"><div class="step"><b>01</b><span>Submit both contracts and the closing date.</span></div><div class="step"><b>02</b><span>Written terms same day on most submissions. No credit pull.</span></div><div class="step"><b>03</b><span>We fund A-to-B; escrow repays us from your B-to-C proceeds.</span></div></div>
   <h4>What you'll need</h4><ul><li>A-to-B and B-to-C contracts</li><li>End buyer proof of funds or loan approval</li><li>One title/escrow office handling both legs (preferred)</li></ul>`},
  emd:{k:'Transactional',t:'EMD Funding',b:`

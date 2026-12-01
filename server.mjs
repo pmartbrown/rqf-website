@@ -224,8 +224,12 @@ function paceRateLimited(ip, now = Date.now()) {
 }
 
 function clientIp(req) {
-  const fwd = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
-  return fwd || req.socket?.remoteAddress || "unknown";
+  // Audit fix 12/1: the first X-Forwarded-For hop is client-controlled. Prefer Cloudflare's
+  // header (domain is proxied), else the last hop, which Render appends.
+  const cf = String(req.headers["cf-connecting-ip"] || "").trim();
+  if (cf) return cf;
+  const hops = String(req.headers["x-forwarded-for"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return hops[hops.length - 1] || req.socket?.remoteAddress || "unknown";
 }
 
 function str(v, max) {
