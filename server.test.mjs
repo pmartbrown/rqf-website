@@ -119,11 +119,20 @@ test("HTTP: 410 spam, 200 real pages, 404 unknown, sitemap preserved", async () 
 
     assert.doesNotMatch(pace.body + thanks.body, /PACE_|TODO-LILA|—/);
     assert.match(thanks.body, /https:\/\/meet\.google\.com\/utv-sqhb-rbj/);
-    assert.match(thanks.body, /href="https:\/\/meetings-na2\.hubspot\.com\/justin-pilakka"[^>]*>Book a call with Justin</);
-    assert.match(thanks.body, /href="https:\/\/meetings-na2\.hubspot\.com\/admin3005"[^>]*>Book a call with Paul</);
-    assert.match(thanks.body, /id="dealcall" hidden/);
-    assert.match(thanks.body, /id="booksmall"/);
+    assert.doesNotMatch(pace.body + thanks.body, /meetings-na2\.hubspot\.com/);
+    assert.doesNotMatch(pace.body + thanks.body, /id="dealcall"|id="booksmall"|Get Funding|Skool Community|Same day decisions/);
     assert.match(pace.body, /name="referrer"/);
+    assert.match(pace.body, /name="intent"/);
+    assert.match(pace.body, /<nav><div class="wrap nav-in"><a class="brand"/);
+    assert.doesNotMatch(pace.body, /<div class="nav-links"/);
+    assert.match(pace.body, /Get the Playbook \+ my seat/);
+    assert.match(thanks.body, /Download the Playbook \(PDF\)/);
+    assert.match(pace.body + thanks.body, /not affiliated with, sponsored by, or endorsed by Pace Morby/);
+    assert.match(pace.body + thanks.body, /We do not provide consumer funding/);
+for (const a of thanks.body.match(/<a\b[^>]*>/gi) || []) {
+      assert.match(a, /target="_blank"/);
+      assert.match(a, /noopener/);
+    }
 
     for (const p of ["/server.mjs", "/server.test.mjs", "/package.json", "/lib/pace-google.mjs", "/lib/pace-email.mjs"]) {
       assert.equal((await get(p)).status, 404, p);
@@ -282,7 +291,7 @@ test("/api/pace: Sheet success appends one RAW row in column order; no HubSpot w
   const h = paceHarness();
   const r = await submit(VALID);
   assert.equal(r.status, 200);
-  assert.deepEqual(r.json, { ok: true, redirect: "/pace/thanks/?track=borrower&deal=1" });
+  assert.deepEqual(r.json, { ok: true, redirect: "/pace/thanks/?first=Jane&track=borrower&deal=1" });
 
   // Service account token: signed JWT, verifiable with the public key.
   const [tok] = h.of("token");
@@ -489,27 +498,32 @@ test("/api/pace: missing email is rejected", async () => {
   assert.equal(h.calls.length, 0);
 });
 
-test("/api/pace: first and last name are required; a single name field still works", async () => {
+test("/api/pace: first name and email are required; last name is optional; a single name field still works", async () => {
   const h = paceHarness();
   await withServer(async (port) => {
     const noFirst = await post(port, "/api/pace", { ...VALID, firstname: "" });
     assert.equal(noFirst.status, 400);
     assert.equal(noFirst.json.field, "firstname");
-    const noLast = await post(port, "/api/pace", { ...VALID, lastname: " " });
-    assert.equal(noLast.status, 400);
-    assert.equal(noLast.json.field, "lastname");
+    const noLast = await post(port, "/api/pace", { ...VALID, lastname: " ", email: "nolast@example.com" });
+    assert.equal(noLast.status, 200);
     const bad = await post(port, "/api/pace", { ...VALID, phone: "12" });
     assert.equal(bad.status, 400);
     assert.equal(bad.json.field, "phone");
+    const twoWord = await post(port, "/api/pace", { ...VALID, firstname: "Sam Lee", lastname: "", email: "samlee@example.com" });
+    assert.equal(twoWord.status, 200);
     const { firstname, lastname, ...rest } = VALID;
-    const single = await post(port, "/api/pace", { ...rest, name: "Sam Lee" });
+    const single = await post(port, "/api/pace", { ...rest, name: "Sam Lee", email: "single@example.com" });
     assert.equal(single.status, 200);
     await _paceIdle();
   });
   const rows = h.of("append");
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].body.values[0][1], "Sam");
-  assert.equal(rows[0].body.values[0][2], "Lee");
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].body.values[0][1], "Jane");
+  assert.equal(rows[0].body.values[0][2], "");
+  assert.equal(rows[1].body.values[0][1], "Sam");
+  assert.equal(rows[1].body.values[0][2], "Lee");
+  assert.equal(rows[2].body.values[0][1], "Sam");
+  assert.equal(rows[2].body.values[0][2], "Lee");
 });
 
 test("/api/pace: missing or invalid track is rejected", async () => {
@@ -524,6 +538,40 @@ test("/api/pace: missing or invalid track is rejected", async () => {
     assert.equal(bad.json.field, "track");
   });
   assert.equal(h.calls.length, 0);
+});
+
+test("/api/pace: intent maps to track and deal_call; invalid intent is rejected", async () => {
+  const h = paceHarness();
+  await withServer(async (port) => {
+    const base = { firstname: "Jane", email: "intent@example.com" };
+    const borrower = await post(port, "/api/pace", { ...base, email: "borrower@example.com", intent: "borrower" });
+    assert.equal(borrower.status, 200);
+    assert.equal(borrower.json.redirect, "/pace/thanks/?first=Jane&track=borrower");
+    const dealNow = await post(port, "/api/pace", { ...base, email: "dealnow@example.com", intent: "deal_now" });
+    assert.equal(dealNow.status, 200);
+    assert.equal(dealNow.json.redirect, "/pace/thanks/?first=Jane&track=borrower&deal=1");
+    const funder = await post(port, "/api/pace", { ...base, email: "funder@example.com", intent: "funder" });
+    assert.equal(funder.status, 200);
+    assert.equal(funder.json.redirect, "/pace/thanks/?first=Jane&track=funder");
+    const bad = await post(port, "/api/pace", { ...base, intent: "lender" });
+    assert.equal(bad.status, 400);
+    assert.equal(bad.json.field, "intent");
+    // Intent wins over a conflicting legacy track/deal_call payload.
+    const override = await post(port, "/api/pace", { ...VALID, email: "override@example.com", intent: "funder", track: "borrower", deal_call: "on" });
+    assert.equal(override.status, 200);
+    assert.equal(override.json.redirect, "/pace/thanks/?first=Jane&track=funder");
+    await _paceIdle();
+  });
+  const rows = h.of("append");
+  assert.equal(rows.length, 4);
+  assert.equal(rows[0].body.values[0][5], "borrower");
+  assert.equal(rows[0].body.values[0][6], "no");
+  assert.equal(rows[1].body.values[0][5], "borrower");
+  assert.equal(rows[1].body.values[0][6], "yes");
+  assert.equal(rows[2].body.values[0][5], "funder");
+  assert.equal(rows[2].body.values[0][6], "no");
+  assert.equal(rows[3].body.values[0][5], "funder");
+  assert.equal(rows[3].body.values[0][6], "no");
 });
 
 test("/api/pace: honeypot submissions get a fake success and nothing is written or sent", async () => {
@@ -619,7 +667,7 @@ test("/api/pace: no-JS form post redirects; GET is 405; rate limit returns 429",
   await withServer(async (port) => {
     const ok = await post(port, "/api/pace", { ...VALID, deal_call: "" }, { json: false });
     assert.equal(ok.status, 303);
-    assert.equal(ok.headers.location, "/pace/thanks/?track=borrower");
+    assert.equal(ok.headers.location, "/pace/thanks/?first=Jane&track=borrower");
 
     const bad = await post(port, "/api/pace", { ...VALID, track: "" }, { json: false });
     assert.equal(bad.status, 303);
