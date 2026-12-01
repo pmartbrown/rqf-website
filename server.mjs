@@ -532,6 +532,18 @@ export function handleRequest(req, res) {
     };
     if (url.pathname === "/pace" || url.pathname.startsWith("/pace/")) {
       headers["x-robots-tag"] = "noindex, nofollow";
+      if (ext === ".pdf") {
+        // Short cache + ETag so a swapped Playbook PDF shows up within minutes.
+        const st = fs.statSync(file);
+        const etag = `"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
+        headers["cache-control"] = "public, max-age=300, must-revalidate";
+        headers.etag = etag;
+        const inm = req.headers["if-none-match"];
+        if (inm && inm.split(",").some((t) => t.trim().replace(/^W\//, "") === etag)) {
+          send(res, 304, headers, "");
+          return;
+        }
+      }
     }
     if (req.method === "HEAD") {
       send(res, 200, headers, "");

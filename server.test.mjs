@@ -159,6 +159,62 @@ for (const a of thanks.body.match(/<a\b[^>]*>/gi) || []) {
   }
 });
 
+test("HTTP: /pace PDF gets short cache + ETag (304 on match); HTML, ics and other assets unchanged", async () => {
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const req = (p, method = "GET", headers = {}) =>
+    new Promise((resolve, reject) => {
+      const r = http.request({ host: "127.0.0.1", port, path: p, method, headers }, (res) => {
+        const chunks = [];
+        res.on("data", (c) => chunks.push(c));
+        res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, length: Buffer.concat(chunks).length }));
+      });
+      r.on("error", reject);
+      r.end();
+    });
+
+  try {
+    const pdfCache = "public, max-age=300, must-revalidate";
+    const pdf = await req("/pace/transactional-funding-playbook.pdf");
+    assert.equal(pdf.status, 200);
+    assert.equal(pdf.headers["cache-control"], pdfCache);
+    assert.match(pdf.headers.etag || "", /^"[0-9a-f]+-[0-9a-f]+"$/);
+    assert.ok(pdf.length > 0);
+
+    const v4 = await req("/pace/transactional-funding-playbook.pdf?v=4");
+    assert.equal(v4.status, 200);
+    assert.equal(v4.headers["cache-control"], pdfCache);
+    assert.equal(v4.headers.etag, pdf.headers.etag);
+
+    const head = await req("/pace/transactional-funding-playbook.pdf", "HEAD");
+    assert.equal(head.status, 200);
+    assert.equal(head.headers["cache-control"], pdfCache);
+    assert.equal(head.headers.etag, pdf.headers.etag);
+
+    const notModified = await req("/pace/transactional-funding-playbook.pdf", "GET", { "if-none-match": pdf.headers.etag });
+    assert.equal(notModified.status, 304);
+    assert.equal(notModified.length, 0);
+    assert.equal(notModified.headers.etag, pdf.headers.etag);
+
+    const stale = await req("/pace/transactional-funding-playbook.pdf", "GET", { "if-none-match": '"0-0"' });
+    assert.equal(stale.status, 200);
+
+    const page = await req("/pace/");
+    assert.equal(page.headers["cache-control"], "public, max-age=0, s-maxage=300");
+    assert.equal(page.headers.etag, undefined);
+
+    const ics = await req("/pace/live-call.ics");
+    assert.equal(ics.headers["cache-control"], "public, max-age=86400");
+    assert.equal(ics.headers.etag, undefined);
+
+    const sitemap = await req("/sitemap.xml");
+    assert.equal(sitemap.headers["cache-control"], "public, max-age=86400");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 // ---------------------------------------------------------------------------
 // /api/pace
 // ---------------------------------------------------------------------------
