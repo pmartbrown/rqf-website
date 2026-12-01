@@ -1,0 +1,8 @@
+timestamp_mt,first_name,last_name,email,phone,track,deal_call_requested,utm_source,utm_medium,utm_campaign,utm_content,utm_term,referrer,page_url,lead_source,hubspot_synced,welcome_sent_at,welcome_message_id
+2026-12-01 12:30:00,Fake,Before,before@example.com,555-0101,borrower,no,,,,,,,,pace-burner-2026-12-01,no,,
+2026-12-01 14:00:00,Fake,Borrower,borrower@example.com,555-0102,borrower,no,pace,,,,,,,pace-burner-2026-12-01,yes,,
+2026-12-01 14:01:00,"Fake, Jr",Funder,funder@example.com,,funder,yes,,,,,,,,pace-burner-2026-12-01,yes,,
+2026-12-01 14:09:00,Fake,New,new@example.com,,borrower,no,,,,,,,,pace-burner-2026-12-01,no,,
+2026-12-01 14:02:00,Fake,Track,track@example.com,,lender,no,,,,,,,,pace-burner-2026-12-01,no,,
+2026-12-01 14:03:00,Fake,Repeat,BORROWER@example.com,,funder,no,,,,,,,,pace-burner-2026-12-01,no,,
+2026-12-01 13:30:00,Fake,Sent,sent@example.com,,borrower,no,,,,,,,,pace-burner-2026-12-01,no,2026-12-01 13:32:15,fakeid123
