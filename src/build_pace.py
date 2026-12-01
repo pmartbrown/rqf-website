@@ -27,13 +27,16 @@ FONTS = src[src.index('<link rel="preconnect"'):src.index('<style>')]
 
 PACE_CSS = '''<style>
 .pacehero{padding:40px 0 48px}
-.pacehero .grid{display:grid;grid-template-columns:1.05fr 1fr;grid-template-areas:"intro form" "list form";column-gap:48px;align-items:start}
-.pacehero .intro{grid-area:intro}.pacehero .list{grid-area:list}.pacehero .pform{grid-area:form}
-@media(max-width:900px){.pacehero{padding:20px 0 36px}.pacehero .grid{grid-template-columns:1fr;grid-template-areas:"intro" "form" "list";row-gap:18px}}
+.pacehero .grid{display:grid;grid-template-columns:1.05fr 1fr;grid-template-areas:"intro form" "notice form" "list form";column-gap:48px;row-gap:18px;align-items:start}
+.pacehero .intro{grid-area:intro}.pacehero .list{grid-area:list}.pacehero .pform{grid-area:form}.pacehero .affil{grid-area:notice}
+@media(max-width:900px){.pacehero{padding:20px 0 36px}.pacehero .grid{grid-template-columns:1fr;grid-template-areas:"intro" "form" "notice" "list";row-gap:18px}}
 .pacehero h1{font-size:clamp(30px,4.6vw,50px)}
 .pacehero .sub{margin:18px 0 0;max-width:560px;font-size:17px}
 .when2{display:inline-block;margin-top:14px;font-family:var(--disp);font-weight:700;color:#fff;font-size:16px}
 .when2 b{color:var(--orange)}
+.affil{background:#fff7ea;border:1.5px solid #d4922a;border-radius:14px;padding:14px 16px;color:#151412;font-size:16px;line-height:1.5}
+.affil p{margin:0;color:#151412;font-size:16px;line-height:1.5}
+.affil strong{font-weight:800;color:#151412}
 .list ul{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}
 .list li{color:#d9d6cd;font-size:16px;padding-left:28px;position:relative;line-height:1.45}
 .list li:before{content:"\\2713";position:absolute;left:0;top:0;color:var(--orange);font-weight:800}
@@ -90,6 +93,7 @@ def pace_nav(up):
 def pace_foot(up):
     return f'''<footer class="pfoot"><div class="wrap">
   <p>Business purpose funding for investment property only. We do not provide consumer funding.</p>
+  <p>Not affiliated with Pace Morby. Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies. This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.</p>
   <p>Pace Morby and Morby Method are associated with Pace Morby. Real Quick Funds is not affiliated with, sponsored by, or endorsed by Pace Morby or his companies.</p>
   <p>Nothing on this website is legal advice.</p>
   <p>© 2026 Real Quick Funds, LLC · Lehi, Utah · <a href="{up}privacy/">Privacy Policy</a> · <a href="{up}terms/">Terms of Use</a></p>
@@ -162,6 +166,9 @@ pace = head('Free Transactional Funding Playbook + Live Morby Method Call | Real
     <button class="btn" type="submit" id="p_submit">Get the Playbook + my seat</button>
     <p class="consent">By signing up, you agree to get emails from Real Quick Funds about funding and this call. Unsubscribe any time. <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></p>
   </form>
+  <div class="affil" role="note">
+    <p><strong>Not affiliated with Pace Morby.</strong> Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies. This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.</p>
+  </div>
   <div class="list">
     <ul>
       <li>The Playbook PDF: every funding type, with an example deal and the numbers</li>
@@ -268,6 +275,9 @@ for name, html in (('pace', pace), ('thanks', thanks)):
     assert 'meetings-na2.hubspot.com' not in html, f'booking link in {name}'
     assert 'We do not provide consumer funding.' in html, f'missing Connor footer in {name}'
     assert 'not affiliated with, sponsored by, or endorsed by Pace Morby' in html, f'missing Pace Morby disclaimer in {name}'
+    assert 'Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies.' in html, f'missing affiliation disclosure in {name}'
+    assert 'This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.' in html, f'missing gift disclosure in {name}'
+assert 'class="affil"' in pace and '<strong>Not affiliated with Pace Morby.</strong>' in pace
 assert 'Tonight, Dec 1' in pace and 'December 1' not in pace
 assert 'Tuesday, Dec 1' in thanks
 assert PDF_URL in thanks
