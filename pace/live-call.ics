@@ -8,7 +8,7 @@ UID:pace-echo-call-20261208@realquickfunds.com
 DTSTAMP:20261202T080000Z
 DTSTART:20261209T010000Z
 DTEND:20261209T020000Z
-SUMMARY:Echo Funding live call (Real Quick Funds)
+SUMMARY:Echo Funding Training (Real Quick Funds)
 DESCRIPTION:We'll walk through real Echo deals live: how the deal is set 
  up\, where the cash comes from and how everyone gets paid. Join: https://
  meet.google.com/utv-sqhb-rbj
@@ -17,7 +17,7 @@ URL:https://meet.google.com/utv-sqhb-rbj
 BEGIN:VALARM
 TRIGGER:-PT15M
 ACTION:DISPLAY
-DESCRIPTION:Live call starts in 15 minutes
+DESCRIPTION:Echo Funding Training starts in 15 minutes
 END:VALARM
 END:VEVENT
 END:VCALENDAR
