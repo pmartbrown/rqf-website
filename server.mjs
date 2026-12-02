@@ -579,5 +579,15 @@ if (isMain) {
     console.log(`rqf-website listening on ${port}`);
   });
   // Delayed welcome emails: does nothing unless PACE_WELCOME_ENABLED is exactly "true".
-  createWelcomePoller(paceDeps).start();
+  const welcome = createWelcomePoller(paceDeps);
+  welcome.start();
+  // Deploys and restarts: stop starting welcome rows at once, let the current row
+  // finish or back out, then exit. Hard exit after 25 s (Render kills at 30 s).
+  for (const signal of ["SIGTERM", "SIGINT"]) {
+    process.once(signal, () => {
+      console.log(`${signal}: stopping`);
+      setTimeout(() => process.exit(0), 25000).unref();
+      Promise.resolve(welcome.stop()).finally(() => process.exit(0));
+    });
+  }
 }
