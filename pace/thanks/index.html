@@ -263,14 +263,22 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 .pagehero .btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
 </style>
 <style>
-.pacehero{padding:40px 0 48px}
-.pacehero .grid{display:grid;grid-template-columns:1.05fr 1fr;grid-template-areas:"intro form" "notice form" "list form";column-gap:48px;row-gap:18px;align-items:start}
-.pacehero .intro{grid-area:intro}.pacehero .list{grid-area:list}.pacehero .pform{grid-area:form}.pacehero .affil{grid-area:notice}
-@media(max-width:900px){.pacehero{padding:20px 0 36px}.pacehero .grid{grid-template-columns:1fr;grid-template-areas:"intro" "form" "notice" "list";row-gap:18px}}
-.pacehero h1{font-size:clamp(30px,4.6vw,50px)}
-.pacehero .sub{margin:18px 0 0;max-width:560px;font-size:17px}
-.when2{display:inline-block;margin-top:14px;font-family:var(--disp);font-weight:700;color:#fff;font-size:16px}
-.when2 b{color:var(--orange)}
+.pacehero{padding:44px 0 56px;background:radial-gradient(120% 90% at 0% 0%,#ffb54d 0%,var(--orange) 45%,var(--orange-d) 100%);color:var(--ink)}
+.pacehero .grid{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"intro book" "form book";column-gap:40px;row-gap:22px;align-items:start}
+.pacehero .intro{grid-area:intro}.pacehero .pform{grid-area:form;max-width:560px}.pacehero .bookwrap{grid-area:book;align-self:center}
+.pacehero .k{color:var(--ink)!important;margin-bottom:10px}
+.pacehero h1{color:var(--ink);font-size:clamp(32px,4.4vw,54px);line-height:1.04}
+.pacehero h1 .hl{background:var(--deep);color:var(--orange);padding:0 .16em;border-radius:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pacehero .sub{margin:16px 0 0;max-width:540px;font-size:18px;color:#2a2620;font-weight:500}
+.when2{display:inline-block;margin-top:16px;font-family:var(--disp);font-weight:700;color:#fff;font-size:16px;background:var(--deep);border-radius:12px;padding:10px 14px;line-height:1.4}
+.when2 b{color:var(--orange);display:block}
+.pacehero .grid>*{min-width:0}
+.bookwrap{display:flex;justify-content:center}
+.bookwrap img{display:block;width:100%;max-width:560px;height:auto;filter:drop-shadow(0 30px 40px rgba(60,30,0,.25))}
+@media(max-width:900px){.pacehero{padding:20px 0 36px}.pacehero .grid{grid-template-columns:1fr;grid-template-areas:"intro" "book" "form";row-gap:14px}.pacehero .pform{max-width:none}.bookwrap img{max-width:340px}}
+.paceinfo{background:var(--deep);padding:36px 0 40px}
+.paceinfo .grid2{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+@media(max-width:900px){.paceinfo{padding:24px 0 28px}.paceinfo .grid2{grid-template-columns:1fr;gap:4px}}
 .affil{background:#fff7ea;border:1.5px solid #d4922a;border-radius:14px;padding:14px 16px;color:#151412;font-size:16px;line-height:1.5}
 .affil p{margin:0;color:#151412;font-size:16px;line-height:1.5}
 .affil strong{font-weight:800;color:#151412}
@@ -308,7 +316,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 .pfoot p{margin:0 0 8px}
 .pfoot a{text-decoration:underline}
 body{background:var(--deep)}
-@media(max-width:560px){.wrap{padding:0 18px}.pacehero{padding:2px 0 24px}.pacehero .grid{row-gap:4px}.pacehero .sub{margin-top:6px}.when2{margin-top:6px}.pform{padding:20px 18px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
+@media(max-width:560px){.wrap{padding:0 18px}.pacehero{padding:14px 0 28px}.pacehero .grid{row-gap:10px}.pacehero .sub{margin-top:8px;font-size:17px}.when2{margin-top:10px;font-size:15px}.bookwrap img{max-width:280px}.pform{padding:20px 18px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -322,10 +330,10 @@ body{background:var(--deep)}
 <div class="content" style="background:var(--bg);padding:32px 0 48px"><div class="wrap">
 <div class="tybox"><h2>1. Your Playbook</h2>
 <a class="btn" id="pdf_link" href="/pace/transactional-funding-playbook.pdf?v=5" target="_blank" rel="noopener">Download the Playbook (PDF)</a></div>
-<div class="tybox"><h2>2. Tonight's live Morby method call</h2><p class="when">Tuesday, Dec 1 at 6 PM MT (8 PM ET, 5 PM PT)</p>
+<div class="tybox"><h2>2. Your seat at the Echo Funding live call</h2><p class="when">Tuesday, December 8 at 6:00 PM MT (8:00 PM ET, 7:00 PM CT, 5:00 PM PT), until 7:00 PM MT</p>
 <a class="btn btn-dark" id="call_link" href="https://meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Join the call</a>
-<p class="cal">Add to calendar: <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Live%20Morby%20method%20call%20%28Real%20Quick%20Funds%29&dates=20261202T010000Z/20261202T020000Z&details=We%27ll%20walk%20through%20real%20Morby%20method%20deals%20live%3A%20how%20the%20stack%20is%20built%2C%20where%20the%20cash%20to%20close%20comes%20from%20and%20how%20everyone%20gets%20paid.%20Join%3A%20https%3A//meet.google.com/utv-sqhb-rbj&location=https%3A//meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Google</a> · <a href="https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=Live%20Morby%20method%20call%20%28Real%20Quick%20Funds%29&startdt=2026-12-02T01%3A00%3A00Z&enddt=2026-12-02T02%3A00%3A00Z&body=We%27ll%20walk%20through%20real%20Morby%20method%20deals%20live%3A%20how%20the%20stack%20is%20built%2C%20where%20the%20cash%20to%20close%20comes%20from%20and%20how%20everyone%20gets%20paid.%20Join%3A%20https%3A//meet.google.com/utv-sqhb-rbj&location=https%3A//meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Outlook</a> · <a href="/pace/live-call.ics" download target="_blank" rel="noopener">Apple (.ics)</a></p></div>
-<p>Save this page so you have the link tonight. Got a deal ready now? Bring it to the call.</p>
+<p class="cal">Add to calendar: <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Echo%20Funding%20live%20call%20%28Real%20Quick%20Funds%29&dates=20261209T010000Z/20261209T020000Z&details=We%27ll%20walk%20through%20real%20Echo%20deals%20live%3A%20how%20the%20deal%20is%20set%20up%2C%20where%20the%20cash%20comes%20from%20and%20how%20everyone%20gets%20paid.%20Join%3A%20https%3A//meet.google.com/utv-sqhb-rbj&location=https%3A//meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Google</a> · <a href="https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=Echo%20Funding%20live%20call%20%28Real%20Quick%20Funds%29&startdt=2026-12-09T01%3A00%3A00Z&enddt=2026-12-09T02%3A00%3A00Z&body=We%27ll%20walk%20through%20real%20Echo%20deals%20live%3A%20how%20the%20deal%20is%20set%20up%2C%20where%20the%20cash%20comes%20from%20and%20how%20everyone%20gets%20paid.%20Join%3A%20https%3A//meet.google.com/utv-sqhb-rbj&location=https%3A//meet.google.com/utv-sqhb-rbj" target="_blank" rel="noopener">Outlook</a> · <a href="/pace/live-call.ics" download target="_blank" rel="noopener">Apple (.ics)</a></p></div>
+<p>Save this page so you have the link on Tuesday. Got a deal ready now? Bring it to the call.</p>
 </div></div>
 <footer class="pfoot"><div class="wrap">
   <p>Business purpose funding for investment property only. We do not provide consumer funding.</p>
