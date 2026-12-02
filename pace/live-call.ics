@@ -4,14 +4,14 @@ PRODID:-//Real Quick Funds//Pace call//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:pace-live-call-20261201@realquickfunds.com
-DTSTAMP:20261201T080000Z
-DTSTART:20261202T010000Z
-DTEND:20261202T020000Z
-SUMMARY:Live Morby method call (Real Quick Funds)
-DESCRIPTION:We'll walk through real Morby method deals live: how the stac
- k is built\, where the cash to close comes from and how everyone gets pai
- d. Join: https://meet.google.com/utv-sqhb-rbj
+UID:pace-echo-call-20261208@realquickfunds.com
+DTSTAMP:20261202T080000Z
+DTSTART:20261209T010000Z
+DTEND:20261209T020000Z
+SUMMARY:Echo Funding live call (Real Quick Funds)
+DESCRIPTION:We'll walk through real Echo deals live: how the deal is set 
+ up\, where the cash comes from and how everyone gets paid. Join: https://
+ meet.google.com/utv-sqhb-rbj
 LOCATION:https://meet.google.com/utv-sqhb-rbj
 URL:https://meet.google.com/utv-sqhb-rbj
 BEGIN:VALARM

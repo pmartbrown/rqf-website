@@ -3,22 +3,55 @@
 the double-close page CSS/fonts shell, with a logo-only nav and slim footer.
 Run from the repo root: python3 src/build_pace.py
 
-Copy is Lila's 12/1 one-CTA proposal (Paul approved in Lila's chat 9:57 AM MT).
-Call details live in the constants below; edit them and re-run to change the pages.
+Copy is Lila's 12/1 one-CTA proposal (Paul approved in Lila's chat 9:57 AM MT), moved to the
+Dec 8 Echo Funding live call on 12/2. Call details live in the constants below; edit them and
+re-run to change the pages. The start time is ONE constant: CALL_TIME_MT.
 The instant email is still off, so these pages do not promise a welcome email."""
 import os
 import re
+from datetime import datetime, timedelta
 from urllib.parse import quote
 
 # ---------------------------------------------------------------- settings
-PACE_CALL_TIME = 'Tuesday, Dec 1 at 6 PM MT (8 PM ET, 5 PM PT)'
+CALL_TIME_MT = '6:00 PM MT'          # start time, Mountain. Set to 'TBD' to hide the time everywhere.
+CALL_DATE = (2026, 12, 8)            # Tuesday, Dec 8, 2026
+CALL_MINUTES = 60
 PACE_CALL_LINK = 'https://meet.google.com/utv-sqhb-rbj'
-CALL_START_UTC = '20261202T010000Z'   # Tue Dec 1, 6:00 PM MST
-CALL_END_UTC = '20261202T020000Z'     # Tue Dec 1, 7:00 PM MST
-CALL_TITLE = 'Live Morby method call (Real Quick Funds)'
-CALL_DETAILS = ('We\'ll walk through real Morby method deals live: how the stack is built, '
-                'where the cash to close comes from and how everyone gets paid. Join: ' + PACE_CALL_LINK)
+CALL_TITLE = 'Echo Funding live call (Real Quick Funds)'
+CALL_DETAILS = ('We\'ll walk through real Echo deals live: how the deal is set up, '
+                'where the cash comes from and how everyone gets paid. Join: ' + PACE_CALL_LINK)
 PDF_URL = '/pace/transactional-funding-playbook.pdf?v=5'
+BOOK_URL = '/pace/playbook-3d.webp?v=1'   # built by src/build_pace_mockup.py from the PDF
+BOOK_ALT = ('The Transactional Funding Playbook from Real Quick Funds, shown as a 3D book '
+            'with an inside page fanned out behind the cover')
+
+# ---------------------------------------------------------------- call time, derived from the settings
+_day = datetime(*CALL_DATE)
+CALL_DAY = f'{_day:%A}, {_day:%B} {_day.day}'                   # Tuesday, December 8
+CALL_DAY_SHORT = f'{_day:%b} {_day.day}'                          # Dec 8
+CALL_DAY_TH = f'{_day:%b} {_day.day}' + ('th' if 10 <= _day.day % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(_day.day % 10, 'th'))  # Dec 8th
+TIME_SET = CALL_TIME_MT.strip().upper() != 'TBD'
+if TIME_SET:
+    _m = re.fullmatch(r'(\d{1,2}):(\d{2}) ([AP]M) MT', CALL_TIME_MT.strip())
+    assert _m, 'CALL_TIME_MT must look like "6:00 PM MT" or be "TBD"'
+    _h = int(_m.group(1)) % 12 + (12 if _m.group(3) == 'PM' else 0)
+    _start_mt = _day.replace(hour=_h, minute=int(_m.group(2)))
+    _end_mt = _start_mt + timedelta(minutes=CALL_MINUTES)
+    _MT_UTC = 7 if not (3 <= _day.month <= 11) else 6               # MST in Dec; MDT Mar-Nov (rough, fine for this page)
+
+    def _clock(t):
+        return f'{t.hour % 12 or 12}:{t:%M} {"AM" if t.hour < 12 else "PM"}'
+    _zones = ', '.join(f'{_clock(_start_mt + timedelta(hours=d))} {z}' for d, z in ((2, 'ET'), (1, 'CT'), (-1, 'PT')))
+    CALL_TIME_LINE = f'{CALL_TIME_MT} ({_zones})'                       # 6:00 PM MT (8:00 PM ET, 7:00 PM CT, 5:00 PM PT)
+    CALL_WHEN = f'{CALL_DAY} at {CALL_TIME_LINE}, until {_clock(_end_mt)} MT'
+    CALL_START_UTC = f'{_start_mt + timedelta(hours=_MT_UTC):%Y%m%dT%H%M%SZ}'
+    CALL_END_UTC = f'{_end_mt + timedelta(hours=_MT_UTC):%Y%m%dT%H%M%SZ}'
+else:
+    CALL_TIME_LINE = ''
+    CALL_WHEN = CALL_DAY
+    CALL_START_UTC = f'{_day:%Y%m%d}'                                    # all-day until the time is set
+    CALL_END_UTC = f'{_day + timedelta(days=1):%Y%m%d}'
+WHEN_HTML = f'<b>{CALL_DAY}</b>' + (f' <span>{re.sub(r"(\d) ([AP]M) ([MECP]T)", r"\1&nbsp;\2&nbsp;\3", CALL_TIME_LINE)}</span>' if TIME_SET else '')
 
 src = open('double-close/index.html').read()
 HEAD_START = src[:src.index('<title>')]
@@ -26,14 +59,22 @@ STYLE = re.search(r'<style>.*?</style>', src, re.S).group(0)
 FONTS = src[src.index('<link rel="preconnect"'):src.index('<style>')]
 
 PACE_CSS = '''<style>
-.pacehero{padding:40px 0 48px}
-.pacehero .grid{display:grid;grid-template-columns:1.05fr 1fr;grid-template-areas:"intro form" "notice form" "list form";column-gap:48px;row-gap:18px;align-items:start}
-.pacehero .intro{grid-area:intro}.pacehero .list{grid-area:list}.pacehero .pform{grid-area:form}.pacehero .affil{grid-area:notice}
-@media(max-width:900px){.pacehero{padding:20px 0 36px}.pacehero .grid{grid-template-columns:1fr;grid-template-areas:"intro" "form" "notice" "list";row-gap:18px}}
-.pacehero h1{font-size:clamp(30px,4.6vw,50px)}
-.pacehero .sub{margin:18px 0 0;max-width:560px;font-size:17px}
-.when2{display:inline-block;margin-top:14px;font-family:var(--disp);font-weight:700;color:#fff;font-size:16px}
-.when2 b{color:var(--orange)}
+.pacehero{padding:44px 0 56px;background:radial-gradient(120% 90% at 0% 0%,#ffb54d 0%,var(--orange) 45%,var(--orange-d) 100%);color:var(--ink)}
+.pacehero .grid{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"intro book" "form book";column-gap:40px;row-gap:22px;align-items:start}
+.pacehero .intro{grid-area:intro}.pacehero .pform{grid-area:form;max-width:560px}.pacehero .bookwrap{grid-area:book;align-self:center}
+.pacehero .k{color:var(--ink)!important;margin-bottom:10px}
+.pacehero h1{color:var(--ink);font-size:clamp(32px,4.4vw,54px);line-height:1.04}
+.pacehero h1 .hl{background:var(--deep);color:var(--orange);padding:0 .16em;border-radius:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pacehero .sub{margin:16px 0 0;max-width:540px;font-size:18px;color:#2a2620;font-weight:500}
+.when2{display:inline-block;margin-top:16px;font-family:var(--disp);font-weight:700;color:#fff;font-size:16px;background:var(--deep);border-radius:12px;padding:10px 14px;line-height:1.4}
+.when2 b{color:var(--orange);display:block}
+.pacehero .grid>*{min-width:0}
+.bookwrap{display:flex;justify-content:center}
+.bookwrap img{display:block;width:100%;max-width:560px;height:auto;filter:drop-shadow(0 30px 40px rgba(60,30,0,.25))}
+@media(max-width:900px){.pacehero{padding:20px 0 36px}.pacehero .grid{grid-template-columns:1fr;grid-template-areas:"intro" "book" "form";row-gap:14px}.pacehero .pform{max-width:none}.bookwrap img{max-width:340px}}
+.paceinfo{background:var(--deep);padding:36px 0 40px}
+.paceinfo .grid2{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+@media(max-width:900px){.paceinfo{padding:24px 0 28px}.paceinfo .grid2{grid-template-columns:1fr;gap:4px}}
 .affil{background:#fff7ea;border:1.5px solid #d4922a;border-radius:14px;padding:14px 16px;color:#151412;font-size:16px;line-height:1.5}
 .affil p{margin:0;color:#151412;font-size:16px;line-height:1.5}
 .affil strong{font-weight:800;color:#151412}
@@ -71,7 +112,7 @@ PACE_CSS = '''<style>
 .pfoot p{margin:0 0 8px}
 .pfoot a{text-decoration:underline}
 body{background:var(--deep)}
-@media(max-width:560px){.wrap{padding:0 18px}.pacehero{padding:2px 0 24px}.pacehero .grid{row-gap:4px}.pacehero .sub{margin-top:6px}.when2{margin-top:6px}.pform{padding:20px 18px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
+@media(max-width:560px){.wrap{padding:0 18px}.pacehero{padding:14px 0 28px}.pacehero .grid{row-gap:10px}.pacehero .sub{margin-top:8px;font-size:17px}.when2{margin-top:10px;font-size:15px}.bookwrap img{max-width:280px}.pform{padding:20px 18px}.tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}}
 </style>
 '''
 
@@ -123,9 +164,10 @@ def _ics_text(s):
 ICS = '\r\n'.join([
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Real Quick Funds//Pace call//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    'UID:pace-live-call-20261201@realquickfunds.com',
-    'DTSTAMP:20261201T080000Z',
-    f'DTSTART:{CALL_START_UTC}', f'DTEND:{CALL_END_UTC}',
+    f'UID:pace-echo-call-{CALL_DATE[0]}{CALL_DATE[1]:02d}{CALL_DATE[2]:02d}@realquickfunds.com',
+    'DTSTAMP:20261202T080000Z',
+    *((f'DTSTART:{CALL_START_UTC}', f'DTEND:{CALL_END_UTC}') if TIME_SET else
+      (f'DTSTART;VALUE=DATE:{CALL_START_UTC}', f'DTEND;VALUE=DATE:{CALL_END_UTC}')),
     f'SUMMARY:{_ics_text(CALL_TITLE)}',
     f'DESCRIPTION:{_ics_text(CALL_DETAILS)}',
     f'LOCATION:{_ics_text(PACE_CALL_LINK)}',
@@ -140,16 +182,17 @@ ICS = '\r\n'.join(
     for l in ICS.split('\r\n'))
 
 # ---------------------------------------------------------------- /pace/
-pace = head('Free Transactional Funding Playbook + Live Morby Method Call | Real Quick Funds',
-            'Get the Transactional Funding Playbook, plus a seat on tonight\'s live Morby method call.',
+pace = head(f'Free Playbook + a Seat at the {CALL_DAY_SHORT} Echo Funding Live Call | Real Quick Funds',
+            f'Get the Transactional Funding Playbook, plus a seat at the {CALL_DAY_SHORT} Echo Funding live call.',
             '/pace/', '../') + pace_nav('../') + f'''
 <header class="pagehero pacehero"><div class="wrap"><div class="grid">
   <div class="intro">
     <div class="k" style="color:var(--orange)">Free from Paul Brown</div>
-    <h1>Free Playbook + a seat on tonight's live <span class="grad">Morby method call</span></h1>
-    <p class="sub">See how EMD, stack, double close and echo deals get funded.</p>
-    <div class="when2"><b>Tonight, Dec 1</b> · <span style="white-space:nowrap">6 PM MT (8 PM ET, 5 PM PT)</span></div>
+    <h1>Free Playbook + a Seat at the {CALL_DAY_TH} <span class="hl">Echo Funding Live Call</span></h1>
+    <p class="sub">Get the Transactional Funding Playbook free, then join us live as we walk through real Echo deals, step by step.</p>
+    <div class="when2">{WHEN_HTML}</div>
   </div>
+  <div class="bookwrap"><img src="{BOOK_URL}" alt="{BOOK_ALT}" width="720" height="768" fetchpriority="high" decoding="async"></div>
   <form class="pform" id="form" action="/api/pace" method="post" novalidate>
     <div class="ferr" id="ferr" role="alert"></div>
     <div class="row2">
@@ -172,18 +215,20 @@ pace = head('Free Transactional Funding Playbook + Live Morby Method Call | Real
     <button class="btn" type="submit" id="p_submit">Get the Playbook + my seat</button>
     <p class="consent">By signing up, you agree to get emails from Real Quick Funds about funding and this call. Unsubscribe any time. <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a>.<span id="p_phone_consent" hidden> Because you shared your phone number, you agree Real Quick Funds may contact you at that number about your request.</span></p>
   </form>
+</div></div></header>
+<section class="paceinfo"><div class="wrap"><div class="grid2">
   <div class="affil" role="note">
     <p><strong>Not affiliated with Pace Morby.</strong> Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies. This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.</p>
   </div>
   <div class="list">
     <ul>
       <li>The Playbook PDF: every funding type, with an example deal and the numbers</li>
-      <li>The live call: real Morby method deals, walked through step by step</li>
+      <li>The live call: real Echo Funding deals, walked through step by step</li>
       <li>Your PDF and join link show up the second you sign up</li>
     </ul>
     <p class="stat">1,000+ deals reviewed in the last 12 months. Funding available nationwide, depending on the state and the deal.</p>
   </div>
-</div></div></header>
+</div></div></section>
 ''' + pace_foot('../') + '\n</main>\n' + r'''<script>
 (function(){
   var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit'),LABEL='Get the Playbook + my seat';
@@ -247,10 +292,10 @@ thanks = head('You\'re in | Real Quick Funds', 'Your Transactional Funding Playb
 <div class="content" style="background:var(--bg);padding:32px 0 48px"><div class="wrap">
 <div class="tybox"><h2>1. Your Playbook</h2>
 <a class="btn" id="pdf_link" href="{PDF_URL}" target="_blank" rel="noopener">Download the Playbook (PDF)</a></div>
-<div class="tybox"><h2>2. Tonight's live Morby method call</h2><p class="when">{PACE_CALL_TIME}</p>
+<div class="tybox"><h2>2. Your seat at the Echo Funding live call</h2><p class="when">{CALL_WHEN}</p>
 <a class="btn btn-dark" id="call_link" href="{PACE_CALL_LINK}" target="_blank" rel="noopener">Join the call</a>
 <p class="cal">Add to calendar: <a href="{GCAL_URL}" target="_blank" rel="noopener">Google</a> · <a href="{OUTLOOK_URL}" target="_blank" rel="noopener">Outlook</a> · <a href="/pace/live-call.ics" download target="_blank" rel="noopener">Apple (.ics)</a></p></div>
-<p>Save this page so you have the link tonight. Got a deal ready now? Bring it to the call.</p>
+<p>Save this page so you have the link on {CALL_DAY.split(',')[0]}. Got a deal ready now? Bring it to the call.</p>
 </div></div>
 ''' + pace_foot('../../') + '\n</main>\n' + r'''<script>
 (function(){
@@ -287,8 +332,16 @@ for name, html in (('pace', pace), ('thanks', thanks)):
     assert 'Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies.' in html, f'missing affiliation disclosure in {name}'
     assert 'This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.' in html, f'missing gift disclosure in {name}'
 assert 'class="affil"' in pace and '<strong>Not affiliated with Pace Morby.</strong>' in pace
-assert 'Tonight, Dec 1' in pace and 'December 1' not in pace
-assert 'Tuesday, Dec 1' in thanks
+for name, html in (('pace', pace), ('thanks', thanks), ('ics', ICS)):
+    low = html.lower()
+    assert 'tonight' not in low and 'dec 1 ' not in low and 'dec 1,' not in low and 'december 1,' not in low, f'old Dec 1 call copy in {name}'
+    assert 'morby method call' not in low, f'old call name in {name}'
+    assert 'TBD' not in html, f'TBD shown in {name}'
+assert CALL_DAY in pace and CALL_DAY in thanks
+assert 'Echo Funding Live Call' in pace and 'Echo Funding live call' in thanks
+assert (CALL_TIME_MT in pace.replace('&nbsp;', ' ') and CALL_TIME_MT in thanks) == TIME_SET
+assert BOOK_URL in pace and f'alt="{BOOK_ALT}"' in pace
+assert os.path.getsize(BOOK_URL.split('?')[0].lstrip('/')) < 300 * 1024
 assert PDF_URL in thanks
 assert 'Get the Playbook + my seat' in pace
 assert 'name="track"' in pace

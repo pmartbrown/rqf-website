@@ -151,7 +151,17 @@ for (const a of thanks.body.match(/<a\b[^>]*>/gi) || []) {
     const ics = await get("/pace/live-call.ics");
     assert.equal(ics.status, 200);
     assert.match(ics.type, /text\/calendar/);
-    assert.match(ics.body, /DTSTART:20261202T010000Z/);
+    assert.match(ics.body, /DTSTART:20261209T010000Z/); // Tue Dec 8, 6:00 PM MST
+    assert.match(ics.body, /SUMMARY:Echo Funding live call/);
+
+    assert.match(pace.body, /Free Playbook \+ a Seat at the Dec 8th <span class="hl">Echo Funding Live Call<\/span>/);
+    assert.match(pace.body, /Tuesday, December 8<\/b> <span>6:00&nbsp;PM&nbsp;MT \(8:00&nbsp;PM&nbsp;ET, 7:00&nbsp;PM&nbsp;CT, 5:00&nbsp;PM&nbsp;PT\)/);
+    assert.match(thanks.body, /Tuesday, December 8 at 6:00 PM MT/);
+    assert.doesNotMatch(pace.body + thanks.body, /tonight|Dec 1\b|December 1\b|TBD/i);
+    assert.match(pace.body, /<img src="\/pace\/playbook-3d\.webp\?v=1" alt="[^"]+"/);
+    const book = await get("/pace/playbook-3d.webp");
+    assert.equal(book.status, 200);
+    assert.match(book.type, /image\/webp/);
 
     assert.doesNotMatch(sitemap.body, /\/pace/);
   } finally {
