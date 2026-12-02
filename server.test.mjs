@@ -152,7 +152,7 @@ for (const a of thanks.body.match(/<a\b[^>]*>/gi) || []) {
     assert.equal(ics.status, 200);
     assert.match(ics.type, /text\/calendar/);
     assert.match(ics.body, /DTSTART:20261209T010000Z/); // Tue Dec 8, 6:00 PM MST
-    assert.match(ics.body, /SUMMARY:Echo Funding live call/);
+    assert.match(ics.body, /SUMMARY:Echo Funding Training/);
 
     assert.match(pace.body, /Free from Paul Brown/);
     assert.match(pace.body, /Free Funding Playbook \+ Link to Join the Free Live <span class="hl">Echo Funding Training<\/span>/);

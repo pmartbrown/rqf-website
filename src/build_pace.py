@@ -17,7 +17,7 @@ CALL_TIME_MT = '6:00 PM MT'          # start time, Mountain. Set to 'TBD' to hid
 CALL_DATE = (2026, 12, 8)            # Tuesday, Dec 8, 2026
 CALL_MINUTES = 60
 PACE_CALL_LINK = 'https://meet.google.com/utv-sqhb-rbj'
-CALL_TITLE = 'Echo Funding live call (Real Quick Funds)'
+CALL_TITLE = 'Echo Funding Training (Real Quick Funds)'
 CALL_DETAILS = ('We\'ll walk through real Echo deals live: how the deal is set up, '
                 'where the cash comes from and how everyone gets paid. Join: ' + PACE_CALL_LINK)
 PDF_URL = '/pace/transactional-funding-playbook.pdf?v=5'
@@ -49,12 +49,22 @@ if TIME_SET:
     CALL_WHEN = f'{CALL_DAY} at {CALL_TIME_LINE}, until {_clock(_end_mt)} MT'
     CALL_START_UTC = f'{_start_mt + timedelta(hours=_MT_UTC):%Y%m%dT%H%M%SZ}'
     CALL_END_UTC = f'{_end_mt + timedelta(hours=_MT_UTC):%Y%m%dT%H%M%SZ}'
+
+    def _short(t):                                                      # 8 PM, or 8:30 PM
+        return f'{t.hour % 12 or 12}' + (f':{t:%M}' if t.minute else '') + (' AM' if t.hour < 12 else ' PM')
+    CALL_ZONES_SHORT = ' · '.join(f'{_short(_start_mt + timedelta(hours=d))} {z}' for d, z in ((2, 'ET'), (1, 'CT'), (-1, 'PT')))
 else:
     CALL_TIME_LINE = ''
     CALL_WHEN = CALL_DAY
     CALL_START_UTC = f'{_day:%Y%m%d}'                                    # all-day until the time is set
     CALL_END_UTC = f'{_day + timedelta(days=1):%Y%m%d}'
-WHEN_HTML = f'<b>{CALL_DAY}</b>' + (f' <span>{re.sub(r"(\d) ([AP]M) ([MECP]T)", r"\1&nbsp;\2&nbsp;\3", CALL_TIME_LINE)}</span>' if TIME_SET else '')
+def _nb(s):
+    return re.sub(r'(\d) ([AP]M) ([MECP]T)', r'\1&nbsp;\2&nbsp;\3', s)
+
+
+WHEN_HTML = f'<b>{CALL_DAY}</b>' + (f' <span>{_nb(CALL_TIME_LINE)}</span>' if TIME_SET else '')
+# Phones get a 2-line version: "Tue, Dec 8 · 6:00 PM MT" / "8 PM ET · 7 PM CT · 5 PM PT".
+WHEN_SHORT_HTML = (f'<b>{_day:%a}, {CALL_DAY_SHORT}' + (f' · {_nb(CALL_TIME_MT)}</b><span>{_nb(CALL_ZONES_SHORT)}</span>' if TIME_SET else '</b>'))
 
 src = open('double-close/index.html').read()
 HEAD_START = src[:src.index('<title>')]
@@ -80,6 +90,7 @@ body{background:var(--deep)}
 .ph-when .ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(20,19,17,.12);color:#141311}
 .ph-when b{display:block;color:#141311;font-weight:800;font-size:16px}
 .ph-when span{color:#2b1a00}
+.ph-when .wshort{display:none}
 .bookwrap{position:relative;align-self:center;display:flex;justify-content:center}
 .bookwrap:before{content:"";position:absolute;inset:12% 6% 6% 10%;border-radius:50%;background:radial-gradient(closest-side,rgba(254,149,6,.26),rgba(254,149,6,0));filter:blur(14px)}
 .bookwrap img{position:relative;display:block;width:100%;max-width:520px;height:auto;filter:drop-shadow(0 28px 34px rgba(0,0,0,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.35))}
@@ -117,10 +128,16 @@ body{background:var(--deep)}
 .gets li{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:24px 22px;box-shadow:0 24px 50px -30px rgba(0,0,0,.8);font-size:16px;line-height:1.5;color:#b9b6ad}
 .gets .n{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--orange);color:#141311;font-family:var(--disp);font-weight:800;font-size:16px;margin-bottom:14px;box-shadow:0 10px 24px -12px rgba(254,149,6,.7)}
 .gets b{display:block;font-family:var(--disp);font-size:18px;color:#fff;margin-bottom:4px;letter-spacing:-.01em}
+.gets li.plus{background:transparent;border:1.5px dashed rgba(254,149,6,.4);box-shadow:none}
+.gets li.plus .n{background:transparent;border:1.5px solid rgba(254,149,6,.7);color:var(--orange);font-size:22px;box-shadow:none}
 .stat{margin-top:22px;font-size:14px;color:#9a978d}
 .affil{margin-top:28px;background:rgba(254,149,6,.07);border:1px solid rgba(254,149,6,.35);border-radius:18px;padding:16px 20px;color:#e9e6de;font-size:15px;line-height:1.55}
 .affil p{margin:0;color:#d6d3ca;font-size:15px;line-height:1.55}
 .affil strong{font-weight:800;color:var(--orange)}
+.affil p+p{margin-top:6px;font-size:13.5px;color:#a9a69d}
+.content .affil{max-width:760px}
+/* thanks hero glow: a soft radial fade that reaches full black inside the header, so no hard edge on any screen */
+.pagehero:before{width:auto;height:auto;inset:0;top:0;right:0;border-radius:0;filter:none;background:radial-gradient(ellipse 75% 140% at 88% 0%,rgba(254,149,6,.22),rgba(254,149,6,.09) 38%,rgba(254,149,6,0) 66%)}
 .tybox{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:24px;max-width:760px;margin-top:16px;box-shadow:0 24px 50px -30px rgba(0,0,0,.8)}
 .tybox h2{margin:0 0 6px!important;color:#fff}
 .tybox .btn{margin-top:14px}
@@ -145,33 +162,35 @@ body{background:var(--deep)}
 @media(max-width:560px){
 .wrap{padding:0 16px}
 .nav-in{height:48px}.brand img{height:32px}
-.pacehero{padding:8px 0 28px}
+.pacehero{padding:6px 0 28px}
 .pacehero:before{width:420px;height:420px;filter:blur(90px);top:-240px;right:-220px;background:rgba(254,149,6,.16)}
 .pacehero:after{width:360px;height:360px;bottom:-220px;left:-200px}
-.eyebrow{font-size:10.5px;letter-spacing:.18em;margin-bottom:8px}
+.eyebrow{font-size:10px;line-height:1.2;letter-spacing:.18em;margin-bottom:6px}
 .eyebrow:before{width:18px}
-.pacehero h1{font-size:clamp(25px,7vw,30px);line-height:1.08;letter-spacing:-.03em}
-.pacehero h1 .hl{border-radius:11px;padding:.03em .26em .08em;margin-top:.12em}
+.pacehero h1{font-size:clamp(25px,7vw,30px);line-height:1.02;letter-spacing:-.03em}
+.pacehero h1 .hl{border-radius:11px;padding:.03em .26em .08em;margin-top:.1em}
 .pacehero .grid{grid-template-columns:minmax(0,1fr) 40%;grid-template-areas:"head head" "sub book" "when book" "form form";column-gap:10px}
 .ph-sub{margin-top:8px;font-size:14.5px;line-height:1.42}
 .bookwrap{align-self:start;margin:0 -10px 0 -6px}
 .bookwrap:before{inset:8% 0 2% 0}
 .bookwrap img{filter:drop-shadow(0 14px 18px rgba(0,0,0,.6)) drop-shadow(0 3px 6px rgba(0,0,0,.4))}
-.ph-when{display:block;margin-top:8px;padding:8px 10px;font-size:12.5px;line-height:1.3;border-radius:12px}
-.ph-when .ic{display:none}
-.ph-when b{font-size:14px}
-.pform{margin-top:8px;padding:11px 12px 12px;border-radius:18px}
+.ph-when{display:block;margin-top:10px;padding:6px 10px;font-size:11.5px;line-height:1.35;border-radius:10px;background:rgba(254,149,6,.1);border:1px solid rgba(254,149,6,.45);box-shadow:none;color:#e9e6de}
+.ph-when .ic,.ph-when .wfull{display:none}
+.ph-when .wshort{display:block}
+.ph-when b{font-size:12.5px;color:var(--orange);white-space:nowrap}
+.ph-when span{display:block;color:#c9c7c0;white-space:nowrap}
+.pform{margin-top:8px;padding:10px 11px 10px;border-radius:18px}
 .pform .row2{gap:8px}
-.pform .fld{margin-bottom:7px}
+.pform .fld{margin-bottom:6px}
 .pform .fld label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pform .fld .inwrap{margin-top:0}
-.pform .fld input{padding:10px 11px}
+.pform .fld input{padding:8.5px 11px}
 .pform .fld input::placeholder{color:#8a877f;opacity:1}
-.pform .q{margin:0 0 4px;font-size:10px}
+.pform .q{margin:0 0 3px;font-size:10px;line-height:1.2}
 .pform .pills{gap:8px}
-.pform .pills label{font-size:13px;min-height:40px;padding:6px}
-.dealbox{margin-top:7px;font-size:14px}
-.pform .btn{margin-top:9px;padding:12px;font-size:16.5px}
+.pform .pills label{font-size:12.5px;line-height:1.2;min-height:38px;padding:4px 6px}
+.dealbox{margin-top:6px;font-size:14px;line-height:1.3}
+.pform .btn{margin-top:8px;padding:11px;font-size:16.5px}
 .gets li{padding:20px 18px}
 .tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}
 }
@@ -195,11 +214,16 @@ def pace_nav(up):
             f'</a></div></nav>\n')
 
 
+# The Pace disclosure, shown once per page (the boxed version; the footer no longer repeats it).
+AFFIL = '''<div class="affil" role="note">
+    <p><strong>Not affiliated with Pace Morby.</strong> Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies. This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.</p>
+    <p>Pace Morby and Morby Method are associated with Pace Morby. Real Quick Funds is not affiliated with, sponsored by, or endorsed by Pace Morby or his companies.</p>
+  </div>'''
+
+
 def pace_foot(up):
     return f'''<footer class="pfoot"><div class="wrap">
   <p>Business purpose funding for investment property only. We do not provide consumer funding.</p>
-  <p>Not affiliated with Pace Morby. Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies. This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.</p>
-  <p>Pace Morby and Morby Method are associated with Pace Morby. Real Quick Funds is not affiliated with, sponsored by, or endorsed by Pace Morby or his companies.</p>
   <p>Nothing on this website is legal advice.</p>
   <p>© 2026 Real Quick Funds, LLC · Lehi, Utah · <a href="{up}privacy/">Privacy Policy</a> · <a href="{up}terms/">Terms of Use</a></p>
 </div></footer>
@@ -234,7 +258,7 @@ ICS = '\r\n'.join([
     f'DESCRIPTION:{_ics_text(CALL_DETAILS)}',
     f'LOCATION:{_ics_text(PACE_CALL_LINK)}',
     f'URL:{PACE_CALL_LINK}',
-    'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:Live call starts in 15 minutes', 'END:VALARM',
+    'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:Echo Funding Training starts in 15 minutes', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR', ''])
 for line in ICS.split('\r\n'):
     assert len(line.encode()) <= 75 or line.startswith('DESCRIPTION'), line
@@ -255,7 +279,7 @@ pace = head(f'Free Funding Playbook + Free Live Echo Funding Training, {CALL_DAY
     <h1>Free Funding Playbook + Link to Join the Free Live <span class="hl">Echo Funding Training</span></h1>
   </div>
   <p class="ph-sub">Get the Transactional Funding Playbook free, then join us live as we walk through real Echo deals, step by step.</p>
-  <div class="ph-when"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><div>{WHEN_HTML}</div></div>
+  <div class="ph-when"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><div class="wfull">{WHEN_HTML}</div><div class="wshort">{WHEN_SHORT_HTML}</div></div>
   <div class="bookwrap"><picture>
     <source type="image/avif" srcset="{SPREAD_AVIF}" sizes="{SPREAD_SIZES}">
     <img src="{BOOK_URL}" srcset="{SPREAD_WEBP}" sizes="{SPREAD_SIZES}" alt="{BOOK_ALT}" width="560" height="779" fetchpriority="high">
@@ -289,12 +313,10 @@ pace = head(f'Free Funding Playbook + Free Live Echo Funding Training, {CALL_DAY
   <ul class="gets">
     <li><span class="n">1</span><b>The Playbook PDF</b>Every funding type, with an example deal and the numbers</li>
     <li><span class="n">2</span><b>The live training</b>Real Echo Funding deals, walked through step by step</li>
-    <li><span class="n">3</span><b>Instant access</b>Your PDF and join link show up the second you sign up</li>
+    <li class="plus"><span class="n" aria-hidden="true">+</span><b>Plus: instant access</b>Your PDF and join link show up the second you sign up</li>
   </ul>
   <p class="stat">1,000+ deals reviewed in the last 12 months. Funding available nationwide, depending on the state and the deal.</p>
-  <div class="affil" role="note">
-    <p><strong>Not affiliated with Pace Morby.</strong> Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies. This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.</p>
-  </div>
+  {AFFIL}
 </div></section>
 ''' + pace_foot('../') + '\n</main>\n' + r'''<script>
 (function(){
@@ -352,17 +374,18 @@ def force_blank_anchors(html):
     return re.sub(r'<a\b[^>]*>', repl, html, flags=re.I)
 
 
-thanks = head('You\'re in | Real Quick Funds', 'Your Transactional Funding Playbook and live call link.', '/pace/thanks/', '../../') + pace_nav('../../') + f'''
+thanks = head('You\'re in | Real Quick Funds', 'Your Transactional Funding Playbook and your Echo Funding Training link.', '/pace/thanks/', '../../') + pace_nav('../../') + f'''
 <header class="pagehero"><div class="wrap">
   <h1>You're in. Here are <span class="grad">both gifts.</span></h1>
 </div></header>
 <div class="content" style="background:var(--deep);padding:32px 0 48px"><div class="wrap">
 <div class="tybox"><h2>1. Your Playbook</h2>
 <a class="btn" id="pdf_link" href="{PDF_URL}" target="_blank" rel="noopener">Download the Playbook (PDF)</a></div>
-<div class="tybox"><h2>2. Your seat at the Echo Funding live call</h2><p class="when">{CALL_WHEN}</p>
+<div class="tybox"><h2>2. Your seat at the Echo Funding Training</h2><p class="when">{CALL_WHEN}</p>
 <a class="btn btn-dark" id="call_link" href="{PACE_CALL_LINK}" target="_blank" rel="noopener">Join the call</a>
 <p class="cal">Add to calendar: <a href="{GCAL_URL}" target="_blank" rel="noopener">Google</a> · <a href="{OUTLOOK_URL}" target="_blank" rel="noopener">Outlook</a> · <a href="/pace/live-call.ics" download target="_blank" rel="noopener">Apple (.ics)</a></p></div>
 <p>Save this page so you have the link on {CALL_DAY.split(',')[0]}. Got a deal ready now? Bring it to the call.</p>
+{AFFIL}
 </div></div>
 ''' + pace_foot('../../') + '\n</main>\n' + r'''<script>
 (function(){
@@ -398,14 +421,17 @@ for name, html in (('pace', pace), ('thanks', thanks)):
     assert 'not affiliated with, sponsored by, or endorsed by Pace Morby' in html, f'missing Pace Morby disclaimer in {name}'
     assert 'Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies.' in html, f'missing affiliation disclosure in {name}'
     assert 'This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.' in html, f'missing gift disclosure in {name}'
-assert 'class="affil"' in pace and '<strong>Not affiliated with Pace Morby.</strong>' in pace
+for name, html in (('pace', pace), ('thanks', thanks)):
+    assert html.count('class="affil"') == 1 and '<strong>Not affiliated with Pace Morby.</strong>' in html, f'Pace disclosure box in {name}'
+    assert html.count('do not represent Pace Morby') == 1 and html.count('not affiliated with, sponsored by') == 1, f'Pace disclosure repeated in {name}'
+assert 'live call' not in thanks.lower() and 'live call' not in ICS.lower(), 'thanks/ICS should say Echo Funding Training'
 for name, html in (('pace', pace), ('thanks', thanks), ('ics', ICS)):
     low = html.lower()
     assert 'tonight' not in low and 'dec 1 ' not in low and 'dec 1,' not in low and 'december 1,' not in low, f'old Dec 1 call copy in {name}'
     assert 'morby method call' not in low, f'old call name in {name}'
     assert 'TBD' not in html, f'TBD shown in {name}'
 assert CALL_DAY in pace and CALL_DAY in thanks
-assert '<span class="hl">Echo Funding Training</span>' in pace and 'Echo Funding live call' in thanks
+assert '<span class="hl">Echo Funding Training</span>' in pace and 'Echo Funding Training' in thanks
 assert (CALL_TIME_MT in pace.replace('&nbsp;', ' ') and CALL_TIME_MT in thanks) == TIME_SET
 assert BOOK_URL in pace and f'alt="{BOOK_ALT}"' in pace
 for w in SPREAD_WIDTHS:

@@ -281,6 +281,7 @@ body{background:var(--deep)}
 .ph-when .ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(20,19,17,.12);color:#141311}
 .ph-when b{display:block;color:#141311;font-weight:800;font-size:16px}
 .ph-when span{color:#2b1a00}
+.ph-when .wshort{display:none}
 .bookwrap{position:relative;align-self:center;display:flex;justify-content:center}
 .bookwrap:before{content:"";position:absolute;inset:12% 6% 6% 10%;border-radius:50%;background:radial-gradient(closest-side,rgba(254,149,6,.26),rgba(254,149,6,0));filter:blur(14px)}
 .bookwrap img{position:relative;display:block;width:100%;max-width:520px;height:auto;filter:drop-shadow(0 28px 34px rgba(0,0,0,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.35))}
@@ -318,10 +319,16 @@ body{background:var(--deep)}
 .gets li{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:24px 22px;box-shadow:0 24px 50px -30px rgba(0,0,0,.8);font-size:16px;line-height:1.5;color:#b9b6ad}
 .gets .n{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--orange);color:#141311;font-family:var(--disp);font-weight:800;font-size:16px;margin-bottom:14px;box-shadow:0 10px 24px -12px rgba(254,149,6,.7)}
 .gets b{display:block;font-family:var(--disp);font-size:18px;color:#fff;margin-bottom:4px;letter-spacing:-.01em}
+.gets li.plus{background:transparent;border:1.5px dashed rgba(254,149,6,.4);box-shadow:none}
+.gets li.plus .n{background:transparent;border:1.5px solid rgba(254,149,6,.7);color:var(--orange);font-size:22px;box-shadow:none}
 .stat{margin-top:22px;font-size:14px;color:#9a978d}
 .affil{margin-top:28px;background:rgba(254,149,6,.07);border:1px solid rgba(254,149,6,.35);border-radius:18px;padding:16px 20px;color:#e9e6de;font-size:15px;line-height:1.55}
 .affil p{margin:0;color:#d6d3ca;font-size:15px;line-height:1.55}
 .affil strong{font-weight:800;color:var(--orange)}
+.affil p+p{margin-top:6px;font-size:13.5px;color:#a9a69d}
+.content .affil{max-width:760px}
+/* thanks hero glow: a soft radial fade that reaches full black inside the header, so no hard edge on any screen */
+.pagehero:before{width:auto;height:auto;inset:0;top:0;right:0;border-radius:0;filter:none;background:radial-gradient(ellipse 75% 140% at 88% 0%,rgba(254,149,6,.22),rgba(254,149,6,.09) 38%,rgba(254,149,6,0) 66%)}
 .tybox{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:24px;max-width:760px;margin-top:16px;box-shadow:0 24px 50px -30px rgba(0,0,0,.8)}
 .tybox h2{margin:0 0 6px!important;color:#fff}
 .tybox .btn{margin-top:14px}
@@ -346,33 +353,35 @@ body{background:var(--deep)}
 @media(max-width:560px){
 .wrap{padding:0 16px}
 .nav-in{height:48px}.brand img{height:32px}
-.pacehero{padding:8px 0 28px}
+.pacehero{padding:6px 0 28px}
 .pacehero:before{width:420px;height:420px;filter:blur(90px);top:-240px;right:-220px;background:rgba(254,149,6,.16)}
 .pacehero:after{width:360px;height:360px;bottom:-220px;left:-200px}
-.eyebrow{font-size:10.5px;letter-spacing:.18em;margin-bottom:8px}
+.eyebrow{font-size:10px;line-height:1.2;letter-spacing:.18em;margin-bottom:6px}
 .eyebrow:before{width:18px}
-.pacehero h1{font-size:clamp(25px,7vw,30px);line-height:1.08;letter-spacing:-.03em}
-.pacehero h1 .hl{border-radius:11px;padding:.03em .26em .08em;margin-top:.12em}
+.pacehero h1{font-size:clamp(25px,7vw,30px);line-height:1.02;letter-spacing:-.03em}
+.pacehero h1 .hl{border-radius:11px;padding:.03em .26em .08em;margin-top:.1em}
 .pacehero .grid{grid-template-columns:minmax(0,1fr) 40%;grid-template-areas:"head head" "sub book" "when book" "form form";column-gap:10px}
 .ph-sub{margin-top:8px;font-size:14.5px;line-height:1.42}
 .bookwrap{align-self:start;margin:0 -10px 0 -6px}
 .bookwrap:before{inset:8% 0 2% 0}
 .bookwrap img{filter:drop-shadow(0 14px 18px rgba(0,0,0,.6)) drop-shadow(0 3px 6px rgba(0,0,0,.4))}
-.ph-when{display:block;margin-top:8px;padding:8px 10px;font-size:12.5px;line-height:1.3;border-radius:12px}
-.ph-when .ic{display:none}
-.ph-when b{font-size:14px}
-.pform{margin-top:8px;padding:11px 12px 12px;border-radius:18px}
+.ph-when{display:block;margin-top:10px;padding:6px 10px;font-size:11.5px;line-height:1.35;border-radius:10px;background:rgba(254,149,6,.1);border:1px solid rgba(254,149,6,.45);box-shadow:none;color:#e9e6de}
+.ph-when .ic,.ph-when .wfull{display:none}
+.ph-when .wshort{display:block}
+.ph-when b{font-size:12.5px;color:var(--orange);white-space:nowrap}
+.ph-when span{display:block;color:#c9c7c0;white-space:nowrap}
+.pform{margin-top:8px;padding:10px 11px 10px;border-radius:18px}
 .pform .row2{gap:8px}
-.pform .fld{margin-bottom:7px}
+.pform .fld{margin-bottom:6px}
 .pform .fld label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pform .fld .inwrap{margin-top:0}
-.pform .fld input{padding:10px 11px}
+.pform .fld input{padding:8.5px 11px}
 .pform .fld input::placeholder{color:#8a877f;opacity:1}
-.pform .q{margin:0 0 4px;font-size:10px}
+.pform .q{margin:0 0 3px;font-size:10px;line-height:1.2}
 .pform .pills{gap:8px}
-.pform .pills label{font-size:13px;min-height:40px;padding:6px}
-.dealbox{margin-top:7px;font-size:14px}
-.pform .btn{margin-top:9px;padding:12px;font-size:16.5px}
+.pform .pills label{font-size:12.5px;line-height:1.2;min-height:38px;padding:4px 6px}
+.dealbox{margin-top:6px;font-size:14px;line-height:1.3}
+.pform .btn{margin-top:8px;padding:11px;font-size:16.5px}
 .gets li{padding:20px 18px}
 .tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}
 }
@@ -389,7 +398,7 @@ body{background:var(--deep)}
     <h1>Free Funding Playbook + Link to Join the Free Live <span class="hl">Echo Funding Training</span></h1>
   </div>
   <p class="ph-sub">Get the Transactional Funding Playbook free, then join us live as we walk through real Echo deals, step by step.</p>
-  <div class="ph-when"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><div><b>Tuesday, December 8</b> <span>6:00&nbsp;PM&nbsp;MT (8:00&nbsp;PM&nbsp;ET, 7:00&nbsp;PM&nbsp;CT, 5:00&nbsp;PM&nbsp;PT)</span></div></div>
+  <div class="ph-when"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><div class="wfull"><b>Tuesday, December 8</b> <span>6:00&nbsp;PM&nbsp;MT (8:00&nbsp;PM&nbsp;ET, 7:00&nbsp;PM&nbsp;CT, 5:00&nbsp;PM&nbsp;PT)</span></div><div class="wshort"><b>Tue, Dec 8 · 6:00&nbsp;PM&nbsp;MT</b><span>8&nbsp;PM&nbsp;ET · 7&nbsp;PM&nbsp;CT · 5&nbsp;PM&nbsp;PT</span></div></div>
   <div class="bookwrap"><picture>
     <source type="image/avif" srcset="/pace/playbook-spread-360.avif?v=1 360w, /pace/playbook-spread-560.avif?v=1 560w, /pace/playbook-spread-840.avif?v=1 840w, /pace/playbook-spread-1120.avif?v=1 1120w" sizes="(max-width:560px) 50vw, (max-width:900px) 230px, 520px">
     <img src="/pace/playbook-spread-560.webp?v=1" srcset="/pace/playbook-spread-360.webp?v=1 360w, /pace/playbook-spread-560.webp?v=1 560w, /pace/playbook-spread-840.webp?v=1 840w, /pace/playbook-spread-1120.webp?v=1 1120w" sizes="(max-width:560px) 50vw, (max-width:900px) 230px, 520px" alt="The Transactional Funding Playbook from Real Quick Funds: the cover with inside pages fanned out behind it, covering EMD Funding, Double Closes, Stack Method Funding and Echo Deals" width="560" height="779" fetchpriority="high">
@@ -423,17 +432,16 @@ body{background:var(--deep)}
   <ul class="gets">
     <li><span class="n">1</span><b>The Playbook PDF</b>Every funding type, with an example deal and the numbers</li>
     <li><span class="n">2</span><b>The live training</b>Real Echo Funding deals, walked through step by step</li>
-    <li><span class="n">3</span><b>Instant access</b>Your PDF and join link show up the second you sign up</li>
+    <li class="plus"><span class="n" aria-hidden="true">+</span><b>Plus: instant access</b>Your PDF and join link show up the second you sign up</li>
   </ul>
   <p class="stat">1,000+ deals reviewed in the last 12 months. Funding available nationwide, depending on the state and the deal.</p>
   <div class="affil" role="note">
     <p><strong>Not affiliated with Pace Morby.</strong> Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies. This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.</p>
+    <p>Pace Morby and Morby Method are associated with Pace Morby. Real Quick Funds is not affiliated with, sponsored by, or endorsed by Pace Morby or his companies.</p>
   </div>
 </div></section>
 <footer class="pfoot"><div class="wrap">
   <p>Business purpose funding for investment property only. We do not provide consumer funding.</p>
-  <p>Not affiliated with Pace Morby. Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies. This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.</p>
-  <p>Pace Morby and Morby Method are associated with Pace Morby. Real Quick Funds is not affiliated with, sponsored by, or endorsed by Pace Morby or his companies.</p>
   <p>Nothing on this website is legal advice.</p>
   <p>© 2026 Real Quick Funds, LLC · Lehi, Utah · <a href="../privacy/">Privacy Policy</a> · <a href="../terms/">Terms of Use</a></p>
 </div></footer>
