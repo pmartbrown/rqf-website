@@ -15,8 +15,8 @@ FOOTER = re.search(r'(<footer[^>]*>.*?</footer>)', idx, re.S).group(1)
 
 NAV = '''<nav><div class="wrap nav-in">
   <a class="brand" href="/"><img src="/assets/lockup_dark.png" alt="RealQuick Funds" width="68" height="46"></a>
-  <div class="nav-links"><a href="/#types">Funding</a><a href="/calculators/">Calculators</a><a href="/#types">Learn</a><a href="/affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
-  <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal()">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
+  <div class="nav-links"><a href="/#types">Funding</a><a href="/calculators/">Calculators</a><a href="/affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
+  <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal()">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" aria-expanded="false" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
 </div></nav>'''
 
 EXTRA_CSS = '''
@@ -61,7 +61,9 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 
 SITE_URL = 'https://realquickfunds.com'
 OG_IMG = 'https://pmartbrown.github.io/rqf-website/assets/og-image.png'
-def page(path, title, desc, kicker, h1, sub, body, cta_type=None, cta_label="Get Funded", cta_href=None, band=None, cta2=None, foot=''):
+def page(path, title, desc, kicker, h1, sub, body, cta_type=None, cta_label="Get Funded", cta_href=None, band=None, cta2=None, foot='', nav_type=None):
+    # product pages: the top-bar Get Funded opens this page's form, not the six-choice chooser
+    nav = NAV.replace('onclick="openModal()">Get Funded', 'onclick="openModal(\'%s\')">Get Funded' % nav_type) if nav_type else NAV
     canon = SITE_URL + '/' + path + '/'
     cta = "openModal('%s')" % cta_type if cta_type else "openModal()"
     cta_btn = '<a class="btn" href="%s">%s</a>' % (cta_href, cta_label) if cta_href else '<button class="btn" onclick="%s">%s</button>' % (cta, cta_label)
@@ -109,7 +111,7 @@ def page(path, title, desc, kicker, h1, sub, body, cta_type=None, cta_label="Get
 <div class="drawer" id="drawer"><div class="dr-head"><button class="x" onclick="closeDrawer()">&times;</button><div class="k" id="dr_k"></div><h3 id="dr_title"></h3></div><div class="dr-body" id="dr_body"></div></div>
 <script>%s</script>
 </body>
-</html>''' % (title, desc, canon, title, desc, canon, OG_IMG, title, desc, OG_IMG, CSS, EXTRA_CSS, NAV, kicker, h1, sub, cta_btn, cta2_btn, body, band_h, band_p, cta_btn, foot, FOOTER, MODAL, SCRIPT)
+</html>''' % (title, desc, canon, title, desc, canon, OG_IMG, title, desc, OG_IMG, CSS, EXTRA_CSS, nav, kicker, h1, sub, cta_btn, cta2_btn, body, band_h, band_p, cta_btn, foot, FOOTER, MODAL, SCRIPT)
     os.makedirs(path, exist_ok=True)
     open(os.path.join(path,'index.html'),'w').write(html)
     print('built', path)
@@ -307,10 +309,12 @@ LEGAL = '<p style="margin-top:48px;font-size:16px;color:#9a978d;font-style:itali
 def meta_desc(s, n=155):
     if len(s) <= n: return s
     return s[:n].rsplit(' ', 1)[0].rstrip(' -,;:') + '…'
+NAV_DIRECT = ('stack', 'echo', 'double-close', 'emd')
 for slug,d in DEALS.items():
     page(slug, d.get('title', "%s Funding | RealQuick Funds" % d['name']), meta_desc(d.get('desc', d['sub'])),
          d['kicker'], d['name'], d['sub'], d['body'], cta_type=d['cta'],
-         cta_label=d.get('req', "Start a %s request" % d['name']), cta2=d.get('calc'), foot=LEGAL)
+         cta_label=d.get('req', "Start a %s request" % d['name']), cta2=d.get('calc'), foot=LEGAL,
+         nav_type=d['cta'] if slug in NAV_DIRECT else None)
 
 CALC_BODY = '''
 <h2>The deal tool library.</h2>

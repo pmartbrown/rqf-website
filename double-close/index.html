@@ -36,7 +36,17 @@ nav{position:sticky;top:0;z-index:60;background:rgba(18,17,15,.88);backdrop-filt
 .nav-links{display:flex;gap:26px;font-size:14.5px;color:#a9a7a0;font-weight:500}
 .nav-links a:hover{color:#fff}
 .nav-burger{display:none;background:none;border:0;cursor:pointer;padding:10px 6px}
-.nav-burger span{display:block;width:22px;height:2px;background:#fff;margin:5px 0;border-radius:2px}
+.nav-burger span{display:block;width:22px;height:2px;background:#fff;margin:5px 0;border-radius:2px;transition:transform .2s ease,opacity .2s ease}
+nav.nav-open .nav-burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+nav.nav-open .nav-burger span:nth-child(2){opacity:0;transform:scaleX(.3)}
+nav.nav-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nav-dim{position:fixed;inset:0;background:rgba(15,14,12,.55);z-index:59;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.nav-dim.on{opacity:1;pointer-events:auto}
+@media(min-width:961px){.nav-dim{display:none}}
+/* success check: one soft pulse, skipped for reduced motion */
+@keyframes okpulse{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+.okpulse{animation:okpulse .3s ease-out 1}
+@media(prefers-reduced-motion:reduce){.nav-burger span,.nav-dim{transition:none}.okpulse{animation:none}}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#141311;font-weight:700;font-family:var(--disp);font-size:15px;padding:13px 26px;border-radius:99px;transition:.18s;cursor:pointer;border:none;box-shadow:0 6px 20px -8px rgba(254,149,6,.55)}
 .btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(254,149,6,.65)}
 .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 10px -4px rgba(21,20,18,.08)}
@@ -179,7 +189,7 @@ footer{background:var(--deep);color:#8f8d84;padding:52px 0;margin-top:92px}
 .modal{position:fixed;inset:0;background:rgba(15,14,12,.55);backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
 .modal.open{display:flex}
 .mbox{background:#fff;border-radius:24px;max-width:720px;width:100%;padding:38px;position:relative;max-height:90vh;overflow:auto;box-shadow:0 60px 120px -30px rgba(0,0,0,.4)}
-.mbox .x{position:absolute;top:18px;right:22px;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
+.mbox .x{position:absolute;top:12px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
 .mbox h3{font-family:var(--disp);font-size:24px;font-weight:800;letter-spacing:-.02em}
 .mbox .msub{color:var(--mut);font-size:14.5px;margin:8px 0 24px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -195,7 +205,7 @@ footer{background:var(--deep);color:#8f8d84;padding:52px 0;margin-top:92px}
 .doverlay{position:fixed;inset:0;background:rgba(15,14,12,.4);z-index:105;display:none}
 .doverlay.open{display:block}
 .dr-head{background:var(--deep);color:#fff;padding:40px 40px 32px;position:relative}
-.dr-head .x{position:absolute;top:18px;right:22px;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
+.dr-head .x{position:absolute;top:12px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
 .dr-head .k{color:var(--orange)}
 .dr-head h3{font-family:var(--disp);font-size:28px;font-weight:800;letter-spacing:-.02em}
 .dr-body{padding:36px 40px 50px}
@@ -269,8 +279,8 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 <main>
 <nav><div class="wrap nav-in">
   <a class="brand" href="../"><img src="../assets/lockup_dark.png" alt="RealQuick Funds" width="68" height="46"></a>
-  <div class="nav-links"><a href="../#types">Funding</a><a href="../calculators/">Calculators</a><a href="../#types">Learn</a><a href="../affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
-  <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal()">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
+  <div class="nav-links"><a href="../#types">Funding</a><a href="../calculators/">Calculators</a><a href="../affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
+  <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal('dc')">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" aria-expanded="false" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
 </div></nav>
 <header class="pagehero"><div class="wrap">
   <div class="k" style="color:var(--orange)">Transactional Funding</div>
@@ -309,7 +319,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 <!-- GET FUNDED MODAL -->
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
   <div class="mbox">
-    <button class="x" onclick="closeModal()">×</button>
+    <button class="x" aria-label="Close" onclick="closeModal()">×</button>
     <div class="mstep1" id="step1">
       <h3>What are you funding?</h3>
       <div class="msub">Pick your deal type — we'll take you to a two-minute form built for it.</div>
@@ -482,8 +492,11 @@ function dscrcf(){if(!document.getElementById('dc_res'))return;
   setT('dc_coc',cin>0?coc.toFixed(1)+'%':'\u2014')}
 if(document.getElementById('s_res'))stack();if(document.getElementById('e_res'))echo();if(document.getElementById('cf_res'))cashflow();if(document.getElementById('ds_res'))dscr();if(document.getElementById('hm_res'))hml();
 /* ---------- mobile nav ---------- */
-function toggleNav(){document.querySelector('nav').classList.toggle('nav-open')}
-document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.nav-links a')){var n=document.querySelector('nav');if(n)n.classList.remove('nav-open')}});
+function setNav(open){var n=document.querySelector('nav');if(!n)return;n.classList.toggle('nav-open',open);
+ var d=document.getElementById('navDim');if(!d){d=document.createElement('div');d.id='navDim';d.className='nav-dim';d.onclick=function(){setNav(false)};(document.querySelector('main')||document.body).appendChild(d)}
+ d.classList.toggle('on',open);var b=n.querySelector('.nav-burger');if(b){b.setAttribute('aria-expanded',open?'true':'false');b.setAttribute('aria-label',open?'Close menu':'Menu')}}
+function toggleNav(){var n=document.querySelector('nav');setNav(!(n&&n.classList.contains('nav-open')))}
+document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.nav-links a'))setNav(false)});
 /* ---------- community links open a new tab ---------- */
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href*="skool.com"]'):null;if(a){a.target='_blank';a.rel='noopener'}},true);
 /* ---------- market rates (daily 5Y Treasury + premium band) ---------- */
@@ -673,7 +686,7 @@ function collect(t){
  return {fd:fd,errs:errs,amount:amount};
 }
 function btnState(busy){var b=document.getElementById('subBtn');if(b){b.disabled=busy;b.style.opacity=busy?'.6':'1';b.textContent=busy?'Submitting…':'Submit — same-day decisions on most deals'}}
-function showSuccess(title,msg,ref){document.getElementById('mform').innerHTML='<div style="text-align:center;padding:34px 8px"><div style="width:64px;height:64px;border-radius:50%;background:#e4f7eb;color:#0e7a3d;font-size:30px;line-height:64px;margin:0 auto 16px">✓</div><h3 style="font-family:var(--disp);font-size:22px">'+title+'</h3><p style="color:#54524b;font-size:14.5px;margin-top:10px;line-height:1.6">'+msg+'</p>'+(ref?'<p style="font-size:11px;color:#9a978d;margin-top:12px;font-family:var(--mono)">Reference: '+ref+'</p>':'')+'<button class="btn" style="margin-top:22px;border-radius:12px" onclick="closeModal()">Done</button></div>'}
+function showSuccess(title,msg,ref,pulse){document.getElementById('mform').innerHTML='<div style="text-align:center;padding:34px 8px"><div'+(pulse?' class="okpulse"':'')+' style="width:64px;height:64px;border-radius:50%;background:#e4f7eb;color:#0e7a3d;font-size:30px;line-height:64px;margin:0 auto 16px">✓</div><h3 style="font-family:var(--disp);font-size:22px">'+title+'</h3><p style="color:#54524b;font-size:14.5px;margin-top:10px;line-height:1.6">'+msg+'</p>'+(ref?'<p style="font-size:11px;color:#9a978d;margin-top:12px;font-family:var(--mono)">Reference: '+ref+'</p>':'')+'<button class="btn" style="margin-top:22px;border-radius:12px" onclick="closeModal()">Done</button></div>'}
 function submitDeal(t,ack){
  if(SUBMITTING)return;
  hideErr();
@@ -693,8 +706,8 @@ function submitDeal(t,ack){
   if(x&&x.noRC){showErr('We couldn\'t load our security check — an ad blocker or privacy extension may be blocking reCAPTCHA. Please allow it for this page and try again, or email your deal to <a href="mailto:admin@realquickfunds.com" style="color:#a02020;text-decoration:underline">admin@realquickfunds.com</a>.');return}
   if(x.s===201&&x.j.success){
    if(window.gtag)gtag('event','generate_lead',{deal_type:DEAL_TYPE[t],submission_id:x.j.submission_id});
-   if(x.j.unserviceable)showSuccess('Submission received',x.j.message||'Thank you for your submission.',x.j.submission_id);
-   else showSuccess('Deal submitted!',x.j.message||'We will review your submission and contact you soon.',x.j.submission_id);
+   if(x.j.unserviceable)showSuccess('Submission received',x.j.message||'Thank you for your submission.',x.j.submission_id,true);
+   else showSuccess('Deal submitted!',x.j.message||'We will review your submission and contact you soon.',x.j.submission_id,true);
   }else if(x.j&&x.j.details){var msgs=[];for(var k in x.j.details)msgs.push(x.j.details[k]);showErr(msgs)}
   else showErr((x.j&&(x.j.message||x.j.error))||'Something went wrong. Please try again.');
  }).catch(function(){SUBMITTING=false;btnState(false);
