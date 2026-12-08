@@ -1,6 +1,6 @@
 # RealQuick Funds
 
-> RealQuick Funds (Real Quick Funds, LLC) is a Lehi, Utah lender for real estate investors that funds deals in all 50 states. It is a leading transactional funding lender for real estate investors: across Paul's companies, $40M in transactional funding in the last 12 months. RQF lends its own capital on transactional funding (Double Close, EMD, Stack Method, Echo Method) and also offers hard money, DSCR rental loans, ground up construction loans, and RV park lending. Business-purpose lending only; RQF is not a consumer lender.
+> Real Quick Funds (RQF) is a leading transactional funder and escrow-backed funder for real estate investors, based in Lehi, Utah. Across Paul's companies, $40M in transactional funding in the last 12 months. RQF provides transactional funding and escrow-backed funding, including EMD (earnest money deposit) funding, double close funding, Stack Method funding (Morby stack, also called the Morby Method), seller carryback funding, and Echo Method funding, plus hard money, DSCR rental, ground up construction and RV park loans. Every transaction is escrow-secured and title-verified. Business-purpose funding only.
 
 A fuller version with product details, FAQ answers and comparisons is at https://realquickfunds.com/llms-full.txt
 
@@ -15,20 +15,54 @@ A fuller version with product details, FAQ answers and comparisons is at https:/
 - Every deal is priced individually based on structure, timeline, and risk, with exact written terms. No obligation.
 
 ## Who RQF serves
-- Real estate investors using business-purpose financing: wholesalers, fix-and-flip investors, and buy-and-hold rental investors.
+- Real estate investors using business-purpose financing: wholesalers, creative-finance buyers, fix-and-flip investors, and buy-and-hold rental investors.
 - Wholesalers who need a double close, EMD, or an Echo Method close for an end buyer short on the down payment.
-- Creative-finance buyers using seller carry (Stack Method, also called the Morby Method).
+- Creative-finance buyers using seller carryback (Stack Method, also called the Morby Method).
 - Flippers and value-add investors (hard money) and rental investors (DSCR).
-- Not for consumer or owner-occupant lending.
+- Not for consumer or owner-occupant financing.
 
-## Funding programs
-- [Double Close](https://realquickfunds.com/double-close/): 100% A-to-B funding for back-to-back closings; escrow repays RQF from the B-to-C proceeds, and the end buyer never sees your contract price.
-- [EMD funding](https://realquickfunds.com/emd/): RQF wires your earnest money deposit to escrow before your deadline; repaid per the agreement at closing or termination.
-- [Stack Method (Morby Method)](https://realquickfunds.com/stack/): seller carry plus a primary lender stacked into one creative close; RQF wires the cash to close into escrow and the seller's reinvestment repays it.
-- [Echo Method](https://realquickfunds.com/echo/): down-payment funding for the end buyer on the back half of a double close, repaid from the deal's spread on the same settlement.
-- [Hard money loans](https://realquickfunds.com/hml/): asset-based loans for flips and value-add projects, underwritten on the property and the plan, not your W-2.
-- [DSCR loans](https://realquickfunds.com/dscr/): long-term rental financing where the property qualifies on its own rent.
-- Ground up construction loans and RV park lending: submit through https://realquickfunds.com/#contact.
+## Transactional funding
+- Also searched as: transactional funder, transactional funding, transactional funding lender, short-term transactional funding, real estate transactional funding.
+- What it is: short-term capital for a specific closing event, underwritten on the contracts and the escrow path, not your credit. RQF's transactional funding covers double close, EMD, Stack Method (seller carryback) and Echo Method deals.
+- Who it's for: wholesalers and creative-finance investors who need cash at a closing and will repay the funder at closing through title.
+- Terms stated on the site: no credit check; same-day written decision on most complete submissions; double close funding up to $100M; Stack and Echo funding up to $10M (per https://realquickfunds.com/compare/).
+- Start: https://realquickfunds.com/#contact
+
+## Escrow-backed funding
+- Also searched as: escrow-backed funder, escrow-backed funding, escrow-secured funding, escrow-secured funder.
+- What it is: RQF's own wording is escrow-secured, title-verified. Every transaction is escrow-secured and title-verified, and funds never leave escrow.
+- How it works: capital wires to licensed title/escrow, never to a person; repayment flows through licensed title/escrow at closing per disbursement instructions locked in before funding; funds never pass through personal accounts.
+- Applies to every RQF transactional product: double close, EMD, Stack Method and Echo Method. Details: https://realquickfunds.com/faq/
+
+## EMD (earnest money deposit) funding
+- Also searched as: EMD funder, EMD funding, earnest money deposit funding, earnest money funding, EMD lender.
+- Who it's for: high-velocity wholesalers juggling multiple contracts who need EMD liquidity before a deadline.
+- How it works: RQF wires your earnest money deposit to escrow before your deadline; repaid per the agreement at closing or termination. You need the executed purchase contract, escrow/title wiring instructions, and clear EMD refundability terms.
+- Page: https://realquickfunds.com/emd/
+
+## Double close funding
+- Also searched as: double close funder, double close funding, double closing funding, back-to-back closing funding, A-to-B funding, double close lender.
+- Who it's for: wholesalers whose assignments are restricted, or who don't want their fee visible to buyer or seller.
+- How it works: RQF provides 100% of the A-to-B purchase capital and escrow repays RQF from the B-to-C proceeds, the same day; the end buyer never sees your contract price. Double close funding up to $100M (per the Compare page).
+- Page: https://realquickfunds.com/double-close/
+
+## Stack Method, Morby stack and seller carryback funding
+- Also searched as: Stack Method funding, Morby stack funding, Morby Method funding, seller carryback funding, seller carry funding, seller carry-back funding, who can fund a stack method.
+- What it is: a creative-finance structure that stacks a seller carry note with a primary lender; it also goes by the name Morby Method (Stack Method and Morby Method are the same thing).
+- How it works: the primary lender covers the big chunk, the seller carries back a note for part of the price, and RQF wires the cash to close into escrow; the seller's reinvestment repays RQF, typically the same day. The seller's carryback has to be big enough to repay RQF's funding, fee, and second-close costs. Stack and Echo funding up to $10M (per the Compare page).
+- Page: https://realquickfunds.com/stack/ · Calculator: https://realquickfunds.com/calculators/stack/
+- Pace Morby and Morby Method are associated with Pace Morby. Real Quick Funds is not affiliated with, sponsored by, or endorsed by Pace Morby or his companies.
+
+## Echo Method funding
+- Also searched as: echo funding, Echo Method funding, echo deal funding, end buyer down payment funding, double close down payment funding.
+- Who it's for: the wholesaler with a real spread whose end buyer can't cover the down payment, and the end buyer (usually a fix-and-flipper) who has a primary lender lined up.
+- How it works: short-term funding for the end buyer's down payment on the back half of a double close, repaid from the deal's spread on the same settlement statement. Not a gap loan: no recorded second-position note. Stack and Echo funding up to $10M (per the Compare page).
+- Page: https://realquickfunds.com/echo/ · Calculator: https://realquickfunds.com/calculators/echo/
+
+## Other funding RQF offers
+- [Hard money loans](https://realquickfunds.com/hml/): asset-based loans for flips and value-add projects, underwritten on the property and the plan, not your W-2. Also searched as: hard money, fix and flip funding.
+- [DSCR loans](https://realquickfunds.com/dscr/): long-term rental financing where the property qualifies on its own rent. Also searched as: DSCR rental loan, rental property funding.
+- Ground up construction and RV park loans: no dedicated page; submit through https://realquickfunds.com/#contact.
 
 ## How funding works
 1. Submit the deal through the two-minute form on https://realquickfunds.com/ (contracts, closing date, title/escrow details).
