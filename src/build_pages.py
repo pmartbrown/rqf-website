@@ -57,11 +57,16 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 .calcwrap{max-width:560px}
 .pagehero .btn-ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:none}
 .pagehero .btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+.gfav{margin-top:28px;max-width:760px;font-size:14px;color:#9a978d}
+.gfav a{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 18px;margin-right:12px}
+.gfav a:hover{border-color:var(--orange);color:var(--orange-d)}
 '''
 
 SITE_URL = 'https://realquickfunds.com'
 OG_IMG = 'https://realquickfunds.com/assets/og-image.png'
-def page(path, title, desc, kicker, h1, sub, body, cta_type=None, cta_label="Get Funded", cta_href=None, band=None, cta2=None, foot='', nav_type=None):
+# Google favorites deeplink (developers.google.com/search/docs/appearance/preferred-sources)
+GFAV = '<p class="gfav"><a href="https://www.google.com/preferences/favorites?q=realquickfunds.com" target="_blank" rel="noopener">&#9733; Add RealQuick Funds to your Google favorites</a>Google is more likely to show our guides in your results.</p>\n'
+def page(path, title, desc, kicker, h1, sub, body, cta_type=None, cta_label="Get Funded", cta_href=None, band=None, cta2=None, foot='', nav_type=None, fav=False):
     # product pages: the top-bar Get Funded opens this page's form, not the six-choice chooser
     nav = NAV.replace('onclick="openModal()">Get Funded', 'onclick="openModal(\'%s\')">Get Funded' % nav_type) if nav_type else NAV
     canon = SITE_URL + '/' + path + '/'
@@ -103,7 +108,7 @@ def page(path, title, desc, kicker, h1, sub, body, cta_type=None, cta_label="Get
 <div class="ctaband"><h2>%s</h2>
 <p>%s</p>
 %s</div>
-%s</div></div>
+%s%s</div></div>
 %s
 </main>
 %s
@@ -111,7 +116,7 @@ def page(path, title, desc, kicker, h1, sub, body, cta_type=None, cta_label="Get
 <div class="drawer" id="drawer"><div class="dr-head"><button class="x" onclick="closeDrawer()">&times;</button><div class="k" id="dr_k"></div><h3 id="dr_title"></h3></div><div class="dr-body" id="dr_body"></div></div>
 <script>%s</script>
 </body>
-</html>''' % (title, desc, canon, title, desc, canon, OG_IMG, title, desc, OG_IMG, CSS, EXTRA_CSS, nav, kicker, h1, sub, cta_btn, cta2_btn, body, band_h, band_p, cta_btn, foot, FOOTER, MODAL, SCRIPT)
+</html>''' % (title, desc, canon, title, desc, canon, OG_IMG, title, desc, OG_IMG, CSS, EXTRA_CSS, nav, kicker, h1, sub, cta_btn, cta2_btn, body, band_h, band_p, cta_btn, GFAV if fav else '', foot, FOOTER, MODAL, SCRIPT)
     os.makedirs(path, exist_ok=True)
     open(os.path.join(path,'index.html'),'w').write(html)
     print('built', path)
@@ -316,7 +321,7 @@ for slug,d in DEALS.items():
     page(slug, d.get('title', "%s Funding | RealQuick Funds" % d['name']), meta_desc(d.get('desc', d['sub'])),
          d['kicker'], d.get('h1', d['name']), d['sub'], d['body'], cta_type=d['cta'],
          cta_label=d.get('req', "Start a %s request" % d['name']), cta2=d.get('calc'), foot=LEGAL,
-         nav_type=d['cta'] if slug in NAV_DIRECT else None)
+         nav_type=d['cta'] if slug in NAV_DIRECT else None, fav=True)
 
 CALC_BODY = '''
 <h2>The deal tool library.</h2>
@@ -662,7 +667,7 @@ faq_schema = json.dumps({"@context":"https://schema.org","@type":"FAQPage","main
   {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQS]})
 FAQ_BODY = '<script type="application/ld+json">%s</script>\n<h2>Frequently asked questions</h2>%s' % (faq_schema, faq_html)
 page('faq','FAQ | RealQuick Funds','Answers on speed, credit checks, states, double closes, the Stack Method, repayment, and the affiliate program.',
- 'FAQ','Questions, answered.','Everything investors ask before they submit their first deal.',FAQ_BODY)
+ 'FAQ','Questions, answered.','Everything investors ask before they submit their first deal.',FAQ_BODY, fav=True)
 
 
 
