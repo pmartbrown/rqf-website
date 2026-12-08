@@ -42,7 +42,9 @@ nav.nav-open .nav-burger span:nth-child(2){opacity:0;transform:scaleX(.3)}
 nav.nav-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 .nav-dim{position:fixed;inset:0;background:rgba(15,14,12,.55);z-index:59;opacity:0;pointer-events:none;transition:opacity .2s ease}
 .nav-dim.on{opacity:1;pointer-events:auto}
-@media(min-width:961px){.nav-dim{display:none}}
+@media(min-width:1121px){.nav-dim{display:none}}
+/* 7 nav links need ~1120px; below that the burger menu takes over */
+@media(max-width:1120px){.nav-burger{display:block}.nav-links{display:none}nav.nav-open .nav-links{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(18,17,15,.97);backdrop-filter:blur(16px);padding:18px 28px 24px;gap:18px;font-size:16px;border-bottom:1px solid rgba(255,255,255,.08);z-index:59}}
 /* success check: one soft pulse, skipped for reduced motion */
 @keyframes okpulse{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
 .okpulse{animation:okpulse .3s ease-out 1}
@@ -279,7 +281,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 <main>
 <nav><div class="wrap nav-in">
   <a class="brand" href="../"><img src="../assets/lockup_dark.png" alt="RealQuick Funds" width="68" height="46"></a>
-  <div class="nav-links"><a href="../#types">Funding</a><a href="../calculators/">Calculators</a><a href="../affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
+  <div class="nav-links"><a href="../apply/">Apply</a><a href="../transactional-funding/">Transactional Funding</a><a href="../echo/">Echo</a><a href="../emd/">EMD</a><a href="../calculators/">Calculators</a><a href="../affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
   <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal('morby')">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" aria-expanded="false" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
 </div></nav>
 <header class="pagehero"><div class="wrap">
@@ -351,7 +353,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
   <div class="f-in">
     <img src="../assets/lockup_dark.png" alt="RealQuick Funds" width="68" height="46">
     <div class="fcols">
-      <div class="fcol"><b>Funding</b><a href="../stack/">Stack Method</a><a href="../echo/">Echo Method</a><a href="../double-close/">Double Close</a><a href="../emd/">EMD</a><a href="../hml/">Hard Money</a><a href="../dscr/">DSCR</a></div>
+      <div class="fcol"><b>Funding</b><a href="../apply/">Apply for Funding</a><a href="../transactional-funding/">Transactional Funding</a><a href="../stack/">Stack Method</a><a href="../echo/">Echo Method</a><a href="../double-close/">Double Close</a><a href="../emd/">EMD</a><a href="../hml/">Hard Money</a><a href="../dscr/">DSCR</a></div>
       <div class="fcol"><b>Tools</b><a href="../calculators/">All Calculators</a><a href="../calculators/stack/">Stack Method Calculator</a><a href="../calculators/echo/">Echo Calculator</a><a href="../calculators/dscr/">DSCR Calculator</a></div>
       <div class="fcol"><b>Company</b><a href="../about/">About</a><a href="../affiliates/">Become an Affiliate</a><a href="https://www.skool.com/fundinghub">Skool Community</a><a href="../faq/">FAQ</a><a href="../compare/">Compare</a></div>
       <div class="fcol"><b>Contact</b><a href="https://meetings-na2.hubspot.com/admin3005" target="_blank" rel="noopener">Schedule with Paul</a><a href="https://meetings-na2.hubspot.com/justin-pilakka" target="_blank" rel="noopener">Schedule with Justin</a><a href="mailto:admin@realquickfunds.com">admin@realquickfunds.com</a></div>

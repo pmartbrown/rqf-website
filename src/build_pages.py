@@ -15,7 +15,7 @@ FOOTER = re.search(r'(<footer[^>]*>.*?</footer>)', idx, re.S).group(1)
 
 NAV = '''<nav><div class="wrap nav-in">
   <a class="brand" href="/"><img src="/assets/lockup_dark.png" alt="RealQuick Funds" width="68" height="46"></a>
-  <div class="nav-links"><a href="/#types">Funding</a><a href="/calculators/">Calculators</a><a href="/affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
+  <div class="nav-links"><a href="/apply/">Apply</a><a href="/transactional-funding/">Transactional Funding</a><a href="/echo/">Echo</a><a href="/emd/">EMD</a><a href="/calculators/">Calculators</a><a href="/affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
   <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal()">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" aria-expanded="false" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
 </div></nav>'''
 
@@ -180,7 +180,7 @@ DEALS = {
 <div class="faqi"><h3>Why do I need a transaction coordinator?</h3><p>Because a Stack closing has two parts, and the paperwork between them decides everything. An experienced TC keeps the addendum, the disbursement instructions, and both settlement statements airtight. If you don't have one, we'll introduce you to one who's done these.</p></div>
 '''),
  'echo': dict(kicker='Creative Finance', name='Echo Method', cta='echo', req='Start an Echo request', calc=('Echo Calculator','/calculators/echo/'),
-   title='Echo Method Funding - Down Payment Capital for Double Closes | RealQuick Funds',
+   title='Echo Method Funding - Down Payment Capital | RealQuick Funds', h1='Echo Method Funding',
    desc='Echo Method funding - down-payment capital for the end buyer on the back half of a double close, repaid from the spread at one closing. All 50 states.',
    sub="Down-payment funding for your end buyer on the back half of a double close - repaid from the deal's spread on the same settlement. One closing. Everybody cashes out.",
    body='''
@@ -237,7 +237,8 @@ DEALS = {
 ''' + steps(['Submit both contracts and the closing date.','Written terms same day on most submissions. No credit pull.','We fund A-to-B; escrow repays us from your B-to-C proceeds.']) + '''
 <h2>What you'll need</h2>
 ''' + ul(['A-to-B and B-to-C contracts','End buyer proof of funds or loan approval','One title/escrow office handling both legs (preferred)'])),
- 'emd': dict(kicker='Transactional Funding', name='EMD Funding', cta='emd', req='Start an EMD request', title='EMD Funding | RealQuick Funds',
+ 'emd': dict(kicker='Transactional Funding', name='EMD Funding', cta='emd', req='Start an EMD request', title='EMD Funding - Earnest Money Deposit Funding | RealQuick Funds',
+   desc='Earnest money deposit (EMD) funding: we wire your EMD to escrow before your deadline, so you lock the contract without pulling from your own reserves.',
    sub='Earnest money wired before your deadline. Never lose a contract waiting on capital.',
    body='''
 <h2>What EMD funding is</h2>
@@ -312,7 +313,7 @@ def meta_desc(s, n=155):
 NAV_DIRECT = ('stack', 'echo', 'double-close', 'emd')
 for slug,d in DEALS.items():
     page(slug, d.get('title', "%s Funding | RealQuick Funds" % d['name']), meta_desc(d.get('desc', d['sub'])),
-         d['kicker'], d['name'], d['sub'], d['body'], cta_type=d['cta'],
+         d['kicker'], d.get('h1', d['name']), d['sub'], d['body'], cta_type=d['cta'],
          cta_label=d.get('req', "Start a %s request" % d['name']), cta2=d.get('calc'), foot=LEGAL,
          nav_type=d['cta'] if slug in NAV_DIRECT else None)
 
@@ -631,7 +632,7 @@ ABOUT_BODY = '''
   <a class="btn btn-ghost" style="background:#fff;color:var(--ink);border:1px solid var(--line)" href="https://meetings-na2.hubspot.com/justin-pilakka" target="_blank" rel="noopener">Schedule with Justin</a>
 </div>'''
 page('about','About RealQuick Funds | 20 Years of Underwriting Discipline',
- 'Founded by a former Chief Underwriting Officer of Zurich and AIG. Across Paul's companies, $40M in transactional funding in the last 12 months. 800+ deals, all 50 states.',
+ "Founded by a former Chief Underwriting Officer of Zurich and AIG. Across Paul's companies, $40M in transactional funding in the last 12 months. 800+ deals, all 50 states.",
  'About RealQuick Funds','Twenty years of pricing risk.<br>Now pricing your deal.',
  'The funding company built on institutional underwriting and creative-finance fluency.',ABOUT_BODY)
 
@@ -654,6 +655,60 @@ page('faq','FAQ | RealQuick Funds','Answers on speed, credit checks, states, dou
  'FAQ','Questions, answered.','Everything investors ask before they submit their first deal.',FAQ_BODY)
 
 
+
+# Sitelink pages: a transactional funding hub and a real /apply/ URL for the Get Funded form.
+# Copy is reused from the homepage deal-type cards, the deal pages and FAQS - no new claims.
+def faq_block(qs):
+    items = [(q,a) for q,a in FAQS if q in qs]
+    schema = json.dumps({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+      {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in items]})
+    return '<script type="application/ld+json">%s</script>\n' % schema + ''.join('<div class="faqi"><h3>%s</h3><p>%s</p></div>' % (q,a) for q,a in items)
+TF_CARDS = [
+ ('/double-close/','&#8644;','Double Close','dc','100% A-to-B funding for back-to-back closings. Your spread stays private and your name stays on the contract.'),
+ ('/emd/','&#128274;','EMD Funding','emd','Earnest money wired before your deadline. Never lose a contract waiting on capital.'),
+ ('/stack/','&#9672;','Stack Method','morby','Seller carry + primary lender stacked into one creative close. Often little or no cash to close &mdash; sometimes cash back.'),
+ ('/echo/','&#9678;','Echo Method','echo','Your end buyer is short on the down payment? We cover it, and the deal itself pays us back at closing &mdash; everybody walks away cashed out.'),
+]
+TF_BODY = '''
+<h2>Four ways to fund the closing table.</h2>
+<p>RealQuick Funds lends its own capital on transactional funding: double close, EMD, Stack Method and Echo Method. Every transaction is escrow-secured and title-verified, with no credit checks. We underwrite the transaction.</p>
+<div class="duo2">
+''' + '\n'.join('  <div class="tool"><div class="ic">%s</div><h3><a href="%s" style="color:inherit;text-decoration:none">%s</a></h3><p>%s</p><div class="go"><a href="%s" style="color:inherit">Learn more &rarr;</a> &nbsp; <a href="#" onclick="openModal(\'%s\');return false" style="color:inherit">Start &rarr;</a></div></div>' % (ic,href,name,txt,href,t) for href,ic,name,t,txt in TF_CARDS) + '''
+</div>
+<h2>Stack or Echo: which is my deal?</h2>
+<p>Both fund a down payment short-term. The difference is who pays us back. In a Stack deal, the seller repays us by staying in the deal, which fits end buyers keeping the property. In an Echo, the deal's spread repays us on a double close, which fits wholesalers, and everyone cashes out. Seller staying in? Stack. Everyone out? Echo.</p>
+<h2>Run the numbers first</h2>
+<p>Use the free <a href="/calculators/stack/">Stack Method Calculator</a> and <a href="/calculators/echo/">Echo Calculator</a>, or see <a href="/compare/">how RealQuick Funds compares</a>. Need longer-term money instead? See <a href="/hml/">Hard Money Loans</a> and <a href="/dscr/">DSCR Loans</a>.</p>
+<h2>Transactional funding questions</h2>
+''' + faq_block(["Do you run a credit check?","Do you fund 100% of a double close?","How does repayment work?","What states do you fund in?"])
+page('transactional-funding','Transactional Funding - Double Close, EMD, Stack & Echo | RealQuick Funds',
+ 'Transactional funding from RealQuick Funds: double close, EMD, Stack Method and Echo Method. Escrow-secured, title-verified, no credit checks. All 50 states.',
+ 'Transactional Funding','Transactional Funding',
+ 'Double close, EMD, Stack Method and Echo Method funding for real estate investors. Same-day decisions on most deals, all 50 states.',
+ TF_BODY, foot=LEGAL)
+
+APPLY_CARDS = [
+ ('morby','&#9672;','Stack Method','Seller carry + primary lender stack'),
+ ('echo','&#9678;','Echo Method','End-buyer down payment funded from the spread'),
+ ('dc','&#8644;','Double Close','100% A-to-B funding for back-to-back closings'),
+ ('emd','&#128274;','EMD','Earnest money wired before your deadline'),
+ ('hml','&#9874;','Hard Money Loan','Asset-based loans for flips and value-add projects'),
+ ('dscr','&#8962;','DSCR Loan','Long-term rental financing qualified on the rent'),
+]
+APPLY_BODY = '''
+<h2>What are you funding?</h2>
+<p>Pick your deal type and we'll take you to a two-minute form built for it.</p>
+<div class="toolgrid">
+''' + '\n'.join('  <a class="tool" href="?type=%s" onclick="openModal(\'%s\');return false"><div class="ic">%s</div><h3>%s</h3><p>%s</p><div class="go">Start &rarr;</div></a>' % (t,t,ic,name,txt) for t,ic,name,txt in APPLY_CARDS) + '''
+</div>
+<p style="margin-top:22px">Not sure which fits? Read about <a href="/transactional-funding/">transactional funding</a>, run the <a href="/calculators/">deal calculators</a>, or email <a href="mailto:admin@realquickfunds.com">admin@realquickfunds.com</a>.</p>'''
+# /apply/ opens the same Get Funded form as every other page; ?type=echo (etc.) jumps straight to that form
+APPLY_FOOT = '''<script>window.addEventListener('DOMContentLoaded',function(){var t=new URLSearchParams(location.search).get('type');openModal(t&&NAMES[t]&&t!=='affiliate'?t:undefined)});</script>'''
+page('apply','Apply for Funding | RealQuick Funds',
+ 'Apply for funding with RealQuick Funds: Stack Method, Echo, double close, EMD, hard money or DSCR. Two-minute form, same-day decisions on most deals.',
+ 'Get Funded','Apply for funding',
+ 'Pick your funding type &middot; two-minute form &middot; same-day decision on most deals.',
+ APPLY_BODY, cta_label='Start my application', foot=APPLY_FOOT)
 
 PRIVACY_BODY = """
 <p style="font-size:13px;color:#9a978d">Last updated: July 9, 2026 &middot; <em>Draft pending final legal review.</em></p>
