@@ -371,7 +371,7 @@ function money(n){return '$'+Math.abs(Math.round(n)).toLocaleString()}
 function pct(id){var el=document.getElementById(id);return el?(+(el.value.replace(/[^0-9.]/g,''))||0):0}
 function fmtp(el){el.value=el.value.replace(/[^0-9.]/g,'').replace(/^(\d*\.\d*).*$/,'$1')}
 function setT(id,t){var el=document.getElementById(id);if(el)el.textContent=t}
-function stack(){const pp=num('s_pp'),scp=pct('s_scp'),plp=pct('s_plp'),ccp=pct('s_ccp'),fp=pct('s_fp'),tc=num('s_tc'),x2=num('s_x2');
+function stack(){const pp=num('s_pp'),scp=pct('s_scp'),plp=pct('s_plp'),ccp=pct('s_ccp'),fp=pct('s_fp'),tc=num('s_tc'),e1=num('s_e1'),x2=num('s_x2');
   const sc=pp*scp/100,pl=pp*plp/100,cc=pp*ccp/100,scash=pp-sc;
   setT('s_sc_d','= '+money(sc));setT('s_pl_d','= '+money(pl));setT('s_cc_d','= '+money(cc));setT('s_scash',money(scash));
   const res=document.getElementById('s_res'),rl=document.getElementById('s_rl'),rv=document.getElementById('s_rv'),fpEl=document.getElementById('s_fp');
@@ -380,11 +380,11 @@ function stack(){const pp=num('s_pp'),scp=pct('s_scp'),plp=pct('s_plp'),ccp=pct(
   if(!fpEl||fpEl.value.trim()===''){window.CALC_TF=0;setT('s_fp_d','');res.className='result bring';rv.textContent='';rl.textContent='Enter a funding fee to estimate';
     setT('s_sub','Enter your funding fee % above to estimate cash to close.');return}
   const gap=pp+cc-pl; /* first-close cash needed above the primary loan */
-  const capF=Math.max((sc-tc-x2)/(1+fp/100),0); /* most TF the seller carry can repay */
+  const capF=Math.max((sc-tc-e1-x2)/(1+fp/100),0); /* most TF the seller carry can repay */
   const F=Math.min(Math.max(gap,0),capF); /* transactional funding actually deployed */
   const fee=F>0?F*fp/100:0;
   window.CALC_TF=F;setT('s_fp_d',F<=0?'—':'= '+money(fee));
-  const net=(pp+cc+fee+tc+x2)-(pl+sc); /* + bring · − cash back · fee on TF deployed only */
+  const net=(pp+cc+fee+tc+e1+x2)-(pl+sc); /* + bring · − cash back · fee on TF deployed only */
   rv.textContent=money(net);
   if(net>0.5){res.className='result bring';rl.textContent='Estimated cash to close';
     if(capF<=0)setT('s_sub','Seller carry can’t cover funding repayment — restructure or bring full cash to close.');
