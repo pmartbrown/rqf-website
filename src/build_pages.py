@@ -631,7 +631,7 @@ ABOUT_BODY = '''
   <a class="btn btn-ghost" style="background:#fff;color:var(--ink);border:1px solid var(--line)" href="https://meetings-na2.hubspot.com/justin-pilakka" target="_blank" rel="noopener">Schedule with Justin</a>
 </div>'''
 page('about','About RealQuick Funds | 20 Years of Underwriting Discipline',
- 'Founded by a former Chief Underwriting Officer of Zurich and AIG. Across Paul's companies, $40M in transactional funding in the last 12 months. 800+ deals, all 50 states.',
+ "Founded by a former Chief Underwriting Officer of Zurich and AIG. Across Paul's companies, $40M in transactional funding in the last 12 months. 800+ deals, all 50 states.",
  'About RealQuick Funds','Twenty years of pricing risk.<br>Now pricing your deal.',
  'The funding company built on institutional underwriting and creative-finance fluency.',ABOUT_BODY)
 
