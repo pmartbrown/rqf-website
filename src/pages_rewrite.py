@@ -1,5 +1,5 @@
 import os
-PAGES = ['calculators/stack','calculators/echo','calculators/dscr','calculators/hml','calculators','affiliates','about','faq','privacy','terms','stack','echo','double-close','emd','hml','dscr']
+PAGES = ['calculators/stack','calculators/echo','calculators/dscr','calculators/hml','calculators','affiliates','about','faq','privacy','terms','stack','echo','double-close','emd','hml','dscr','transactional-funding','apply']
 LINKS = PAGES + ['compare']  # compare/ is hand-built, not generated; only its links are rewritten
 def rewrite(fp, up):
     h = open(fp).read()

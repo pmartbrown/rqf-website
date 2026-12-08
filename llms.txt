@@ -70,6 +70,8 @@ A fuller version with product details, FAQ answers and comparisons is at https:/
 3. Capital wires to title/escrow, never to a person, and escrow repays RQF per the structure at closing.
 
 ## Tools and learning
+- [Apply for funding](https://realquickfunds.com/apply/): pick a deal type and open the two-minute funding request form.
+- [Transactional funding](https://realquickfunds.com/transactional-funding/): overview of double close, EMD, Stack Method and Echo Method funding.
 - [Deal calculators](https://realquickfunds.com/calculators/): [Stack Method](https://realquickfunds.com/calculators/stack/), [Echo](https://realquickfunds.com/calculators/echo/), [DSCR](https://realquickfunds.com/calculators/dscr/) and [Hard Money](https://realquickfunds.com/calculators/hml/) calculators. Estimates only.
 - [Compare](https://realquickfunds.com/compare/): transactional funding vs hard money vs bank loans vs private money from friends and family.
 - [FAQ](https://realquickfunds.com/faq/): speed, credit checks, cost, states, double closes, the Stack Method, repayment, affiliates.
