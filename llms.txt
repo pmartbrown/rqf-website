@@ -1,32 +1,53 @@
 # RealQuick Funds
 
-> RealQuick Funds (Real Quick Funds, LLC) is a Lehi, Utah real estate investor lender that funds deals in all 50 states. RQF lends its own capital on transactional funding (double close, EMD, Stack Method, Echo Method) and offers hard money (HML), DSCR rental loans, ground-up construction loans, and RV park lending. Business-purpose only; RQF is not a consumer lender.
+> RealQuick Funds (Real Quick Funds, LLC) is a Lehi, Utah lender for real estate investors that funds deals in all 50 states. It is a leading transactional funding lender for real estate investors: across Paul's companies, $40M in transactional funding in the last 12 months. RQF lends its own capital on transactional funding (Double Close, EMD, Stack Method, Echo Method) and also offers hard money, DSCR rental loans, ground up construction loans, and RV park lending. Business-purpose lending only; RQF is not a consumer lender.
 
-Key facts:
+A fuller version with product details, FAQ answers and comparisons is at https://realquickfunds.com/llms-full.txt
+
+## Key facts
 - Founder: Paul Brown, former Chief Underwriting Officer for Zurich and AIG (US, Japan, Singapore).
-- 800+ deals funded and $30M+ deployed for real estate investors.
-- Same-day decisions on most deals; a real underwriter reviews every file, supported by AI underwriting agents.
-- Transactional funding: no credit checks, escrow-secured and title-verified; funds never leave escrow.
-- Contact: admin@realquickfunds.com or the two-minute forms on the site.
+- Across Paul's companies, $40M in transactional funding in the last 12 months.
+- Based in Lehi, Utah; funds deals in all 50 states.
+- Same-day decisions on most complete submissions; no deal waits more than one business day, and the answer is in writing.
+- No credit checks on transactional funding (double close, EMD, Stack, Echo). RQF underwrites the transaction.
+- Every transaction is escrow-secured and title-verified; repayment flows through licensed title/escrow and funds never pass through personal accounts.
+- AI agents work every file, and a real underwriter is on every file.
+- Every deal is priced individually based on structure, timeline, and risk, with exact written terms. No obligation.
+
+## Who RQF serves
+- Real estate investors using business-purpose financing: wholesalers, fix-and-flip investors, and buy-and-hold rental investors.
+- Wholesalers who need a double close, EMD, or an Echo Method close for an end buyer short on the down payment.
+- Creative-finance buyers using seller carry (Stack Method, also called the Morby Method).
+- Flippers and value-add investors (hard money) and rental investors (DSCR).
+- Not for consumer or owner-occupant lending.
 
 ## Funding programs
-- [Double Close](https://realquickfunds.com/double-close/): 100% A-to-B funding for back-to-back closings so a wholesaler's spread stays private.
-- [EMD funding](https://realquickfunds.com/emd/): earnest money deposits wired before the contract deadline.
-- [Stack Method](https://realquickfunds.com/stack/): seller carry plus a primary lender stacked into one creative close, often with little or no cash to close.
-- [Echo Method](https://realquickfunds.com/echo/): RQF covers an end buyer's down payment and is repaid from the deal at closing.
-- [Hard money (HML)](https://realquickfunds.com/hml/): asset-based loans for flips and value-add projects, underwritten on the deal rather than W-2 income.
-- [DSCR loans](https://realquickfunds.com/dscr/): long-term rental financing qualified on the property's rent.
-- Ground-up construction loans: RQF offers financing for new construction projects. Start at https://realquickfunds.com/#contact.
-- RV park lending: RQF offers loans for RV park acquisitions and projects. Start at https://realquickfunds.com/#contact.
+- [Double Close](https://realquickfunds.com/double-close/): 100% A-to-B funding for back-to-back closings; escrow repays RQF from the B-to-C proceeds, and the end buyer never sees your contract price.
+- [EMD funding](https://realquickfunds.com/emd/): RQF wires your earnest money deposit to escrow before your deadline; repaid per the agreement at closing or termination.
+- [Stack Method (Morby Method)](https://realquickfunds.com/stack/): seller carry plus a primary lender stacked into one creative close; RQF wires the cash to close into escrow and the seller's reinvestment repays it.
+- [Echo Method](https://realquickfunds.com/echo/): down-payment funding for the end buyer on the back half of a double close, repaid from the deal's spread on the same settlement.
+- [Hard money loans](https://realquickfunds.com/hml/): asset-based loans for flips and value-add projects, underwritten on the property and the plan, not your W-2.
+- [DSCR loans](https://realquickfunds.com/dscr/): long-term rental financing where the property qualifies on its own rent.
+- Ground up construction loans and RV park lending: submit through https://realquickfunds.com/#contact.
+
+## How funding works
+1. Submit the deal through the two-minute form on https://realquickfunds.com/ (contracts, closing date, title/escrow details).
+2. RQF verifies the structure and issues written terms, same day on most submissions.
+3. Capital wires to title/escrow, never to a person, and escrow repays RQF per the structure at closing.
 
 ## Tools and learning
-- [Deal calculators](https://realquickfunds.com/calculators/): Stack, Echo, hard money and DSCR calculators.
-- [Compare](https://realquickfunds.com/compare/): how RQF compares with other investor funding options.
-- [FAQ](https://realquickfunds.com/faq/)
-- [About](https://realquickfunds.com/about/)
-- [Affiliate program](https://realquickfunds.com/affiliates/): earn on deals you bring to RQF, including white-label funding sites.
-- [The Funding Hub](https://www.skool.com/fundinghub): free Skool community with live deal breakdowns and funding strategy with Paul.
+- [Deal calculators](https://realquickfunds.com/calculators/): [Stack Method](https://realquickfunds.com/calculators/stack/), [Echo](https://realquickfunds.com/calculators/echo/), [DSCR](https://realquickfunds.com/calculators/dscr/) and [Hard Money](https://realquickfunds.com/calculators/hml/) calculators. Estimates only.
+- [Compare](https://realquickfunds.com/compare/): transactional funding vs hard money vs bank loans vs private money from friends and family.
+- [FAQ](https://realquickfunds.com/faq/): speed, credit checks, cost, states, double closes, the Stack Method, repayment, affiliates.
+- [About](https://realquickfunds.com/about/): Paul Brown and the RQF team.
+- [Affiliate program](https://realquickfunds.com/affiliates/): bring deals to RQF; 50/50 profit split on deals RQF funds directly and the majority of the fee on hard money and DSCR loans; VIP adds a white-label funding site.
+- [The Funding Hub](https://www.skool.com/fundinghub): free Skool community with live deal breakdowns, funding strategy, and direct access to Paul.
+
+## Contact
+- Email: admin@realquickfunds.com
+- Funding request: the two-minute form at https://realquickfunds.com/#contact
+- Schedule with Paul: https://meetings-na2.hubspot.com/admin3005
 
 ## Optional
 - [Privacy Policy](https://realquickfunds.com/privacy/)
-- [Terms of Use](https://realquickfunds.com/terms/)
+- [Terms of Use](https://realquickfunds.com/terms/): site content is informational only, not a loan offer or legal, tax, or financial advice; all funding is subject to underwriting approval.
