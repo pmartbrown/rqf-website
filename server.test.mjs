@@ -91,6 +91,25 @@ test("HTTP: 410 spam, 200 real pages, 404 unknown, sitemap preserved", async () 
     const sitemap = await get("/sitemap.xml");
     assert.equal(sitemap.status, 200);
     assert.match(sitemap.body, /<urlset/);
+    assert.match(sitemap.body, /<loc>https:\/\/realquickfunds\.com\/llms\.txt<\/loc>/);
+    assert.match(sitemap.body, /<loc>https:\/\/realquickfunds\.com\/llms-full\.txt<\/loc>/);
+
+    // AI search files are plain text, not the HTML 404 page
+    for (const p of ["/llms.txt", "/llms-full.txt", "/robots.txt"]) {
+      const f = await get(p);
+      assert.equal(f.status, 200, p);
+      assert.match(f.type, /^text\/plain/, p);
+      assert.doesNotMatch(f.body, /<html/i, p);
+      assert.doesNotMatch(f.robots, /noindex/, p);
+    }
+    const llms = await get("/llms.txt");
+    assert.match(llms.body, /^# RealQuick Funds/);
+    assert.match(llms.body, /Across Paul's companies, \$40M in transactional funding in the last 12 months/);
+    assert.doesNotMatch(llms.body, /\$30M|800\+/);
+    const robots = await get("/robots.txt");
+    assert.match(robots.body, /^User-agent: GPTBot$/m);
+    assert.match(robots.body, /^User-agent: ClaudeBot$/m);
+    assert.match(robots.body, /^Sitemap: https:\/\/realquickfunds\.com\/sitemap\.xml$/m);
 
     const about = await get("/about/");
     assert.equal(about.status, 200);
