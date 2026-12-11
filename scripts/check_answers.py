@@ -126,9 +126,10 @@ def check_common(path, h, where, legal, slug):
     if re.search(r'Pace Morby\b[^.]*\b(partner|approved|endorse|official)', t, re.I):
         fail(where, 'implies a Pace Morby connection')
     # legal flags
-    has_flag = 'data-needs-legal-review="true"' in h and 'NEEDS LEGAL REVIEW' in h
-    if legal and not has_flag:
-        fail(where, 'legal page missing data-needs-legal-review / NEEDS LEGAL REVIEW')
+    if legal and 'data-needs-legal-review="true"' not in h:
+        fail(where, 'legal page missing data-needs-legal-review')
+    if 'NEEDS LEGAL REVIEW' in h:
+        fail(where, 'NEEDS LEGAL REVIEW comment left in page')
     if legal and C.LEGAL_LINE not in h:
         fail(where, 'legal page missing the not-legal-advice line')
     if not legal and 'data-needs-legal-review' in h:

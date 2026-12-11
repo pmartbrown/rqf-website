@@ -120,7 +120,7 @@ def cta_buttons(p):
 
 def shell(path, title, desc, canon, kicker, h1, sub_html, hero_btns, hero_note, body, jsonlds, legal=False):
     body_attr = ' data-needs-legal-review="true"' if legal else ''
-    flag = '<!-- NEEDS LEGAL REVIEW: wording carried over from the reviewed answers; have counsel confirm before launch -->\n' if legal else ''
+    flag = ''
     out = '''<!DOCTYPE html>
 <html lang="en">
 <head>
