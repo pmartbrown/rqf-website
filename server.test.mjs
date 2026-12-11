@@ -730,7 +730,7 @@ test("/api/pace: no-JS form post redirects; GET is 405; rate limit returns 429",
 test("HTTP: social redirects are 302 + no-store, with and without trailing slash", async () => {
   const EXPECTED = {
     instagram: "https://www.instagram.com/paul_brown_funds/",
-    tiktok: "https://realquickfunds.com/",
+    tiktok: "https://www.tiktok.com/@paul_brown_funds",
     youtube: "https://www.youtube.com/@paul_brown_funds",
     x: "https://x.com/pmartbrown",
     linkedin: "https://www.linkedin.com/in/paulmartellbrown/",
