@@ -191,7 +191,7 @@ Transactional funding is short-term money that pays for the A-to-B purchase in a
 
 **How much does transactional funding for a Double Close cost?**
 https://realquickfunds.com/answers/how-much-does-transactional-funding-cost/
-Transactional funding is usually priced as a percentage of the amount funded. Real Quick Funds prices Double Close funding at 1% of the amount we fund for deals up to $1 million, and larger deals are priced after submission. On top of the funding fee, you pay closing costs on both the A-to-B and B-to-C closings.
+Transactional funding is usually priced as a percentage of the amount funded. Real Quick Funds prices Double Close funding at 1% up to $1M (minimum $1,000); no processing or other fees; contact us for pricing from $1M to $50M. On top of the funding fee, you pay closing costs on both the A-to-B and B-to-C closings.
 
 **Is Double Closing legal?**
 https://realquickfunds.com/answers/is-double-closing-legal/
@@ -257,7 +257,7 @@ Yes, a Seller Carry-back carries real risk for the seller. When the Seller Carry
 
 **What are typical Seller Carry-back terms, interest rates and down payment?**
 https://realquickfunds.com/answers/seller-carry-back-terms-rates-down-payment/
-Seller Carry-back terms are negotiated between buyer and seller, so there is no standard rate or term; the note sets the interest rate, payments, length and any balloon. In the Stack deals Real Quick Funds funds, the seller's note usually sits in second position for about 12 months, and our typical ask is that the seller finances about 35 to 40% of the price in second. Our pricing for this funding is typically 2.5%; confirm it in your written terms.
+Seller Carry-back terms are negotiated between buyer and seller, so there is no standard rate or term; the note sets the interest rate, payments, length and any balloon. In the Stack deals Real Quick Funds funds, the seller's note usually sits in second position for about 12 months, and our typical ask is that the seller finances about 35 to 40% of the price in second. Our pricing for this funding is flat 2.5% (minimum $2,500); no upfront fee; no charge if it does not close.
 
 **Is buying a house subject-to legal, and what about the due-on-sale clause?**
 https://realquickfunds.com/answers/is-buying-subject-to-legal/

@@ -39,7 +39,8 @@ COMPETITORS = ['WholesaleDoubleClose', 'Coastal Capital', 'Top Shelf', 'Tidal Lo
                'Best Transactional Funding']
 # Percentages that are deal-structure facts (not fees) and may appear on any page.
 STRUCTURE_PCT = [r'100%', r'35 to 40%', r'about 30%', r'20 to 30%']
-APPROVED_PRICE = [r'1% of the amount we fund', r'\$1 million', r'2\.5%', r'\$1,000 to \$500,000']
+APPROVED_PRICE = [r'1% of the amount we fund', r'\$1 million', r'2\.5%', r'\$1,000 to \$500,000',
+                  r'1% up to \$1M \(minimum \$1,000\)', r'\$1M to \$50M', r'\(minimum \$2,500\)']
 
 errors = []
 def fail(where, msg):
