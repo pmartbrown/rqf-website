@@ -160,11 +160,11 @@ export function resolveStatic(urlPath) {
 // Edit targets HERE ONLY. Each path works with or without a trailing slash.
 // PLACEHOLDER: the final @askpaulbrown profile URLs arrive on rename day,
 // Thu Dec 17. Until then each entry points at Paul's CURRENT profile.
-// threads has no known profile yet and points at the home page.
+// tiktok and threads have no known profile yet and point at the home page.
 // ---------------------------------------------------------------------------
 export const SOCIAL_REDIRECTS = {
   instagram: "https://www.instagram.com/paul_brown_funds/",
-  tiktok: "https://www.tiktok.com/@paul_brown_funds",
+  tiktok: "https://realquickfunds.com/", // PLACEHOLDER: no current TikTok profile found
   youtube: "https://www.youtube.com/@paul_brown_funds",
   x: "https://x.com/pmartbrown",
   linkedin: "https://www.linkedin.com/in/paulmartellbrown/",
