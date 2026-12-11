@@ -255,8 +255,14 @@ def build_index():
           btns, note, '\n'.join(parts), [jsonld(coll), jsonld(bc)])
 
 def first_sentence(s):
-    m = re.match(r'(.+?[.?!])(\s|$)', s)
-    return m.group(1) if m else s
+    """First sentence of a lead; takes two when the first is too short to stand alone ("Sometimes.")."""
+    sents = re.findall(r'.+?[.?!](?=\s|$)', s)
+    if not sents:
+        return s
+    out = sents[0].strip()
+    if len(out.split()) < 7 and len(sents) > 1:
+        out += ' ' + sents[1].strip()
+    return out
 
 # ---- sitemap / llms sections (idempotent) ----
 def update_sitemap():

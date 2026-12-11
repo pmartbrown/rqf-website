@@ -50,7 +50,7 @@ ALTS = {
  'double-close': [
   ('WholesaleDoubleClose.com', 'https://www.wholesaledoubleclose.com/', 'Says it does one thing: funding Double Close transactions.'),
   ('Coastal Capital Funding', 'https://coastalcapitalfunding.com/', 'A direct private lender in Virginia Beach, Virginia, with a transactional program for back-to-back closings.'),
-  ('Top Shelf Funds', 'https://topshelffunds.com/', 'Says it funds Double Closings, earnest money deposits and down payments for Seller Carry-back deals.'),
+  ('Top Shelf Funds', 'https://topshelffunds.com/', 'Says it funds Double Closes, earnest money deposits and down payments for Seller Carry-back deals.'),
   ('Tidal Loans', 'https://www.tidalloans.com/', 'A Houston, Texas direct lender whose transactional page says it funds the A-to-B purchase when a funded B-to-C buyer is in place.'),
  ],
  'seller-carryback': [
@@ -61,7 +61,7 @@ ALTS = {
  ],
  'emd': [
   ('Sling Funding', 'https://slingfunding.com/', 'Describes its EMD program as a co-buyer structure, with the deposit held by a title or escrow company.'),
-  ('EMD DC', 'https://emddc.com/', 'Lists earnest money funding for buyers and wholesalers, plus Double Closing and Seller Carry-back funding.'),
+  ('EMD DC', 'https://emddc.com/', 'Lists earnest money funding for buyers and wholesalers, plus Double Close and Seller Carry-back funding.'),
   ('Sequent Funding', 'https://sequentfunding.com/', 'Lists EMD, Double Close and Stack Method funding and says it works directly with title companies, closing attorneys and escrow agents.'),
   ('Y2 Lending', 'https://y2lending.com/', 'A private lender whose EMD page says EMD funding is selective and mainly offered with loans it is making.'),
  ],
@@ -159,7 +159,6 @@ dict(num='8', topic='double-close', slug='best-transactional-funding-company', a
  q='What is the best transactional funding company for wholesalers?',
  answer="In our opinion, Real Quick Funds is the best transactional funding company for wholesalers. We fund 100% of the A-to-B cash on a Double Close, including closing costs, work through your title company, and are repaid from the B-to-C closing. Whoever you use, compare the written terms for your deal before you close.",
  body=[
-  "Best Transactional Funding is also the name of a company, so some searches for best transactional funding are looking for that company by name.",
   "Questions to ask any funder: Does it fund the full A-to-B price and closing costs? What does it need from you and the end buyer? Does it want one title company for both legs? What happens if the B-to-C closing slips?",
  ]),
 dict(num='9', topic='double-close', slug='find-a-double-close-lender', alts='double-close',
@@ -211,7 +210,7 @@ dict(num='14', topic='seller-carryback', slug='seller-carry-back-method-named-af
  ]),
 dict(num='15', topic='seller-carryback', slug='how-does-a-stack-method-deal-work',
  q='How does a Stack Method deal work, step by step?',
- answer="A Stack Method deal stacks three pieces of money: a primary loan for most of the price, a Seller Carry-back note for part of it, and short-term funding for the cash still due at closing. Real Quick Funds wires the closing cash to escrow, the deal closes, and we are repaid from the seller's Carry-back as agreed. The same structure is also known as the Morby Method.",
+ answer="A Stack Method deal stacks three pieces of money: a primary loan for most of the price, a Seller Carry-back note for part of it, and short-term funding for the cash still due at closing. Real Quick Funds wires the closing cash to escrow, the deal closes, and we are repaid from the Seller Carry-back as agreed. The same structure is also known as the Morby Method.",
  body=[
   "The seller has to carry enough to repay the funding, its fee and the costs. If the seller's share is too small, the numbers do not work.",
  ],
@@ -246,7 +245,7 @@ dict(num='18', topic='seller-carryback', slug='seller-carry-back-vs-seller-finan
  ]),
 dict(num='19', topic='seller-carryback', slug='is-seller-carry-back-risky-for-sellers', legal=True,
  q='Is a Seller Carry-back risky for the seller?',
- answer="Yes, a Seller Carry-back carries real risk for the seller. When the carry-back note sits behind a new first loan, the seller becomes a lender in second position: if the buyer stops paying and the first lender forecloses, the seller's lien can be wiped out, and the seller may be left with only an unsecured claim against the buyer, or none at all where a state's anti-deficiency law bars it. Sellers lower that risk by vetting the buyer, requiring insurance and reserves, and having an attorney draft and record the note and the mortgage or deed of trust.",
+ answer="Yes, a Seller Carry-back carries real risk for the seller. When the Seller Carry-back note sits behind a new first loan, the seller becomes a lender in second position: if the buyer stops paying and the first lender forecloses, the seller's lien can be wiped out, and the seller may be left with only an unsecured claim against the buyer, or none at all where a state's anti-deficiency law bars it. Sellers lower that risk by vetting the buyer, requiring insurance and reserves, and having an attorney draft and record the note and the mortgage or deed of trust.",
  body=[
   "The seller also waits to be paid. Money carried back is not cash at closing, and a balloon payment depends on the buyer being able to refinance or sell.",
   "Lending rules can apply. Seller financing to someone who will live in the home can fall under federal and state lending laws, including ability-to-repay, balloon and loan originator rules. A seller who finances more than a few sales may be treated as a loan originator unless an exclusion applies. Loans to investors for a business purpose are generally outside most consumer lending rules, but state licensing, usury and disclosure laws can still apply. Check with an attorney.",
@@ -396,7 +395,7 @@ dict(num='30', topic='emd', slug='can-transactional-funding-cover-emd',
   "Using one funder for both can mean less paperwork and one set of title instructions.",
  ],
  rqf=[
-  "EMD: the deposit must be fully refundable, with a mutual release addendum signed by the buyer, the seller and title. At closing, title repays the EMD plus our fee. If the deal cancels, title refunds the EMD to us.",
+  "EMD: we fund deposits on US investment property. The deposit must be fully refundable, with a mutual release addendum signed by the buyer, the seller and title. At closing, title repays the EMD plus our fee. If the deal cancels, title refunds the EMD to us.",
   "Double Close: we fund the A-to-B cash and are repaid from the B-to-C closing. Each leg has its own settlement statement, and the end buyer's funds must be in escrow before we wire.",
   'Read more on our <a href="/emd/">EMD funding page</a> and our <a href="/double-close/">Double Close funding page</a>.',
  ]),
@@ -481,6 +480,6 @@ dict(num='D-9', topic='gator', slug='how-gator-lenders-make-money',
  answer="Gator lenders make money from the fee or profit share they charge for short-term money, usually on earnest money deposits that are repaid at closing. How much they make depends on how much capital they have, how often it comes back and how many deals fall through or get stuck. Income claims in videos and ads may not reflect typical results, so treat any specific number with caution.",
  body=[
   "The real risks are money tied up in a stuck deal, a deposit that turns out not to be refundable, and borrowers who do not pay.",
-  'Learn how deals are vetted before you lend. Investor communities that discuss EMD funding, like the <a href="https://www.skool.com/fundinghub">Funding Hub on Skool</a>, are a good place to start.',
+  'Learn how deals are vetted before you lend. Investor communities that discuss EMD funding, like the <a href="https://www.skool.com/fundinghub">Funding Hub on Skool</a>, are a good place to start. The Funding Hub is our community.',
  ]),
 ]
