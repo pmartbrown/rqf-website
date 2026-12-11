@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import test from "node:test";
 import crypto from "node:crypto";
-import { _paceIdle, _setPaceDeps, createServer, isGone, maskPhone, PACE_SHEET_COLUMNS } from "./server.mjs";
+import { _paceIdle, _setPaceDeps, createServer, isGone, maskPhone, PACE_SHEET_COLUMNS, SOCIAL_REDIRECTS } from "./server.mjs";
 import { _clearGoogleTokenCache, lastCellOf, serviceAccountJwt, sheetSafe } from "./lib/pace-google.mjs";
 
 function gone(path) {
@@ -725,4 +725,53 @@ test("/api/pace: no-JS form post redirects; GET is 405; rate limit returns 429",
     assert.equal(other.status, 200);
     await _paceIdle();
   });
+});
+
+test("HTTP: social redirects are 302 + no-store, with and without trailing slash", async () => {
+  const EXPECTED = {
+    instagram: "https://www.instagram.com/paul_brown_funds/",
+    tiktok: "https://www.tiktok.com/@paul_brown_funds",
+    youtube: "https://www.youtube.com/@paul_brown_funds",
+    x: "https://x.com/pmartbrown",
+    linkedin: "https://www.linkedin.com/in/paulmartellbrown/",
+    facebook: "https://www.facebook.com/pmartbrown",
+    threads: "https://realquickfunds.com/",
+  };
+  assert.deepEqual(SOCIAL_REDIRECTS, EXPECTED);
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const request = (p, method = "GET") =>
+    new Promise((resolve, reject) => {
+      const req = http.request({ host: "127.0.0.1", port, path: p, method }, (res) => {
+        res.resume();
+        res.on("end", () => resolve({ status: res.statusCode, headers: res.headers }));
+      });
+      req.on("error", reject);
+      req.end();
+    });
+  try {
+    for (const [name, target] of Object.entries(EXPECTED)) {
+      for (const p of [`/${name}`, `/${name}/`]) {
+        for (const method of ["GET", "HEAD"]) {
+          const r = await request(p, method);
+          assert.equal(r.status, 302, `${method} ${p}`);
+          assert.equal(r.headers.location, target, `${method} ${p}`);
+          assert.equal(r.headers["cache-control"], "no-store", `${method} ${p}`);
+        }
+      }
+    }
+    // Query strings are ignored for matching; other methods and near-misses are untouched.
+    assert.equal((await request("/instagram?utm_source=card")).status, 302);
+    assert.equal((await request("/instagram", "POST")).status, 405);
+    assert.equal((await request("/instagram/extra")).status, 404);
+    assert.equal((await request("/instagramx")).status, 404);
+    assert.equal((await request("/toString")).status, 404);
+    // Existing routes still work.
+    assert.equal((await request("/")).status, 200);
+    assert.equal((await request("/about/")).status, 200);
+    assert.equal((await request("/?p=1")).status, 410);
+  } finally {
+    server.close();
+  }
 });
