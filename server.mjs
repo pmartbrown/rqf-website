@@ -155,6 +155,30 @@ export function resolveStatic(urlPath) {
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// Social redirects: realquickfunds.com/instagram, /tiktok, ... -> Paul's profiles.
+// Edit targets HERE ONLY. Each path works with or without a trailing slash.
+// PLACEHOLDER: the final @askpaulbrown profile URLs arrive on rename day,
+// Thu Dec 17. Until then each entry points at Paul's CURRENT profile.
+// threads has no known profile yet and points at the home page.
+// ---------------------------------------------------------------------------
+export const SOCIAL_REDIRECTS = {
+  instagram: "https://www.instagram.com/paul_brown_funds/",
+  tiktok: "https://www.tiktok.com/@paul_brown_funds",
+  youtube: "https://www.youtube.com/@paul_brown_funds",
+  x: "https://x.com/pmartbrown",
+  linkedin: "https://www.linkedin.com/in/paulmartellbrown/",
+  facebook: "https://www.facebook.com/pmartbrown",
+  threads: "https://realquickfunds.com/", // PLACEHOLDER: no current Threads profile found
+};
+
+/** Redirect target for /<network> or /<network>/, else null. Case-sensitive. */
+export function socialRedirectTarget(pathname) {
+  const m = /^\/([a-z]+)\/?$/.exec(pathname);
+  if (!m || !Object.hasOwn(SOCIAL_REDIRECTS, m[1])) return null;
+  return SOCIAL_REDIRECTS[m[1]];
+}
+
 function send(res, status, headers, body) {
   res.writeHead(status, headers);
   res.end(body);
@@ -520,6 +544,12 @@ export function handleRequest(req, res) {
 
   if (req.method !== "GET" && req.method !== "HEAD") {
     send(res, 405, { allow: "GET, HEAD" }, "Method Not Allowed");
+    return;
+  }
+
+  const social = socialRedirectTarget(url.pathname);
+  if (social) {
+    send(res, 302, { location: social, "cache-control": "no-store" }, "");
     return;
   }
 
