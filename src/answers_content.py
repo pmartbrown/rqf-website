@@ -55,9 +55,9 @@ ALTS = {
  ],
  'seller-carryback': [
   ('Sure Flow Capital Partners', 'https://sureflowcapital.com/', 'Funds closing cash when a new primary loan and a Seller Carry-back are agreed in writing.'),
+  ('TXF Hub', 'https://txfhub.com/', 'Affiliated with Real Quick Funds. Lists Seller Carry-back funding for the down payment and closing costs.'),
   ('JJ Creative Capital', 'https://www.jjcreativecapital.com/', 'Lists Seller Carry-back and Stack Method down payment funding, plus EMD and Double Close funding.'),
   ('Levine Capital', 'https://levinecapital.com/', 'A Florida lender with many loan programs that says it helps structure seller finance Stack deals.'),
-  ('TXF Hub', 'https://txfhub.com/', 'Affiliated with Real Quick Funds. Lists Seller Carry-back funding for the down payment and closing costs.'),
  ],
  'emd': [
   ('Sling Funding', 'https://slingfunding.com/', 'Describes its EMD program as a co-buyer structure, with the deposit held by a title or escrow company.'),
