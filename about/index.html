@@ -530,9 +530,7 @@ function mktApply(){if(!MKT||!(MKT.dgs5>0))return;
     if(j&&+j.dgs5>0){MKT={dgs5:+j.dgs5,as_of:j.as_of||''};mktApply()}}).catch(function(){})}catch(e){}})();
 /* ---------- modal ---------- */
 const API_BASE='https://api.txfhub.com';
-const RC_KEY='6Lf4iS8sAAAAAKxk_0dkpPQpuUZlLf6coT_YhDLY';
 const DEAL_TYPE={morby:'STACK',echo:'ECHO',dc:'DC',emd:'EMD',hml:'HARDMONEY',dscr:'HARDMONEY'};
-const RC_ACTION={DC:'DEAL_SUBMISSION',EMD:'EMD_SUBMISSION',STACK:'STACK_SUBMISSION',ECHO:'ECHO_SUBMISSION',HARDMONEY:'HARDMONEY_SUBMISSION'};
 var DEALMIN=null,SUBMITTING=false;
 function fetchMins(){if(DEALMIN)return Promise.resolve(DEALMIN);
  return fetch(API_BASE+'/api/settings/deal-minimums').then(function(r){return r.json()}).then(function(a){DEALMIN={};a.forEach(function(x){DEALMIN[x.deal_type]=x});if(document.getElementById('s_res'))stack();if(document.getElementById('e_res'))echo();return DEALMIN}).catch(function(){return null})}
@@ -556,9 +554,6 @@ function initAddr(root){
  inp.addEventListener('keydown',function(e){if(box.style.display==='none')return;var d=box.children;if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(active+1,d.length-1)}else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(active-1,0)}else if(e.key==='Enter'){if(active>=0&&items[active]){e.preventDefault();choose(items[active].placePrediction)}return}else if(e.key==='Escape'){hide();return}else return;for(var i=0;i<d.length;i++)d[i].className=(i===active)?'on':'';if(d[active])d[active].scrollIntoView({block:'nearest'})});
  inp.addEventListener('blur',function(){setTimeout(hide,150)});
 }
-function ensureRC(){if(document.getElementById('rcs'))return;var s=document.createElement('script');s.id='rcs';s.async=true;s.defer=true;s.src='https://www.google.com/recaptcha/enterprise.js?render='+RC_KEY;document.head.appendChild(s)}
-function rcToken(action){return new Promise(function(res){if(!(window.grecaptcha&&window.grecaptcha.enterprise)){res('');return}
- try{grecaptcha.enterprise.ready(function(){grecaptcha.enterprise.execute(RC_KEY,{action:action}).then(res).catch(function(){res('')})})}catch(e){res('')}})}
 const CONSENT_HTML='<div class="consent"><label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#54524b;cursor:pointer"><input type="checkbox" id="consentChk" required style="margin-top:3px;accent-color:var(--orange)"><span>I agree to the terms and conditions above.</span></label><p style="font-size:11.5px;color:#9a978d;margin-top:10px;line-height:1.55">Real Quick Funds, LLC is committed to protecting and respecting your privacy, and we will only use your personal information to administer your account and to provide the products and services you requested from us. From time to time, we would like to contact you about our products and services, as well as other content that may be of interest to you. You can unsubscribe from these communications at any time. For more information on how to unsubscribe, our privacy practices, and how we are committed to protecting and respecting your privacy, please review our <a href="../privacy/" style="color:var(--orange-d);text-decoration:underline">Privacy Policy</a>. By clicking submit below, you consent to allow Real Quick Funds, LLC to store and process the personal information submitted above to provide you the content requested.</p></div>';
 function F(name,label,type,ph,req){return {n:name,l:label,t:type||'text',p:ph||'',req:!!req}}
 function FS(name,label,id,options,bool){return {n:name,l:label,t:'select',id:id,o:options,b:!!bool}}
@@ -709,13 +704,8 @@ function submitDeal(t,ack){
  var dt=DEAL_TYPE[t];
  SUBMITTING=true;btnState(true);
  r.fd.append('below_minimum_acknowledged','true');
- rcToken(RC_ACTION[dt]).then(function(tok){
-  if(!tok){return {noRC:true}}
-  r.fd.append('recaptcha_token',tok);r.fd.append('recaptcha_action',RC_ACTION[dt]);
-  return fetch(API_BASE+'/api/submissions',{method:'POST',body:r.fd}).then(function(resp){return resp.json().then(function(j){return {s:resp.status,j:j}})})
- })
+ return fetch(API_BASE+'/api/submissions',{method:'POST',body:r.fd}).then(function(resp){return resp.json().then(function(j){return {s:resp.status,j:j}})})
  .then(function(x){SUBMITTING=false;btnState(false);
-  if(x&&x.noRC){showErr('We couldn\'t load our security check — an ad blocker or privacy extension may be blocking reCAPTCHA. Please allow it for this page and try again, or email your deal to <a href="mailto:admin@realquickfunds.com" style="color:#a02020;text-decoration:underline">admin@realquickfunds.com</a>.');return}
   if(x.s===201&&x.j.success){
    if(window.gtag)gtag('event','generate_lead',{deal_type:DEAL_TYPE[t],submission_id:x.j.submission_id});
    if(x.j.unserviceable)showSuccess('Submission received',x.j.message||'Thank you for your submission.',x.j.submission_id,true);
@@ -736,7 +726,7 @@ function openVideo(id){var ov=document.createElement('div');ov.className='voverl
   document.addEventListener('keydown',vEsc)}
 function vEsc(e){if(e.key==='Escape')closeVideo()}
 function closeVideo(){var ov=document.getElementById('voverlay');if(ov)ov.remove();document.body.style.overflow='';document.removeEventListener('keydown',vEsc)}
-function openModal(type,fromCalc){document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';ensureRC();ensurePlaces();fetchMins();if(type){pick(type,fromCalc)}else{backStep()}}
+function openModal(type,fromCalc){document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';ensurePlaces();fetchMins();if(type){pick(type,fromCalc)}else{backStep()}}
 function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
 function pick(t,fromCalc){document.getElementById('step1').classList.add('off');document.getElementById('step2').classList.add('on');document.getElementById('formTitle').textContent=NAMES[t]||'Funding Request';renderForm(t,fromCalc)}
 function backStep(){document.getElementById('step1').classList.remove('off');document.getElementById('step2').classList.remove('on')}
