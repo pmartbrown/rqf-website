@@ -15,7 +15,7 @@ FOOTER = re.search(r'(<footer[^>]*>.*?</footer>)', idx, re.S).group(1)
 
 NAV = '''<nav><div class="wrap nav-in">
   <a class="brand" href="/"><img src="/assets/lockup_dark.png" alt="RealQuick Funds" width="68" height="46"></a>
-  <div class="nav-links"><a href="/apply/">Apply</a><a href="/transactional-funding/">Transactional Funding</a><a href="/echo/">Echo</a><a href="/emd/">EMD</a><a href="/calculators/">Calculators</a><a href="/affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
+  <div class="nav-links"><a href="/apply/">Apply</a><a href="/transactional-funding/">Transactional Funding</a><a href="/#types">Learn More</a><a href="/calculators/">Calculators</a><a href="/affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
   <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal()">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" aria-expanded="false" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
 </div></nav>'''
 

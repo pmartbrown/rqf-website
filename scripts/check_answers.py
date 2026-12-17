@@ -63,7 +63,12 @@ def check_links(path, h, where):
             if 'ifundwise' in href.lower():
                 fail(where, 'links iFundWise')
             continue
-        target = os.path.normpath(os.path.join(base, href.split('#')[0]))
+        path_part = href.split('#')[0]
+        # Root-absolute hrefs (including /#types) resolve from the site root.
+        if path_part.startswith('/'):
+            target = ROOT if path_part == '/' else os.path.normpath(os.path.join(ROOT, path_part.lstrip('/')))
+        else:
+            target = os.path.normpath(os.path.join(base, path_part))
         rel = os.path.relpath(target, ROOT)
         if re.match(r'(hml|dscr|morby-method)(/|$)', rel):
             fail(where, 'links a banned page %s' % href)
