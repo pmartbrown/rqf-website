@@ -44,7 +44,7 @@ nav.nav-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-45
 .nav-dim{position:fixed;inset:0;background:rgba(15,14,12,.55);z-index:59;opacity:0;pointer-events:none;transition:opacity .2s ease}
 .nav-dim.on{opacity:1;pointer-events:auto}
 @media(min-width:1121px){.nav-dim{display:none}}
-/* 7 nav links need ~1120px; below that the burger menu takes over */
+/* 6 nav links; below 1120px the burger menu takes over */
 @media(max-width:1120px){.nav-burger{display:block}.nav-links{display:none}nav.nav-open .nav-links{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(18,17,15,.97);backdrop-filter:blur(16px);padding:18px 28px 24px;gap:18px;font-size:16px;border-bottom:1px solid rgba(255,255,255,.08);z-index:59}}
 /* success check: one soft pulse, skipped for reduced motion */
 @keyframes okpulse{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
@@ -119,6 +119,8 @@ h1{font-family:var(--disp);font-size:clamp(40px,5.2vw,68px);font-weight:800;line
 .marq span{padding:0 34px}
 @keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 section{padding:92px 0}
+/* sticky nav is 76px; keep the Deal Types heading clear of it on #types jumps */
+#types{scroll-margin-top:92px}
 .k{font-family:var(--mono);color:var(--orange-d);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px;font-weight:600}
 h2{font-family:var(--disp);font-size:clamp(28px,3.6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
 .sechead{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px}
@@ -244,7 +246,7 @@ footer{background:var(--deep);color:#8f8d84;padding:52px 0;margin-top:92px}
 <main>
 <nav><div class="wrap nav-in">
   <a class="brand" href="#"><img src="/assets/lockup_dark.png" alt="RealQuick Funds" width="68" height="46"></a>
-  <div class="nav-links"><a href="/apply/">Apply</a><a href="/transactional-funding/">Transactional Funding</a><a href="/echo/">Echo</a><a href="/emd/">EMD</a><a href="/calculators/">Calculators</a><a href="/affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
+  <div class="nav-links"><a href="/apply/">Apply</a><a href="/transactional-funding/">Transactional Funding</a><a href="#types">Learn More</a><a href="/calculators/">Calculators</a><a href="/affiliates/">Become an Affiliate</a><a href="#contact">Contact</a></div>
   <div style="display:flex;align-items:center;gap:2px"><button class="btn" onclick="openModal()">Get Funded ⚡</button><button class="nav-burger" aria-label="Menu" aria-expanded="false" onclick="toggleNav()"><span></span><span></span><span></span></button></div>
 </div></nav>
 
