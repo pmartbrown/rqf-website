@@ -63,7 +63,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 '''
 
 SITE_URL = 'https://realquickfunds.com'
-OG_IMG = 'https://realquickfunds.com/assets/og-image.png'
+OG_IMG = 'https://realquickfunds.com/assets/og-image-v2.png'
 # Google favorites deeplink (developers.google.com/search/docs/appearance/preferred-sources)
 GFAV = '<p class="gfav"><a href="https://www.google.com/preferences/favorites?q=realquickfunds.com" target="_blank" rel="noopener">&#9733; Add RealQuick Funds to your Google favorites</a>Google is more likely to show our guides in your results.</p>\n'
 def page(path, title, desc, kicker, h1, sub, body, cta_type=None, cta_label="Get Funded", cta_href=None, band=None, cta2=None, foot='', nav_type=None, fav=False):
@@ -87,8 +87,8 @@ def page(path, title, desc, kicker, h1, sub, body, cta_type=None, cta_label="Get
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="canonical" href="%s">
-<meta property="og:type" content="website"><meta property="og:site_name" content="RealQuick Funds"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RealQuick Funds"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="RealQuick Funds logo with the headline Get funded. Real quick.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s"><meta name="twitter:image:alt" content="RealQuick Funds logo with the headline Get funded. Real quick.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>%s%s</style>
