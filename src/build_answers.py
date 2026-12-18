@@ -35,7 +35,7 @@ APPLY_LABEL = 'Submit a deal'
 STACK_CALC_URL = '/calculators/stack/'
 
 SITE_URL = 'https://realquickfunds.com'
-OG_IMG = 'https://realquickfunds.com/assets/og-image.png'
+OG_IMG = 'https://realquickfunds.com/assets/og-image-v2.png'
 BRAND = 'Real Quick Funds'
 INDEX_H1 = 'Common questions about Double Close, Seller Carry-back and EMD funding'
 INDEX_TITLE = 'Common Questions: Double Close, Seller Carry-back and EMD Funding | Real Quick Funds'
@@ -134,8 +134,8 @@ def shell(path, title, desc, canon, kicker, h1, sub_html, hero_btns, hero_note, 
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="canonical" href="%s">
-<meta property="og:type" content="website"><meta property="og:site_name" content="RealQuick Funds"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RealQuick Funds"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="RealQuick Funds logo with the headline Get funded. Real quick.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s"><meta name="twitter:image:alt" content="RealQuick Funds logo with the headline Get funded. Real quick.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 %s
