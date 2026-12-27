@@ -253,8 +253,12 @@ for (const a of thanks.body.match(/<a\b[^>]*>/gi) || []) {
     assert.equal(ics.status, 301);
 
     assert.match(pace.body, /Free Playbook from Paul Brown/);
-    assert.match(pace.body, /Get the Free <span class="hl">Transactional Funding Playbook<\/span>/);
-    assert.match(pace.body, /See exactly how real estate investors fund EMD, Double Closes, Stack Method, and Echo Deals without bringing their own cash, with a real example deal and actual numbers for every funding type\./);
+    assert.match(pace.body, /Get the FREE Playbook<br><span class="hl">Transactional Funding<\/span>/);
+    assert.match(pace.body, /Fund EMD, Double Closes, Stack Method, and Echo Deals with real deal examples and actual numbers\./);
+    assert.doesNotMatch(pace.body, /See exactly how real estate investors fund EMD/);
+    assert.match(pace.body, /\.pacehero\{[^}]*padding:18px 0 40px/);
+    assert.match(pace.body, /\.pacehero h1 \.hl\{[^}]*padding:\.02em \.26em \.06em/);
+    assert.match(pace.body, /\.pacehero h1 \.hl\{[^}]*margin-top:\.10em/);
     assert.doesNotMatch(pace.body + thanks.body, /Tuesday, December 8|Tue, Dec 8/);
     assert.doesNotMatch(pace.body + thanks.body, /tonight|Dec 1\b|December 1\b|TBD/i);
     assert.match(pace.body, /<img src="\/pace\/playbook-spread-560\.webp\?v=1" srcset="[^"]+" sizes="[^"]+" alt="[^"]+"/);
