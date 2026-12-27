@@ -7,8 +7,8 @@
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GBE4HBBJPZ"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GBE4HBBJPZ');</script>
-<title>Free Funding Playbook + Live Funding Calls | Real Quick Funds</title>
-<meta name="description" content="Get the Transactional Funding Playbook free, plus access to our live Funding Hub calls.">
+<title>Free Transactional Funding Playbook | Real Quick Funds</title>
+<meta name="description" content="Get the free Transactional Funding Playbook from Paul Brown: real example deals and actual numbers for EMD, Double Closes, Stack Method, and Echo Deals.">
 <link rel="icon" type="image/png" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="canonical" href="https://realquickfunds.com/pace/">
@@ -35,7 +35,19 @@ nav{position:sticky;top:0;z-index:60;background:rgba(18,17,15,.88);backdrop-filt
 .nav-links{display:flex;gap:26px;font-size:14.5px;color:#a9a7a0;font-weight:500}
 .nav-links a:hover{color:#fff}
 .nav-burger{display:none;background:none;border:0;cursor:pointer;padding:10px 6px}
-.nav-burger span{display:block;width:22px;height:2px;background:#fff;margin:5px 0;border-radius:2px}
+.nav-burger span{display:block;width:22px;height:2px;background:#fff;margin:5px 0;border-radius:2px;transition:transform .2s ease,opacity .2s ease}
+nav.nav-open .nav-burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+nav.nav-open .nav-burger span:nth-child(2){opacity:0;transform:scaleX(.3)}
+nav.nav-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nav-dim{position:fixed;inset:0;background:rgba(15,14,12,.55);z-index:59;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.nav-dim.on{opacity:1;pointer-events:auto}
+@media(min-width:1121px){.nav-dim{display:none}}
+/* 7 nav links need ~1120px; below that the burger menu takes over */
+@media(max-width:1120px){.nav-burger{display:block}.nav-links{display:none}nav.nav-open .nav-links{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(18,17,15,.97);backdrop-filter:blur(16px);padding:18px 28px 24px;gap:18px;font-size:16px;border-bottom:1px solid rgba(255,255,255,.08);z-index:59}}
+/* success check: one soft pulse, skipped for reduced motion */
+@keyframes okpulse{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+.okpulse{animation:okpulse .3s ease-out 1}
+@media(prefers-reduced-motion:reduce){.nav-burger span,.nav-dim{transition:none}.okpulse{animation:none}}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#141311;font-weight:700;font-family:var(--disp);font-size:15px;padding:13px 26px;border-radius:99px;transition:.18s;cursor:pointer;border:none;box-shadow:0 6px 20px -8px rgba(254,149,6,.55)}
 .btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(254,149,6,.65)}
 .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 10px -4px rgba(21,20,18,.08)}
@@ -178,7 +190,7 @@ footer{background:var(--deep);color:#8f8d84;padding:52px 0;margin-top:92px}
 .modal{position:fixed;inset:0;background:rgba(15,14,12,.55);backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
 .modal.open{display:flex}
 .mbox{background:#fff;border-radius:24px;max-width:720px;width:100%;padding:38px;position:relative;max-height:90vh;overflow:auto;box-shadow:0 60px 120px -30px rgba(0,0,0,.4)}
-.mbox .x{position:absolute;top:18px;right:22px;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
+.mbox .x{position:absolute;top:12px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
 .mbox h3{font-family:var(--disp);font-size:24px;font-weight:800;letter-spacing:-.02em}
 .mbox .msub{color:var(--mut);font-size:14.5px;margin:8px 0 24px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -194,7 +206,7 @@ footer{background:var(--deep);color:#8f8d84;padding:52px 0;margin-top:92px}
 .doverlay{position:fixed;inset:0;background:rgba(15,14,12,.4);z-index:105;display:none}
 .doverlay.open{display:block}
 .dr-head{background:var(--deep);color:#fff;padding:40px 40px 32px;position:relative}
-.dr-head .x{position:absolute;top:18px;right:22px;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
+.dr-head .x{position:absolute;top:12px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
 .dr-head .k{color:var(--orange)}
 .dr-head h3{font-family:var(--disp);font-size:28px;font-weight:800;letter-spacing:-.02em}
 .dr-body{padding:36px 40px 50px}
@@ -261,6 +273,9 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 .calcwrap{max-width:560px}
 .pagehero .btn-ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:none}
 .pagehero .btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+.gfav{margin-top:28px;max-width:760px;font-size:14px;color:#9a978d}
+.gfav a{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 18px;margin-right:12px}
+.gfav a:hover{border-color:var(--orange);color:var(--orange-d)}
 </style>
 <style>
 body{background:var(--deep)}
@@ -306,7 +321,8 @@ body{background:var(--deep)}
 .pform .btn:hover:after{transform:translateX(3px)}
 .pform .btn[disabled]{opacity:.6;cursor:wait;transform:none}
 .pform .btn[disabled]:after{content:none}
-.pform .consent{margin-top:10px}
+.pform .micro{margin:8px 0 0;font-size:13px;line-height:1.4;text-align:center;color:var(--mut)}
+.pform .consent{margin-top:8px}
 .consent{font-size:12px;color:var(--mut);line-height:1.5}
 .consent a{text-decoration:underline}
 .ferr{display:none;background:#fdecec;color:#a02020;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
@@ -329,6 +345,8 @@ body{background:var(--deep)}
 .content .affil{max-width:760px}
 /* thanks hero glow: a soft radial fade that reaches full black inside the header, so no hard edge on any screen */
 .pagehero:before{width:auto;height:auto;inset:0;top:0;right:0;border-radius:0;filter:none;background:radial-gradient(ellipse 75% 140% at 88% 0%,rgba(254,149,6,.22),rgba(254,149,6,.09) 38%,rgba(254,149,6,0) 66%)}
+.pagehero .eyebrow{margin-bottom:14px}
+.pagehero .sub{margin:16px 0 0;max-width:640px}
 .tybox{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:24px;max-width:760px;margin-top:16px;box-shadow:0 24px 50px -30px rgba(0,0,0,.8)}
 .tybox h2{margin:0 0 6px!important;color:#fff}
 .tybox .btn{margin-top:14px}
@@ -382,6 +400,7 @@ body{background:var(--deep)}
 .pform .pills label{font-size:12.5px;line-height:1.2;min-height:38px;padding:4px 6px}
 .dealbox{margin-top:6px;font-size:14px;line-height:1.3}
 .pform .btn{margin-top:8px;padding:11px;font-size:16.5px}
+.pform .micro{margin-top:6px;font-size:12px}
 .gets li{padding:20px 18px}
 .tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}
 }
@@ -394,11 +413,11 @@ body{background:var(--deep)}
 
 <header class="pacehero"><div class="wrap"><div class="grid">
   <div class="ph-head">
-    <div class="eyebrow">Free from Paul Brown</div>
-    <h1>Free Funding Playbook + Link to Join the Free Live <span class="hl">Echo Funding Training</span></h1>
+    <div class="eyebrow">Free Playbook from Paul Brown</div>
+    <h1>Get the Free <span class="hl">Transactional Funding Playbook</span></h1>
   </div>
-  <p class="ph-sub">Get the Transactional Funding Playbook free, then join us live as we walk through real Echo deals, step by step.</p>
-  <div class="ph-when"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><div class="wfull"><b>Live calls most Tuesdays &amp; Thursdays</b> <span>See upcoming calls in the Funding Hub</span></div><div class="wshort"><b>Tue &amp; Thu live calls</b><span>See the Funding Hub</span></div></div>
+  <p class="ph-sub">See exactly how real estate investors fund EMD, Double Closes, Stack Method, and Echo Deals without bringing their own cash, with a real example deal and actual numbers for every funding type.</p>
+  <div class="ph-when"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><div class="wfull"><b>Bonus: Live funding calls most Tuesdays &amp; Thursdays</b> <span>See upcoming calls in the Funding Hub</span></div><div class="wshort"><b>Bonus: Tue &amp; Thu live calls</b><span>See the Funding Hub</span></div></div>
   <div class="bookwrap"><picture>
     <source type="image/avif" srcset="/pace/playbook-spread-360.avif?v=1 360w, /pace/playbook-spread-560.avif?v=1 560w, /pace/playbook-spread-840.avif?v=1 840w, /pace/playbook-spread-1120.avif?v=1 1120w" sizes="(max-width:560px) 50vw, (max-width:900px) 230px, 520px">
     <img src="/pace/playbook-spread-560.webp?v=1" srcset="/pace/playbook-spread-360.webp?v=1 360w, /pace/playbook-spread-560.webp?v=1 560w, /pace/playbook-spread-840.webp?v=1 840w, /pace/playbook-spread-1120.webp?v=1 1120w" sizes="(max-width:560px) 50vw, (max-width:900px) 230px, 520px" alt="The Transactional Funding Playbook from Real Quick Funds: the cover with inside pages fanned out behind it, covering EMD Funding, Double Closes, Stack Method Funding and Echo Deals" width="560" height="779" fetchpriority="high">
@@ -422,17 +441,17 @@ body{background:var(--deep)}
     <div class="hp" aria-hidden="true"><label>Company website <input name="company_website" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="page_url" value=""><input type="hidden" name="referrer" value="">
     <input type="hidden" name="utm_source" value=""><input type="hidden" name="utm_medium" value=""><input type="hidden" name="utm_campaign" value=""><input type="hidden" name="utm_term" value=""><input type="hidden" name="utm_content" value="">
-    <button class="btn" type="submit" id="p_submit">Get the Playbook</button>
+    <button class="btn" type="submit" id="p_submit">Get the Free Playbook</button>
+    <p class="micro">Instant PDF download. No credit card, no fluff.</p>
     <p class="consent">By signing up, you agree to get emails from Real Quick Funds about funding and upcoming calls. Unsubscribe any time. <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a>.<span id="p_phone_consent" hidden> Because you shared your phone number, you agree Real Quick Funds may contact you at that number about your request.</span></p>
   </form>
 </div></div></header>
 <section class="paceinfo"><div class="wrap">
-  <div class="k">What you get</div>
-  <h2>Two free gifts, one sign up.</h2>
+  <h2>What's inside the Playbook.</h2>
   <ul class="gets">
-    <li><span class="n">1</span><b>The Playbook PDF</b>Every funding type, with an example deal and the numbers</li>
-    <li><span class="n">2</span><b>The live training</b>Real Echo Funding deals, walked through step by step</li>
-    <li class="plus"><span class="n" aria-hidden="true">+</span><b>Plus: instant access</b>Your PDF and the live-call calendar show up the second you sign up</li>
+    <li><span class="n">1</span><b>All 4 funding types, side by side</b>EMD Funding, Double Closes, Stack Method Funding, and Echo Deals: when to use each one and how it works.</li>
+    <li><span class="n">2</span><b>Real example deals &amp; numbers</b>Every funding type walks through a concrete deal with real numbers so you can see how the capital moves from contract to closing.</li>
+    <li class="plus"><span class="n" aria-hidden="true">+</span><b>Instant PDF + Funding Hub bonus</b>Download the Playbook the second you sign up, plus get the Funding Hub calendar for our live Tuesday &amp; Thursday calls.</li>
   </ul>
   <p class="stat">1,000+ deals reviewed in the last 12 months. Funding available nationwide, depending on the state and the deal.</p>
   <div class="affil" role="note">
@@ -449,7 +468,7 @@ body{background:var(--deep)}
 </main>
 <script>
 (function(){
-  var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit'),LABEL='Get the Playbook';
+  var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit'),LABEL='Get the Free Playbook';
   var q=new URLSearchParams(location.search);
   f.page_url.value=location.href.split('#')[0];f.referrer.value=(document.referrer||'').slice(0,500);
   ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){if(q.get(k))f[k].value=q.get(k).slice(0,200)});

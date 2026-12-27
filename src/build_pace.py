@@ -3,9 +3,9 @@
 the double-close page CSS/fonts shell, with a logo-only nav and slim footer.
 Run from the repo root: python3 src/build_pace.py
 
-Copy is Lila's 12/1 one-CTA proposal (Paul approved in Lila's chat 9:57 AM MT), then made
-evergreen after the Dec 8 Echo Funding live call. Live calls now point at the Funding Hub
-calendar. v6 hero (12/2): Paul's header words and his playbook-spread image.
+Copy is Playbook-first (Paul approved): /pace/ leads with the free Transactional Funding
+Playbook, and live Tuesday/Thursday calls are a secondary Funding Hub bonus.
+v6 hero (12/2): Paul's playbook-spread image.
 The instant email is still off, so these pages do not promise a welcome email."""
 import os
 import re
@@ -62,9 +62,9 @@ def _nb(s):
     return re.sub(r'(\d) ([AP]M) ([MECP]T)', r'\1&nbsp;\2&nbsp;\3', s)
 
 
-WHEN_HTML = '<b>Live calls most Tuesdays &amp; Thursdays</b> <span>See upcoming calls in the Funding Hub</span>'
+WHEN_HTML = '<b>Bonus: Live funding calls most Tuesdays &amp; Thursdays</b> <span>See upcoming calls in the Funding Hub</span>'
 # Phones get a concise 2-line version of the same evergreen schedule.
-WHEN_SHORT_HTML = '<b>Tue &amp; Thu live calls</b><span>See the Funding Hub</span>'
+WHEN_SHORT_HTML = '<b>Bonus: Tue &amp; Thu live calls</b><span>See the Funding Hub</span>'
 FUNDING_HUB_CALENDAR = 'https://www.skool.com/fundinghub/calendar'
 
 src = open('double-close/index.html').read()
@@ -116,7 +116,8 @@ body{background:var(--deep)}
 .pform .btn:hover:after{transform:translateX(3px)}
 .pform .btn[disabled]{opacity:.6;cursor:wait;transform:none}
 .pform .btn[disabled]:after{content:none}
-.pform .consent{margin-top:10px}
+.pform .micro{margin:8px 0 0;font-size:13px;line-height:1.4;text-align:center;color:var(--mut)}
+.pform .consent{margin-top:8px}
 .consent{font-size:12px;color:var(--mut);line-height:1.5}
 .consent a{text-decoration:underline}
 .ferr{display:none;background:#fdecec;color:#a02020;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
@@ -139,6 +140,8 @@ body{background:var(--deep)}
 .content .affil{max-width:760px}
 /* thanks hero glow: a soft radial fade that reaches full black inside the header, so no hard edge on any screen */
 .pagehero:before{width:auto;height:auto;inset:0;top:0;right:0;border-radius:0;filter:none;background:radial-gradient(ellipse 75% 140% at 88% 0%,rgba(254,149,6,.22),rgba(254,149,6,.09) 38%,rgba(254,149,6,0) 66%)}
+.pagehero .eyebrow{margin-bottom:14px}
+.pagehero .sub{margin:16px 0 0;max-width:640px}
 .tybox{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:24px;max-width:760px;margin-top:16px;box-shadow:0 24px 50px -30px rgba(0,0,0,.8)}
 .tybox h2{margin:0 0 6px!important;color:#fff}
 .tybox .btn{margin-top:14px}
@@ -192,6 +195,7 @@ body{background:var(--deep)}
 .pform .pills label{font-size:12.5px;line-height:1.2;min-height:38px;padding:4px 6px}
 .dealbox{margin-top:6px;font-size:14px;line-height:1.3}
 .pform .btn{margin-top:8px;padding:11px;font-size:16.5px}
+.pform .micro{margin-top:6px;font-size:12px}
 .gets li{padding:20px 18px}
 .tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}
 }
@@ -271,15 +275,15 @@ ICS = '\r\n'.join(
 # ---------------------------------------------------------------- /pace/
 SPREAD_AVIF = ', '.join(f'/pace/playbook-spread-{w}.avif?v={SPREAD_V} {w}w' for w in SPREAD_WIDTHS)
 SPREAD_WEBP = ', '.join(f'/pace/playbook-spread-{w}.webp?v={SPREAD_V} {w}w' for w in SPREAD_WIDTHS)
-pace = head('Free Funding Playbook + Live Funding Calls | Real Quick Funds',
-            'Get the Transactional Funding Playbook free, plus access to our live Funding Hub calls.',
+pace = head('Free Transactional Funding Playbook | Real Quick Funds',
+            'Get the free Transactional Funding Playbook from Paul Brown: real example deals and actual numbers for EMD, Double Closes, Stack Method, and Echo Deals.',
             '/pace/', '../') + pace_nav('../') + f'''
 <header class="pacehero"><div class="wrap"><div class="grid">
   <div class="ph-head">
-    <div class="eyebrow">Free from Paul Brown</div>
-    <h1>Free Funding Playbook + Link to Join the Free Live <span class="hl">Echo Funding Training</span></h1>
+    <div class="eyebrow">Free Playbook from Paul Brown</div>
+    <h1>Get the Free <span class="hl">Transactional Funding Playbook</span></h1>
   </div>
-  <p class="ph-sub">Get the Transactional Funding Playbook free, then join us live as we walk through real Echo deals, step by step.</p>
+  <p class="ph-sub">See exactly how real estate investors fund EMD, Double Closes, Stack Method, and Echo Deals without bringing their own cash, with a real example deal and actual numbers for every funding type.</p>
   <div class="ph-when"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><div class="wfull">{WHEN_HTML}</div><div class="wshort">{WHEN_SHORT_HTML}</div></div>
   <div class="bookwrap"><picture>
     <source type="image/avif" srcset="{SPREAD_AVIF}" sizes="{SPREAD_SIZES}">
@@ -304,24 +308,24 @@ pace = head('Free Funding Playbook + Live Funding Calls | Real Quick Funds',
     <div class="hp" aria-hidden="true"><label>Company website <input name="company_website" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="page_url" value=""><input type="hidden" name="referrer" value="">
     <input type="hidden" name="utm_source" value=""><input type="hidden" name="utm_medium" value=""><input type="hidden" name="utm_campaign" value=""><input type="hidden" name="utm_term" value=""><input type="hidden" name="utm_content" value="">
-    <button class="btn" type="submit" id="p_submit">Get the Playbook</button>
+    <button class="btn" type="submit" id="p_submit">Get the Free Playbook</button>
+    <p class="micro">Instant PDF download. No credit card, no fluff.</p>
     <p class="consent">By signing up, you agree to get emails from Real Quick Funds about funding and upcoming calls. Unsubscribe any time. <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a>.<span id="p_phone_consent" hidden> Because you shared your phone number, you agree Real Quick Funds may contact you at that number about your request.</span></p>
   </form>
 </div></div></header>
 <section class="paceinfo"><div class="wrap">
-  <div class="k">What you get</div>
-  <h2>Two free gifts, one sign up.</h2>
+  <h2>What's inside the Playbook.</h2>
   <ul class="gets">
-    <li><span class="n">1</span><b>The Playbook PDF</b>Every funding type, with an example deal and the numbers</li>
-    <li><span class="n">2</span><b>The live training</b>Real Echo Funding deals, walked through step by step</li>
-    <li class="plus"><span class="n" aria-hidden="true">+</span><b>Plus: instant access</b>Your PDF and the live-call calendar show up the second you sign up</li>
+    <li><span class="n">1</span><b>All 4 funding types, side by side</b>EMD Funding, Double Closes, Stack Method Funding, and Echo Deals: when to use each one and how it works.</li>
+    <li><span class="n">2</span><b>Real example deals &amp; numbers</b>Every funding type walks through a concrete deal with real numbers so you can see how the capital moves from contract to closing.</li>
+    <li class="plus"><span class="n" aria-hidden="true">+</span><b>Instant PDF + Funding Hub bonus</b>Download the Playbook the second you sign up, plus get the Funding Hub calendar for our live Tuesday &amp; Thursday calls.</li>
   </ul>
   <p class="stat">1,000+ deals reviewed in the last 12 months. Funding available nationwide, depending on the state and the deal.</p>
   {AFFIL}
 </div></section>
 ''' + pace_foot('../') + '\n</main>\n' + r'''<script>
 (function(){
-  var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit'),LABEL='Get the Playbook';
+  var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit'),LABEL='Get the Free Playbook';
   var q=new URLSearchParams(location.search);
   f.page_url.value=location.href.split('#')[0];f.referrer.value=(document.referrer||'').slice(0,500);
   ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){if(q.get(k))f[k].value=q.get(k).slice(0,200)});
@@ -375,16 +379,18 @@ def force_blank_anchors(html):
     return re.sub(r'<a\b[^>]*>', repl, html, flags=re.I)
 
 
-thanks = head('You\'re in | Real Quick Funds', 'Your Transactional Funding Playbook and your Echo Funding Training link.', '/pace/thanks/', '../../') + pace_nav('../../') + f'''
+thanks = head('You\'re in | Real Quick Funds', 'Download your Transactional Funding Playbook with real deal examples and numbers for EMD, Double Closes, Stack Method, and Echo Deals.', '/pace/thanks/', '../../') + pace_nav('../../') + f'''
 <header class="pagehero"><div class="wrap">
-  <h1>You're in. Here are <span class="grad">both gifts.</span></h1>
+  <div class="eyebrow">You're in · Instant download</div>
+  <h1>Your <span class="grad">Transactional Funding Playbook</span> is ready.</h1>
+  <p class="sub">Download your copy below to see the real deal examples and numbers for EMD, Double Closes, Stack Method, and Echo Deals.</p>
 </div></header>
 <div class="content" style="background:var(--deep);padding:32px 0 48px"><div class="wrap">
-<div class="tybox"><h2>1. Your Playbook</h2>
-<a class="btn" id="pdf_link" href="{PDF_URL}" target="_blank" rel="noopener">Download the Playbook (PDF)</a></div>
-<div class="tybox"><h2>2. Your next live funding calls</h2><p class="when">We go live most Tuesdays and Thursdays to break down real deals.</p>
-<a class="btn btn-dark" id="call_link" href="{FUNDING_HUB_CALENDAR}" target="_blank" rel="noopener noreferrer">See upcoming calls</a></div>
-<p>Got a deal ready now? <a href="https://realquickfunds.com" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Submit it here →</a></p>
+<div class="tybox"><h2>1. Download your Playbook</h2>
+<a class="btn" id="pdf_link" href="{PDF_URL}" target="_blank" rel="noopener">Download the Playbook PDF</a></div>
+<div class="tybox"><h2>2. Want to see live deals walked through?</h2><p class="when">We host live funding calls most Tuesdays and Thursdays inside the Funding Hub. Check the calendar and jump on the next one.</p>
+<a class="btn btn-dark" id="call_link" href="{FUNDING_HUB_CALENDAR}" target="_blank" rel="noopener noreferrer">See Upcoming Calls in the Funding Hub</a></div>
+<p>Have a live deal that needs EMD, Double Close, Stack Method, or Echo funding? <a href="https://realquickfunds.com" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Explore funding options at realquickfunds.com →</a></p>
 {AFFIL}
 </div></div>
 ''' + pace_foot('../../') + '\n</main>\n' + r'''<script>
@@ -393,7 +399,7 @@ thanks = head('You\'re in | Real Quick Funds', 'Your Transactional Funding Playb
   var first=(q.get('first')||'').trim(),h1=document.querySelector('.pagehero h1');
   if(first&&h1){
     var safe=first.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-    h1.innerHTML="You're in, "+safe+". Here are <span class=\"grad\">both gifts.</span>";
+    h1.innerHTML="You're in, "+safe+". Your <span class=\"grad\">Transactional Funding Playbook</span> is ready.";
   }
   function ev(name,p){if(window.gtag)gtag('event',name,p||{})}
   ev('playbook_signup',{lead_track:track||'unknown',deal_call_requested:q.get('deal')==='1'});
@@ -425,25 +431,33 @@ for name, html in (('pace', pace), ('thanks', thanks)):
 for name, html in (('pace', pace), ('thanks', thanks)):
     assert html.count('class="affil"') == 1 and '<strong>Not affiliated with Pace Morby.</strong>' in html, f'Pace disclosure box in {name}'
     assert html.count('do not represent Pace Morby') == 1 and html.count('not affiliated with, sponsored by') == 1, f'Pace disclosure repeated in {name}'
-assert 'Your next live funding calls' in thanks
+assert '2. Want to see live deals walked through?' in thanks
 for name, html in (('pace', pace), ('thanks', thanks)):
     low = html.lower()
     assert 'tonight' not in low and 'dec 1 ' not in low and 'dec 1,' not in low and 'december 1,' not in low, f'old Dec 1 call copy in {name}'
     assert 'morby method call' not in low, f'old call name in {name}'
     assert 'TBD' not in html, f'TBD shown in {name}'
     assert 'dec 8' not in low and 'december 8' not in low and 'utv-sqhb-rbj' not in low, f'stale Dec 8 call copy in {name}'
-assert 'Live calls most Tuesdays' in pace
-assert '<span class="hl">Echo Funding Training</span>' in pace
+    assert 'Submit' not in html, f'"Submit" in {name}'
+assert 'Bonus: Live funding calls most Tuesdays' in pace
+assert '<span class="hl">Transactional Funding Playbook</span>' in pace
 assert BOOK_URL in pace and f'alt="{BOOK_ALT}"' in pace
 for w in SPREAD_WIDTHS:
     for ext in ('avif', 'webp'):
         assert os.path.getsize(f'pace/playbook-spread-{w}.{ext}') < 300 * 1024, f'spread {w}.{ext} too big'
-assert 'FREE FROM PAUL BROWN' in pace.upper() and 'Free Funding Playbook + Link to Join the Free Live' in pace
-assert PDF_URL in thanks
-assert 'Get the Playbook' in pace
+assert 'FREE PLAYBOOK FROM PAUL BROWN' in pace.upper()
+assert 'Get the Free <span class="hl">Transactional Funding Playbook</span>' in pace
+assert PDF_URL in thanks and '?v=5' in PDF_URL
+assert 'Get the Free Playbook' in pace
 assert 'Get the Playbook + my seat' not in pace
+assert 'Instant PDF download. No credit card, no fluff.' in pace
+assert "What's inside the Playbook." in pace
+assert '1,000+ deals reviewed in the last 12 months. Funding available nationwide, depending on the state and the deal.' in pace
 assert FUNDING_HUB_CALENDAR in thanks
 assert 'https://realquickfunds.com' in thanks
+assert 'Download the Playbook PDF' in thanks
+assert 'See Upcoming Calls in the Funding Hub' in thanks
+assert 'Explore funding options at realquickfunds.com' in thanks
 assert 'name="track"' in pace
 assert 'name="lastname"' in pace and 'name="phone"' in pace
 assert 'name="deal_call"' in pace
