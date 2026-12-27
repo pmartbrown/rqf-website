@@ -315,7 +315,7 @@ dict(num='B-35', topic='seller-carryback', slug='zero-out-of-pocket-stack-method
 dict(num='B-36', topic='seller-carryback', slug='is-the-stack-method-risky', legal=True,
  q='Is the Stack Method risky, and is it compliant?',
  answer="The Stack Method is a way to structure a purchase that can be done lawfully, but it carries risk, and whether a particular deal is lawful depends on its facts, its documents and your state: the buyer takes on two debts, the seller's note sits behind the main lender, and the deal depends on the property's income covering both payments. Staying compliant starts with full disclosure: every lender sees the whole structure, the seller understands and agrees to the note in writing, and the documents match what really happened at closing; state lending, licensing and seller financing rules can also apply.",
- meta="The Stack Method can be done lawfully, but it carries risk: the buyer takes on two debts, and every lender must see the whole structure.",
+ meta="The Stack Method can be done lawfully, but it carries risk: the buyer takes on two debts, and every lender must see the whole structure first.",
  body=[
   "Seller notes in Stack deals are often short, around a year, so the buyer needs a plan to pay off or refinance the second.",
   "Never hide the seller's note or the funding from the primary lender. Seller financing to someone who will live in the home can also fall under federal and state lending rules.",
