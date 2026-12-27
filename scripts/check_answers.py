@@ -162,8 +162,14 @@ def check_page(p):
         fail(where, 'lead answer has %d sentences (want 2-4)' % n_sent)
     desc = re.findall(r'<meta name="description" content="([^"]*)"', h)
     ogd = re.findall(r'<meta property="og:description" content="([^"]*)"', h)
-    if [html.unescape(x) for x in desc] != [lead] or [html.unescape(x) for x in ogd] != [lead]:
-        fail(where, 'meta/og description does not match the lead answer')
+    twd = re.findall(r'<meta name="twitter:description" content="([^"]*)"', h)
+    want_desc = p.get('meta') or lead
+    if [html.unescape(x) for x in desc] != [want_desc] or [html.unescape(x) for x in ogd] != [want_desc] or [html.unescape(x) for x in twd] != [want_desc]:
+        fail(where, 'meta/og/twitter description does not match the %s' % ('short meta field' if p.get('meta') else 'lead answer'))
+    if p.get('meta') and len(p['meta']) > 160:
+        fail(where, 'short meta field is %d characters (want <=160)' % len(p['meta']))
+    if desc and len(html.unescape(desc[0])) > 160:
+        fail(where, 'meta description is %d characters (want <=160)' % len(html.unescape(desc[0])))
     faq = [x for x in lds if x.get('@type') == 'FAQPage']
     if len(faq) != 1:
         fail(where, 'need exactly one FAQPage JSON-LD')
@@ -224,6 +230,11 @@ def check_index():
         fail(where, 'pricing figure on index')
     if any(c in t for c in COMPETITORS):
         fail(where, 'competitor name on index')
+    desc = re.findall(r'<meta name="description" content="([^"]*)"', h)
+    if [html.unescape(x) for x in desc] != [B.INDEX_DESC]:
+        fail(where, 'index meta description does not match INDEX_DESC')
+    if desc and len(html.unescape(desc[0])) > 160:
+        fail(where, 'index meta description is %d characters (want <=160)' % len(html.unescape(desc[0])))
 
 def check_site_files():
     urls = [SITE + '/answers/'] + [SITE + '/answers/%s/' % p['slug'] for p in C.PAGES]
@@ -231,8 +242,20 @@ def check_site_files():
     for u in urls:
         if sm.count('<loc>%s</loc>' % u) != 1:
             fail('sitemap.xml', 'missing or duplicated %s' % u)
-    if 'lastmod' in sm:
-        fail('sitemap.xml', 'unexpected lastmod')
+    blocks = re.findall(r'<url>(.*?)</url>', sm, re.S)
+    if not blocks:
+        fail('sitemap.xml', 'no url entries')
+    for block in blocks:
+        loc = re.search(r'<loc>([^<]+)</loc>', block)
+        lastmod = re.search(r'<lastmod>([^<]+)</lastmod>', block)
+        if not lastmod:
+            fail('sitemap.xml', 'missing lastmod for %s' % (loc.group(1) if loc else block.strip()))
+        elif not re.fullmatch(r'\d{4}-\d{2}-\d{2}', lastmod.group(1)):
+            fail('sitemap.xml', 'bad lastmod %s' % lastmod.group(1))
+    for gone in ('what-is-stack-funding', 'what-is-a-stack-deal',
+                 'how-the-stack-method-works-from-funding-to-closing', 'is-gator-lending-a-real-thing'):
+        if '/answers/%s/' % gone in sm:
+            fail('sitemap.xml', 'still lists merged page %s' % gone)
     for fn in ('llms.txt', 'llms-full.txt'):
         txt = open(os.path.join(ROOT, fn), encoding='utf-8').read()
         sec = re.search(r'\n## Questions and answers\n(.*?)(?=\n## |\Z)', txt, re.S)
@@ -258,8 +281,15 @@ def check_site_files():
                     fail(fn, 'full answer missing for %s' % p['slug'])
 
 def main():
-    if len(C.PAGES) != 47:
-        fail('content', 'expected 47 pages, found %d' % len(C.PAGES))
+    if len(C.PAGES) != 43:
+        fail('content', 'expected 43 pages, found %d' % len(C.PAGES))
+    if len(B.INDEX_DESC) > 160:
+        fail('content', 'INDEX_DESC is %d characters (want <=160)' % len(B.INDEX_DESC))
+    for p in C.PAGES:
+        if not p.get('meta'):
+            fail('content', 'missing short meta field for %s' % p['slug'])
+        elif len(p['meta']) > 160:
+            fail('content', 'meta for %s is %d characters (want <=160)' % (p['slug'], len(p['meta'])))
     if PRICING_SLUGS != EXPECTED_PRICING:
         fail('content', 'pricing pages differ from the approved set: %s' % sorted(PRICING_SLUGS ^ EXPECTED_PRICING))
     if ALT_SLUGS != EXPECTED_ALTS:

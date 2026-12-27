@@ -183,6 +183,7 @@ DEALS = {
 <div class="faqi"><h3>How fast does it move?</h3><p>Written terms same day on most submissions. The closing timeline is set by your senior lender and title. Our capital is ready when they are.</p></div>
 <div class="faqi"><h3>What does it cost?</h3><p>Every deal is priced individually based on structure, timeline, and risk. Submit your deal and you'll have exact written terms, same day on most submissions. The calculator's fee fields are editable estimates.</p></div>
 <div class="faqi"><h3>Why do I need a transaction coordinator?</h3><p>Because a Stack closing has two parts, and the paperwork between them decides everything. An experienced TC keeps the addendum, the disbursement instructions, and both settlement statements airtight. If you don't have one, we'll introduce you to one who's done these.</p></div>
+<p style="margin-top:40px;font-size:16px"><a href="/answers/" style="font-weight:700;color:var(--orange-d)">Common questions</a> about Double Close, Seller Carry-back and EMD funding, answered by Real Quick Funds. Read <a href="/answers/who-funds-stack-method-deals/" style="font-weight:700;color:var(--orange-d)">who funds Stack Method deals</a>, <a href="/answers/seller-carry-back-method-named-after-an-educator/" style="font-weight:700;color:var(--orange-d)">the Seller Carry-back method named after a real estate educator</a> and <a href="/answers/who-funds-seller-carry-back-deals/" style="font-weight:700;color:var(--orange-d)">who funds Seller Carry-back deals</a>.</p>
 '''),
  'echo': dict(kicker='Creative Finance', name='Echo Method', cta='echo', req='Start an Echo request', calc=('Echo Calculator','/calculators/echo/'),
    title='Echo Method Funding - Down Payment Capital | RealQuick Funds', h1='Echo Method Funding',
@@ -230,7 +231,8 @@ DEALS = {
 <div class="faqi"><h3>Does the B-C price have to appraise?</h3><p>Yes. The appraisal sizes the primary loan, and the primary loan is what makes the spread real. No appraisal support, no Echo.</p></div>
 <div class="faqi"><h3>How fast does it move?</h3><p>Written terms typically same day; money out typically in a day or two. Repayment happens the moment the closing records.</p></div>
 <div class="faqi"><h3>What does it cost?</h3><p>Every deal is priced individually based on structure, timeline, and risk - starting at a minimum fee quoted in your written terms. The calculator's fee fields are editable estimates, and it shows you whether the spread supports the deal before you ever submit.</p></div>
-<div class="faqi"><h3>Do you pull my credit?</h3><p>No - like all our transactional funding, Echo is underwritten on the deal, not your W-2 or credit score.</p></div>'''),
+<div class="faqi"><h3>Do you pull my credit?</h3><p>No - like all our transactional funding, Echo is underwritten on the deal, not your W-2 or credit score.</p></div>
+<p style="margin-top:40px;font-size:16px"><a href="/answers/" style="font-weight:700;color:var(--orange-d)">Common questions</a> about Double Close, Seller Carry-back and EMD funding, answered by Real Quick Funds.</p>'''),
  'double-close': dict(kicker='Transactional Funding', name='Double Close', cta='dc', req='Start a Double Close request',
    sub='100% A-to-B funding for back-to-back closings. Your end buyer never sees your contract price - your spread stays private.',
    body='''
@@ -241,7 +243,8 @@ DEALS = {
 <h2>How RealQuick Funds funds it</h2>
 ''' + steps(['Submit both contracts and the closing date.','Written terms same day on most submissions. No credit pull.','We fund A-to-B; escrow repays us from your B-to-C proceeds.']) + '''
 <h2>What you'll need</h2>
-''' + ul(['A-to-B and B-to-C contracts','End buyer proof of funds or loan approval','One title/escrow office handling both legs (preferred)'])),
+''' + ul(['A-to-B and B-to-C contracts','End buyer proof of funds or loan approval','One title/escrow office handling both legs (preferred)']) + '''
+<p style="margin-top:40px;font-size:16px"><a href="/answers/" style="font-weight:700;color:var(--orange-d)">Common questions</a> about Double Close, Seller Carry-back and EMD funding, answered by Real Quick Funds. Read <a href="/answers/find-a-double-close-lender/" style="font-weight:700;color:var(--orange-d)">where to find a Double Close lender</a> and <a href="/answers/what-is-a-double-close/" style="font-weight:700;color:var(--orange-d)">what a Double Close is</a>.</p>'''),
  'emd': dict(kicker='Transactional Funding', name='EMD Funding', cta='emd', req='Start an EMD request', title='EMD Funding - Earnest Money Deposit Funding | RealQuick Funds',
    desc='Earnest money deposit (EMD) funding: we wire your EMD to escrow before your deadline, so you lock the contract without pulling from your own reserves.',
    sub='Earnest money wired before your deadline. Never lose a contract waiting on capital.',
@@ -253,7 +256,8 @@ DEALS = {
 <h2>How RealQuick Funds funds it</h2>
 ''' + steps(['Submit the contract, EMD amount, and escrow details.','Fast verification and written terms - typically same business day.','EMD wires to escrow; repayment per the agreement at closing or termination.']) + '''
 <h2>What you'll need</h2>
-''' + ul(['Executed purchase contract','Escrow/title wiring instructions','Clear EMD refundability terms'])),
+''' + ul(['Executed purchase contract','Escrow/title wiring instructions','Clear EMD refundability terms']) + '''
+<p style="margin-top:40px;font-size:16px"><a href="/answers/" style="font-weight:700;color:var(--orange-d)">Common questions</a> about Double Close, Seller Carry-back and EMD funding, answered by Real Quick Funds. Read <a href="/answers/where-to-get-emd-funding/" style="font-weight:700;color:var(--orange-d)">where wholesalers can get EMD funding</a>.</p>'''),
  'hml': dict(kicker='Leverage', name='Hard Money Loans', cta='hml', req='Start a Hard Money request', title='Hard Money Loans | RealQuick Funds',
    sub='Asset-based loans for flips and value-add projects - underwritten on the property and the plan, not your W-2.',
    body='''
