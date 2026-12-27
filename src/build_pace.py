@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Builds /pace/index.html, /pace/thanks/index.html and /pace/live-call.ics from
+"""Builds /pace/index.html and /pace/thanks/index.html from
 the double-close page CSS/fonts shell, with a logo-only nav and slim footer.
 Run from the repo root: python3 src/build_pace.py
 
-Copy is Lila's 12/1 one-CTA proposal (Paul approved in Lila's chat 9:57 AM MT), moved to the
-Dec 8 Echo Funding live call on 12/2. v6 hero (12/2): Paul's header words and his playbook-spread image. Call details live in the constants below; edit them and
-re-run to change the pages. The start time is ONE constant: CALL_TIME_MT.
+Copy is Lila's 12/1 one-CTA proposal (Paul approved in Lila's chat 9:57 AM MT), then made
+evergreen after the Dec 8 Echo Funding live call. Live calls now point at the Funding Hub
+calendar. v6 hero (12/2): Paul's header words and his playbook-spread image.
 The instant email is still off, so these pages do not promise a welcome email."""
 import os
 import re
@@ -62,9 +62,10 @@ def _nb(s):
     return re.sub(r'(\d) ([AP]M) ([MECP]T)', r'\1&nbsp;\2&nbsp;\3', s)
 
 
-WHEN_HTML = f'<b>{CALL_DAY}</b>' + (f' <span>{_nb(CALL_TIME_LINE)}</span>' if TIME_SET else '')
-# Phones get a 2-line version: "Tue, Dec 8 · 6:00 PM MT" / "8 PM ET · 7 PM CT · 5 PM PT".
-WHEN_SHORT_HTML = (f'<b>{_day:%a}, {CALL_DAY_SHORT}' + (f' · {_nb(CALL_TIME_MT)}</b><span>{_nb(CALL_ZONES_SHORT)}</span>' if TIME_SET else '</b>'))
+WHEN_HTML = '<b>Live calls most Tuesdays &amp; Thursdays</b> <span>See upcoming calls in the Funding Hub</span>'
+# Phones get a concise 2-line version of the same evergreen schedule.
+WHEN_SHORT_HTML = '<b>Tue &amp; Thu live calls</b><span>See the Funding Hub</span>'
+FUNDING_HUB_CALENDAR = 'https://www.skool.com/fundinghub/calendar'
 
 src = open('double-close/index.html').read()
 HEAD_START = src[:src.index('<title>')]
@@ -270,8 +271,8 @@ ICS = '\r\n'.join(
 # ---------------------------------------------------------------- /pace/
 SPREAD_AVIF = ', '.join(f'/pace/playbook-spread-{w}.avif?v={SPREAD_V} {w}w' for w in SPREAD_WIDTHS)
 SPREAD_WEBP = ', '.join(f'/pace/playbook-spread-{w}.webp?v={SPREAD_V} {w}w' for w in SPREAD_WIDTHS)
-pace = head(f'Free Funding Playbook + Free Live Echo Funding Training, {CALL_DAY_SHORT} | Real Quick Funds',
-            f'Get the Transactional Funding Playbook free, plus a link to join the free live Echo Funding Training on {CALL_DAY_SHORT}.',
+pace = head('Free Funding Playbook + Live Funding Calls | Real Quick Funds',
+            'Get the Transactional Funding Playbook free, plus access to our live Funding Hub calls.',
             '/pace/', '../') + pace_nav('../') + f'''
 <header class="pacehero"><div class="wrap"><div class="grid">
   <div class="ph-head">
@@ -303,8 +304,8 @@ pace = head(f'Free Funding Playbook + Free Live Echo Funding Training, {CALL_DAY
     <div class="hp" aria-hidden="true"><label>Company website <input name="company_website" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="page_url" value=""><input type="hidden" name="referrer" value="">
     <input type="hidden" name="utm_source" value=""><input type="hidden" name="utm_medium" value=""><input type="hidden" name="utm_campaign" value=""><input type="hidden" name="utm_term" value=""><input type="hidden" name="utm_content" value="">
-    <button class="btn" type="submit" id="p_submit">Get the Playbook + my seat</button>
-    <p class="consent">By signing up, you agree to get emails from Real Quick Funds about funding and this call. Unsubscribe any time. <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a>.<span id="p_phone_consent" hidden> Because you shared your phone number, you agree Real Quick Funds may contact you at that number about your request.</span></p>
+    <button class="btn" type="submit" id="p_submit">Get the Playbook</button>
+    <p class="consent">By signing up, you agree to get emails from Real Quick Funds about funding and upcoming calls. Unsubscribe any time. <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a>.<span id="p_phone_consent" hidden> Because you shared your phone number, you agree Real Quick Funds may contact you at that number about your request.</span></p>
   </form>
 </div></div></header>
 <section class="paceinfo"><div class="wrap">
@@ -313,14 +314,14 @@ pace = head(f'Free Funding Playbook + Free Live Echo Funding Training, {CALL_DAY
   <ul class="gets">
     <li><span class="n">1</span><b>The Playbook PDF</b>Every funding type, with an example deal and the numbers</li>
     <li><span class="n">2</span><b>The live training</b>Real Echo Funding deals, walked through step by step</li>
-    <li class="plus"><span class="n" aria-hidden="true">+</span><b>Plus: instant access</b>Your PDF and join link show up the second you sign up</li>
+    <li class="plus"><span class="n" aria-hidden="true">+</span><b>Plus: instant access</b>Your PDF and the live-call calendar show up the second you sign up</li>
   </ul>
   <p class="stat">1,000+ deals reviewed in the last 12 months. Funding available nationwide, depending on the state and the deal.</p>
   {AFFIL}
 </div></section>
 ''' + pace_foot('../') + '\n</main>\n' + r'''<script>
 (function(){
-  var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit'),LABEL='Get the Playbook + my seat';
+  var f=document.getElementById('form'),err=document.getElementById('ferr'),btn=document.getElementById('p_submit'),LABEL='Get the Playbook';
   var q=new URLSearchParams(location.search);
   f.page_url.value=location.href.split('#')[0];f.referrer.value=(document.referrer||'').slice(0,500);
   ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){if(q.get(k))f[k].value=q.get(k).slice(0,200)});
@@ -381,10 +382,9 @@ thanks = head('You\'re in | Real Quick Funds', 'Your Transactional Funding Playb
 <div class="content" style="background:var(--deep);padding:32px 0 48px"><div class="wrap">
 <div class="tybox"><h2>1. Your Playbook</h2>
 <a class="btn" id="pdf_link" href="{PDF_URL}" target="_blank" rel="noopener">Download the Playbook (PDF)</a></div>
-<div class="tybox"><h2>2. Your seat at the Echo Funding Training</h2><p class="when">{CALL_WHEN}</p>
-<a class="btn btn-dark" id="call_link" href="{PACE_CALL_LINK}" target="_blank" rel="noopener">Join the call</a>
-<p class="cal">Add to calendar: <a href="{GCAL_URL}" target="_blank" rel="noopener">Google</a> · <a href="{OUTLOOK_URL}" target="_blank" rel="noopener">Outlook</a> · <a href="/pace/live-call.ics" download target="_blank" rel="noopener">Apple (.ics)</a></p></div>
-<p>Save this page so you have the link on {CALL_DAY.split(',')[0]}. Got a deal ready now? Bring it to the call.</p>
+<div class="tybox"><h2>2. Your next live funding calls</h2><p class="when">We go live most Tuesdays and Thursdays to break down real deals.</p>
+<a class="btn btn-dark" id="call_link" href="{FUNDING_HUB_CALENDAR}" target="_blank" rel="noopener noreferrer">See upcoming calls</a></div>
+<p>Got a deal ready now? <a href="https://realquickfunds.com" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Submit it here →</a></p>
 {AFFIL}
 </div></div>
 ''' + pace_foot('../../') + '\n</main>\n' + r'''<script>
@@ -407,8 +407,9 @@ thanks = force_blank_anchors(thanks)
 os.makedirs('pace/thanks', exist_ok=True)
 open('pace/index.html', 'w').write(pace)
 open('pace/thanks/index.html', 'w').write(thanks)
-open('pace/live-call.ics', 'w', newline='').write(ICS)
-for name, html in (('pace', pace), ('thanks', thanks), ('ics', ICS)):
+if os.path.exists('pace/live-call.ics'):
+    os.remove('pace/live-call.ics')
+for name, html in (('pace', pace), ('thanks', thanks)):
     assert '—' not in html, f'em-dash in {name}'
     assert 'partner lender' not in html.lower(), f'"partner lenders" in {name}'
     assert 'PACE_' not in html and 'TODO-LILA' not in html, f'unfilled placeholder in {name}'
@@ -424,22 +425,25 @@ for name, html in (('pace', pace), ('thanks', thanks)):
 for name, html in (('pace', pace), ('thanks', thanks)):
     assert html.count('class="affil"') == 1 and '<strong>Not affiliated with Pace Morby.</strong>' in html, f'Pace disclosure box in {name}'
     assert html.count('do not represent Pace Morby') == 1 and html.count('not affiliated with, sponsored by') == 1, f'Pace disclosure repeated in {name}'
-assert 'live call' not in thanks.lower() and 'live call' not in ICS.lower(), 'thanks/ICS should say Echo Funding Training'
-for name, html in (('pace', pace), ('thanks', thanks), ('ics', ICS)):
+assert 'Your next live funding calls' in thanks
+for name, html in (('pace', pace), ('thanks', thanks)):
     low = html.lower()
     assert 'tonight' not in low and 'dec 1 ' not in low and 'dec 1,' not in low and 'december 1,' not in low, f'old Dec 1 call copy in {name}'
     assert 'morby method call' not in low, f'old call name in {name}'
     assert 'TBD' not in html, f'TBD shown in {name}'
-assert CALL_DAY in pace and CALL_DAY in thanks
-assert '<span class="hl">Echo Funding Training</span>' in pace and 'Echo Funding Training' in thanks
-assert (CALL_TIME_MT in pace.replace('&nbsp;', ' ') and CALL_TIME_MT in thanks) == TIME_SET
+    assert 'dec 8' not in low and 'december 8' not in low and 'utv-sqhb-rbj' not in low, f'stale Dec 8 call copy in {name}'
+assert 'Live calls most Tuesdays' in pace
+assert '<span class="hl">Echo Funding Training</span>' in pace
 assert BOOK_URL in pace and f'alt="{BOOK_ALT}"' in pace
 for w in SPREAD_WIDTHS:
     for ext in ('avif', 'webp'):
         assert os.path.getsize(f'pace/playbook-spread-{w}.{ext}') < 300 * 1024, f'spread {w}.{ext} too big'
 assert 'FREE FROM PAUL BROWN' in pace.upper() and 'Free Funding Playbook + Link to Join the Free Live' in pace
 assert PDF_URL in thanks
-assert 'Get the Playbook + my seat' in pace
+assert 'Get the Playbook' in pace
+assert 'Get the Playbook + my seat' not in pace
+assert FUNDING_HUB_CALENDAR in thanks
+assert 'https://realquickfunds.com' in thanks
 assert 'name="track"' in pace
 assert 'name="lastname"' in pace and 'name="phone"' in pace
 assert 'name="deal_call"' in pace
@@ -456,4 +460,4 @@ assert 'in your email' not in (pace + thanks).lower()
 assert 'class="nav-links"' not in pace and 'nav-burger' not in pace.split('</style>')[-1]
 for a in re.findall(r'<a\b[^>]*>', thanks, re.I):
     assert 'target="_blank"' in a and 'noopener' in a, f'thanks anchor missing new-tab attrs: {a}'
-print('built pace/index.html, pace/thanks/index.html and pace/live-call.ics')
+print('built pace/index.html and pace/thanks/index.html')

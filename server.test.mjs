@@ -78,6 +78,7 @@ test("HTTP: merged answers and old stubs 301 with slash, no-slash, and query str
     ["/morby-method", "/stack/"],
     ["/echo-method", "/echo/"],
     ["/hard-money", "/hml/"],
+    ["/pace/live-call.ics", "https://www.skool.com/fundinghub/calendar"],
   ];
 
   try {
@@ -93,8 +94,10 @@ test("HTTP: merged answers and old stubs 301 with slash, no-slash, and query str
       const withQuery = await req(from + "?utm_source=gsc&x=1");
       assert.equal(withQuery.status, 301, from + " query");
       assert.equal(withQuery.location, to + "?utm_source=gsc&x=1", from + " query");
-      const target = await req(to);
-      assert.equal(target.status, 200, to);
+      if (!/^https?:\/\//.test(to)) {
+        const target = await req(to);
+        assert.equal(target.status, 200, to);
+      }
     }
     for (const keep of ["/answers/what-are-stack-offers/", "/answers/what-is-the-gator-method/"]) {
       const res = await req(keep);
@@ -192,7 +195,8 @@ test("HTTP: 410 spam, 200 real pages, 404 unknown, sitemap preserved", async () 
     assert.match(thanks.robots, /noindex/);
 
     assert.doesNotMatch(pace.body + thanks.body, /PACE_|TODO-LILA|—/);
-    assert.match(thanks.body, /https:\/\/meet\.google\.com\/utv-sqhb-rbj/);
+    assert.doesNotMatch(pace.body + thanks.body, /Dec 8|December 8|utv-sqhb-rbj/);
+    assert.match(thanks.body, /https:\/\/www\.skool\.com\/fundinghub\/calendar/);
     assert.doesNotMatch(pace.body + thanks.body, /meetings-na2\.hubspot\.com/);
     assert.doesNotMatch(pace.body + thanks.body, /id="dealcall"|id="booksmall"|Get Funding|Skool Community|Same day decisions/);
     assert.match(pace.body, /name="referrer"/);
@@ -203,7 +207,18 @@ test("HTTP: 410 spam, 200 real pages, 404 unknown, sitemap preserved", async () 
     assert.doesNotMatch(pace.body, /name="intent"/);
     assert.match(pace.body, /<nav><div class="wrap nav-in"><a class="brand"/);
     assert.doesNotMatch(pace.body, /<div class="nav-links"/);
-    assert.match(pace.body, /Get the Playbook \+ my seat/);
+    assert.match(pace.body, /Get the Playbook/);
+    assert.doesNotMatch(pace.body, /Get the Playbook \+ my seat/);
+    assert.match(pace.body, /about funding and upcoming calls/);
+    assert.match(pace.body, /Your PDF and the live-call calendar show up the second you sign up/);
+    assert.match(pace.body, /<title>Free Funding Playbook \+ Live Funding Calls \| Real Quick Funds<\/title>/);
+    assert.match(pace.body, /Get the Transactional Funding Playbook free, plus access to our live Funding Hub calls\./);
+    assert.match(pace.body, /Live calls most Tuesdays &amp; Thursdays/);
+    assert.match(thanks.body, /2\. Your next live funding calls/);
+    assert.match(thanks.body, /We go live most Tuesdays and Thursdays to break down real deals\./);
+    assert.match(thanks.body, /See upcoming calls/);
+    assert.match(thanks.body, /Got a deal ready now\?/);
+    assert.match(thanks.body, /href="https:\/\/realquickfunds\.com"[^>]*>Submit it here →/);
     assert.match(thanks.body, /Download the Playbook \(PDF\)/);
     assert.match(pace.body + thanks.body, /not affiliated with, sponsored by, or endorsed by Pace Morby/);
     assert.match(pace.body + thanks.body, /We do not provide consumer funding/);
@@ -224,16 +239,12 @@ for (const a of thanks.body.match(/<a\b[^>]*>/gi) || []) {
     assert.match(pdf.type, /application\/pdf/);
 
     const ics = await get("/pace/live-call.ics");
-    assert.equal(ics.status, 200);
-    assert.match(ics.type, /text\/calendar/);
-    assert.match(ics.body, /DTSTART:20261209T010000Z/); // Tue Dec 8, 6:00 PM MST
-    assert.match(ics.body, /SUMMARY:Echo Funding Training/);
+    assert.equal(ics.status, 301);
 
     assert.match(pace.body, /Free from Paul Brown/);
     assert.match(pace.body, /Free Funding Playbook \+ Link to Join the Free Live <span class="hl">Echo Funding Training<\/span>/);
     assert.match(pace.body, /Get the Transactional Funding Playbook free, then join us live as we walk through real Echo deals, step by step\./);
-    assert.match(pace.body, /Tuesday, December 8<\/b> <span>6:00&nbsp;PM&nbsp;MT \(8:00&nbsp;PM&nbsp;ET, 7:00&nbsp;PM&nbsp;CT, 5:00&nbsp;PM&nbsp;PT\)/);
-    assert.match(thanks.body, /Tuesday, December 8 at 6:00 PM MT/);
+    assert.doesNotMatch(pace.body + thanks.body, /Tuesday, December 8|Tue, Dec 8/);
     assert.doesNotMatch(pace.body + thanks.body, /tonight|Dec 1\b|December 1\b|TBD/i);
     assert.match(pace.body, /<img src="\/pace\/playbook-spread-560\.webp\?v=1" srcset="[^"]+" sizes="[^"]+" alt="[^"]+"/);
     assert.match(pace.body, /<source type="image\/avif" srcset="\/pace\/playbook-spread-360\.avif\?v=1 360w,/);
@@ -249,7 +260,7 @@ for (const a of thanks.body.match(/<a\b[^>]*>/gi) || []) {
   }
 });
 
-test("HTTP: /pace PDF gets short cache + ETag (304 on match); HTML, ics and other assets unchanged", async () => {
+test("HTTP: /pace PDF gets short cache + ETag (304 on match); HTML and other assets unchanged", async () => {
   const server = createServer();
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
@@ -295,7 +306,8 @@ test("HTTP: /pace PDF gets short cache + ETag (304 on match); HTML, ics and othe
     assert.equal(page.headers.etag, undefined);
 
     const ics = await req("/pace/live-call.ics");
-    assert.equal(ics.headers["cache-control"], "public, max-age=86400");
+    assert.equal(ics.status, 301);
+    assert.equal(ics.headers.location, "https://www.skool.com/fundinghub/calendar");
     assert.equal(ics.headers.etag, undefined);
 
     const sitemap = await req("/sitemap.xml");
