@@ -22,6 +22,7 @@ const MOVED = new Map([
   ["/morby-method", "/stack/"],
   ["/echo-method", "/echo/"],
   ["/hard-money", "/hml/"],
+  ["/pace/live-call.ics", "https://www.skool.com/fundinghub/calendar"],
 ]);
 
 const GONE_PATHS = new Set([
