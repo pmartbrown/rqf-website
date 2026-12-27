@@ -379,7 +379,7 @@ def force_blank_anchors(html):
     return re.sub(r'<a\b[^>]*>', repl, html, flags=re.I)
 
 
-thanks = head('You\'re in | Real Quick Funds', 'Download your Transactional Funding Playbook with real deal examples and numbers for EMD, Double Closes, Stack Method, and Echo Deals.', '/pace/thanks/', '../../') + pace_nav('../../') + f'''
+thanks = head('You\'re in | Real Quick Funds', 'Download your free Transactional Funding Playbook with real deal examples and numbers for EMD funding, Double Closes, Stack Method, and Echo Deals.', '/pace/thanks/', '../../') + pace_nav('../../') + f'''
 <header class="pagehero"><div class="wrap">
   <div class="eyebrow">You're in · Instant download</div>
   <h1>Your <span class="grad">Transactional Funding Playbook</span> is ready.</h1>

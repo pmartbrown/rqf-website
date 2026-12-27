@@ -234,6 +234,7 @@ DEALS = {
 <div class="faqi"><h3>Do you pull my credit?</h3><p>No - like all our transactional funding, Echo is underwritten on the deal, not your W-2 or credit score.</p></div>
 <p style="margin-top:40px;font-size:16px"><a href="/answers/" style="font-weight:700;color:var(--orange-d)">Common questions</a> about Double Close, Seller Carry-back and EMD funding, answered by Real Quick Funds.</p>'''),
  'double-close': dict(kicker='Transactional Funding', name='Double Close', cta='dc', req='Start a Double Close request',
+   desc='Double close funding for wholesalers: 100% A-to-B purchase capital for back-to-back closings. Your end buyer never sees your contract price or spread.',
    sub='100% A-to-B funding for back-to-back closings. Your end buyer never sees your contract price - your spread stays private.',
    body='''
 <h2>What a double close is</h2>
@@ -259,6 +260,7 @@ DEALS = {
 ''' + ul(['Executed purchase contract','Escrow/title wiring instructions','Clear EMD refundability terms']) + '''
 <p style="margin-top:40px;font-size:16px"><a href="/answers/" style="font-weight:700;color:var(--orange-d)">Common questions</a> about Double Close, Seller Carry-back and EMD funding, answered by Real Quick Funds. Read <a href="/answers/where-to-get-emd-funding/" style="font-weight:700;color:var(--orange-d)">where wholesalers can get EMD funding</a>.</p>'''),
  'hml': dict(kicker='Leverage', name='Hard Money Loans', cta='hml', req='Start a Hard Money request', title='Hard Money Loans | RealQuick Funds',
+   desc='Hard money loans for flips and value-add projects, underwritten on the property and the rehab plan. Business-purpose funding for real estate investors.',
    sub='Asset-based loans for flips and value-add projects - underwritten on the property and the plan, not your W-2.',
    body='''
 <h2>What hard money is</h2>
@@ -271,7 +273,7 @@ DEALS = {
 ''' + ul(['Purchase contract and rehab scope/budget','Exit strategy (sale or refinance)','Entity documents'])),
  'dscr': dict(kicker='Long-Term Financing', name='DSCR Loans', cta='dscr', req='Start a DSCR request', calc=('DSCR Calculator','/calculators/dscr/'),
    title='DSCR Loans - If It Rents, It Funds | RealQuick Funds',
-   desc="What a DSCR loan is, who it's for, and how rates are actually determined - a live market index plus the five dials lenders price from. Options down to a 0.75 DSCR.",
+   desc='DSCR loans for rental investors: the property qualifies on its own rent. See who they fit, how rates are set, and options down to a 0.75 DSCR.',
    sub='If it rents, it funds. The property qualifies on its own rent - no W-2s, no tax returns, no paperwork circus.',
    body='''
 <h2>What a DSCR loan actually is</h2>
@@ -317,7 +319,7 @@ DEALS = {
 <div class="faqi"><h3>How fast can it close?</h3><p>Weeks, not months - the appraisal is usually the long pole.</p></div>'''),
 }
 LEGAL = '<p style="margin-top:48px;font-size:16px;color:#9a978d;font-style:italic">Nothing on this website is legal advice. It reflects our opinions and our experience. For legal questions, consult your own counsel.</p>\n'
-def meta_desc(s, n=155):
+def meta_desc(s, n=160):
     if len(s) <= n: return s
     return s[:n].rsplit(' ', 1)[0].rstrip(' -,;:') + '…'
 NAV_DIRECT = ('stack', 'echo', 'double-close', 'emd')
@@ -440,10 +442,10 @@ page('calculators','Deal Calculators for Creative Finance | RealQuick Funds',
  'Free deal calculators built by a transactional funder - Stack Method purchase and rental cash flow analysis, Echo spread coverage, and more tools on the way.',
  'Deal Tools','Run your numbers.','The deal tool library - free calculators built by the funder. Know whether the deal works before you talk to anyone.',CALC_BODY)
 page('calculators/stack','Stack Method Calculator (Morby Method) - Free | RealQuick Funds',
- 'Free Stack Method (Morby Method) calculator: carry-coverage purchase analysis plus a full rental cash flow P&L with DSCR and balloon planning. Built by the funder.',
+ 'Free Stack Method (Morby Method) calculator: carry-coverage purchase analysis plus rental cash-flow P&L with DSCR and balloon planning, built by the funder.',
  'Deal Tools','Stack Method Calculator','Does the deal pencil? Run your numbers and know before you commit.',MS_BODY, cta_type='morby', cta_label='Start a Stack request', cta2=('What is the Stack Method?','/stack/'))
 page('calculators/echo','Echo Method Calculator - Free | RealQuick Funds',
- "The only Echo calculator on the internet: see whether the deal's spread covers the funding on the B-C close. Built by RealQuick Funds.",
+ 'Free Echo Method calculator: see whether a double-close spread covers end-buyer down-payment funding on the B-C close, and what the wholesaler keeps.',
  'Deal Tools','Echo Calculator','Does the deal pencil? Run your numbers and know before you commit.',ECHO_CALC_BODY, cta_type='echo', cta_label='Start an Echo request', cta2=('What is the Echo Method?','/echo/'))
 DSCR_TOOL_BODY = '''
 <div class="calcwrap">
@@ -525,7 +527,7 @@ DSCR_TOOL_BODY = '''
 <p>Running a Stack Method deal? The DSCR loan is usually the primary lender in the stack - check the whole structure in the <a href="/calculators/stack/">Stack Method Calculator</a>, or read the <a href="/dscr/">DSCR loan deep dive</a>. Questions? Ask in <a href="https://www.skool.com/fundinghub">the community</a>.</p>
 <p style="margin-top:18px"><a href="/calculators/" style="color:var(--orange-d);font-weight:700">&larr; All deal calculators</a></p>'''
 page('calculators/dscr','DSCR Calculator - Rental Property Loan Qualifier | RealQuick Funds',
- 'Free DSCR calculator that computes it the way lenders actually underwrite - gross rent divided by PITIA. Plus a full rental cash flow P&L with cash-on-cash on your down payment.',
+ 'Free DSCR calculator that underwrites like lenders do: gross rent divided by PITIA, plus a rental cash-flow P&L and cash-on-cash return on your down payment.',
  'Deal Tools','DSCR Calculator','Does the deal pencil? Run your numbers and know before you commit.',DSCR_TOOL_BODY, cta_type='dscr', cta_label='Start a DSCR request', cta2=('What is DSCR?','/dscr/'))
 
 HML_TOOL_BODY = '''
@@ -573,7 +575,7 @@ HML_TOOL_BODY = '''
 <p>Hard money is the workhorse of creative finance: it's the primary lender on most <a href="/echo/">Echo Method</a> B-C closings and plenty of <a href="/calculators/stack/">Stack Method</a> structures. New to the product? Read the <a href="/hml/">hard money deep dive</a>. Questions? Ask in <a href="https://www.skool.com/fundinghub">the community</a>.</p>
 <p style="margin-top:18px"><a href="/calculators/" style="color:var(--orange-d);font-weight:700">&larr; All deal calculators</a></p>'''
 page('calculators/hml','Hard Money Loan Calculator - Flip Profit and Max Offer | RealQuick Funds',
- 'Free hard money calculator: loan sizing with the binding constraint named, true cost of capital over your hold, flip profit and ROI, plus the max offer your financing supports.',
+ 'Free hard money calculator for flips: loan sizing, true cost of capital over your hold, flip profit and ROI, and the max offer your financing supports.',
  'Deal Tools','Hard Money Calculator','Does the deal pencil? Run your numbers and know before you commit.',HML_TOOL_BODY, cta_type='hml', cta_label='Start a Hard Money request', cta2=('What is hard money?','/hml/'))
 
 
@@ -620,7 +622,7 @@ AFF_BODY = '''
 <p>Tier details and pricing live inside the Funding Hub. And if you want to talk VIP through with Paul before you jump, grab a time - it's optional, not a gate.</p>
 <div class="sched"><a class="btn" href="https://www.skool.com/fundinghub/plans">Join the Funding Hub →</a><a class="btn btn-dark" href="https://meetings-na2.hubspot.com/realquickfunds/skoolcall">Book an optional call with Paul about joining</a></div>'''
 page('affiliates','Become an Affiliate | RealQuick Funds',
- 'Become a RealQuick Funds affiliate - bring deals right through this site, or go VIP with your own white-label funding site. Direct-lender 50/50 profit splits on funded deals.',
+ 'Become a RealQuick Funds affiliate. Bring deals through this site or go VIP with a white-label funding site. Direct-lender 50/50 profit splits on funded deals.',
  'Affiliate Program','Turn your network into funding revenue.','Bring us deals right through this site, or go VIP with your own white-label funding site and automated nurture. We lend our own capital - so when your deal funds, we split actual profits with you 50/50.',AFF_BODY,
  cta_label='Join the Funding Hub →',cta_href='https://www.skool.com/fundinghub/plans',
  band=('Bring the deal. <span class="grad">We bring the capital.</span>','Join the Funding Hub and learn the playbook - or send your first deal through this site today.'))
@@ -652,7 +654,7 @@ ABOUT_BODY = '<script type="application/ld+json">%s</script>' % ABOUT_LD + '''
   <a class="btn btn-ghost" style="background:#fff;color:var(--ink);border:1px solid var(--line)" href="https://meetings-na2.hubspot.com/justin-pilakka" target="_blank" rel="noopener">Schedule with Justin</a>
 </div>'''
 page('about','About RealQuick Funds | 20 Years of Underwriting Discipline',
- "Founded by a former Chief Underwriting Officer of Zurich and AIG. Across Paul's companies, $40M in transactional funding in the last 12 months. 800+ deals, all 50 states.",
+ 'About RealQuick Funds: founded by Paul Brown, former Chief Underwriting Officer at Zurich and AIG. 800+ deals in all 50 states and $40M funded in 12 months.',
  'About RealQuick Funds','Twenty years of pricing risk.<br>Now pricing your deal.',
  'The funding company built on institutional underwriting and creative-finance fluency.',ABOUT_BODY)
 
@@ -671,7 +673,7 @@ import json
 faq_schema = json.dumps({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
   {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQS]})
 FAQ_BODY = '<script type="application/ld+json">%s</script>\n<h2>Frequently asked questions</h2>%s' % (faq_schema, faq_html)
-page('faq','FAQ | RealQuick Funds','Answers on speed, credit checks, states, double closes, the Stack Method, repayment, and the affiliate program.',
+page('faq','FAQ | RealQuick Funds','FAQ on RealQuick Funds speed, credit checks, states, double close funding, Stack Method, repayment through title, and how the affiliate program works.',
  'FAQ','Questions, answered.','Everything investors ask before they submit their first deal.',FAQ_BODY, fav=True)
 
 
@@ -746,7 +748,7 @@ PRIVACY_BODY = """
 <p>We retain personal information only as long as needed for the purposes described above and protect it with commercially reasonable safeguards. Transaction documents are handled through licensed title and escrow.</p>
 <h2>Contact</h2>
 <p>Questions about this policy: <a href="mailto:admin@realquickfunds.com">admin@realquickfunds.com</a>, Real Quick Funds, LLC, Lehi, Utah.</p>"""
-page('privacy','Privacy Policy | RealQuick Funds','How Real Quick Funds, LLC collects, uses, and protects your personal information.',
+page('privacy','Privacy Policy | RealQuick Funds','Privacy policy for Real Quick Funds, LLC: what personal information we collect on realquickfunds.com, how we use it, and the choices you have.',
  'Legal','Privacy Policy','How we collect, use, and protect your information.',PRIVACY_BODY)
 
 TERMS_BODY = """
@@ -763,7 +765,7 @@ TERMS_BODY = """
 <p>The site is provided "as is." To the maximum extent permitted by law, Real Quick Funds, LLC is not liable for damages arising from use of the site or reliance on its content.</p>
 <h2>Governing law</h2>
 <p>These terms are governed by the laws of the State of Utah. Questions: <a href="mailto:admin@realquickfunds.com">admin@realquickfunds.com</a>.</p>"""
-page('terms','Terms of Use | RealQuick Funds','Terms of use for realquickfunds.com.',
+page('terms','Terms of Use | RealQuick Funds','Terms of use for realquickfunds.com, including business-purpose funding only, no loan offer, and Utah governing law for Real Quick Funds, LLC.',
  'Legal','Terms of Use','The ground rules for using this site.',TERMS_BODY)
 
 print('LEGAL PAGES BUILT')
