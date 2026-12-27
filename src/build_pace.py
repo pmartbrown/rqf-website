@@ -75,19 +75,19 @@ FONTS = src[src.index('<link rel="preconnect"'):src.index('<style>')]
 PACE_CSS = '''<style>
 body{background:var(--deep)}
 .nav-in{height:64px}.brand img{height:40px}
-.pacehero{position:relative;overflow:hidden;padding:30px 0 56px;color:#fff;background:var(--deep)}
+.pacehero{position:relative;overflow:hidden;padding:18px 0 40px;color:#fff;background:var(--deep)}
 .pacehero:before{content:"";position:absolute;width:760px;height:760px;border-radius:50%;background:rgba(254,149,6,.20);filter:blur(120px);top:-320px;right:-160px;pointer-events:none}
 .pacehero:after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:rgba(255,181,77,.10);filter:blur(100px);bottom:-260px;left:-160px;pointer-events:none}
 .pacehero .wrap{position:relative;z-index:1}
 .pacehero .grid{display:grid;grid-template-columns:minmax(0,590px) minmax(0,1fr);grid-template-areas:"head book" "sub book" "when book" "form book";grid-template-rows:auto auto auto 1fr;column-gap:64px;align-items:start}
 .pacehero .grid>*{min-width:0}
 .ph-head{grid-area:head}.ph-sub{grid-area:sub}.ph-when{grid-area:when}.pform{grid-area:form}.bookwrap{grid-area:book}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:12px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
 .eyebrow:before{content:"";width:26px;height:2px;border-radius:2px;background:var(--orange)}
 .pacehero h1{color:#fff;font-size:clamp(34px,3.45vw,50px);line-height:1.06;letter-spacing:-.035em}
-.pacehero h1 .hl{display:inline-block;margin-top:.14em;background:linear-gradient(100deg,var(--orange),#ffb54d);color:#141311;padding:.04em .3em .1em;border-radius:16px;box-shadow:0 18px 40px -16px rgba(254,149,6,.55)}
-.ph-sub{margin:14px 0 0;max-width:560px;font-size:18px;line-height:1.5;color:#c9c7c0;font-weight:500}
-.ph-when{display:inline-flex;align-items:center;gap:12px;justify-self:start;margin-top:16px;background:var(--orange);color:#141311;border-radius:14px;padding:9px 16px 9px 10px;font-family:var(--disp);font-weight:600;font-size:15px;line-height:1.3;box-shadow:0 16px 36px -18px rgba(254,149,6,.6)}
+.pacehero h1 .hl{display:inline-block;margin-top:.10em;background:linear-gradient(100deg,var(--orange),#ffb54d);color:#141311;padding:.02em .26em .06em;border-radius:16px;box-shadow:0 18px 40px -16px rgba(254,149,6,.55);white-space:nowrap}
+.ph-sub{margin:10px 0 0;max-width:560px;font-size:18px;line-height:1.45;color:#c9c7c0;font-weight:500}
+.ph-when{display:inline-flex;align-items:center;gap:12px;justify-self:start;margin-top:12px;background:var(--orange);color:#141311;border-radius:14px;padding:9px 16px 9px 10px;font-family:var(--disp);font-weight:600;font-size:15px;line-height:1.3;box-shadow:0 16px 36px -18px rgba(254,149,6,.6)}
 .ph-when .ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(20,19,17,.12);color:#141311}
 .ph-when b{display:block;color:#141311;font-weight:800;font-size:16px}
 .ph-when span{color:#2b1a00}
@@ -95,7 +95,7 @@ body{background:var(--deep)}
 .bookwrap{position:relative;align-self:center;display:flex;justify-content:center}
 .bookwrap:before{content:"";position:absolute;inset:12% 6% 6% 10%;border-radius:50%;background:radial-gradient(closest-side,rgba(254,149,6,.26),rgba(254,149,6,0));filter:blur(14px)}
 .bookwrap img{position:relative;display:block;width:100%;max-width:520px;height:auto;filter:drop-shadow(0 28px 34px rgba(0,0,0,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.35))}
-.pform{margin-top:18px;background:#fff;border-radius:22px;padding:18px 22px 16px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 40px 90px -30px rgba(0,0,0,.75),0 8px 24px -12px rgba(0,0,0,.4);color:var(--ink)}
+.pform{margin-top:12px;background:#fff;border-radius:22px;padding:18px 22px 16px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 40px 90px -30px rgba(0,0,0,.75),0 8px 24px -12px rgba(0,0,0,.4);color:var(--ink)}
 .pform .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pform .fld{margin-bottom:10px}
 .pform .fld .inwrap{margin-top:4px;border-radius:11px;background:#fcfbf8;transition:border-color .15s,box-shadow .15s,background .15s}
@@ -155,35 +155,35 @@ body{background:var(--deep)}
 .pfoot a{text-decoration:underline}
 @media(max-width:1100px){.pacehero .grid{column-gap:36px}}
 @media(max-width:900px){
-.pacehero{padding:28px 0 44px}
+.pacehero{padding:14px 0 32px}
 .pacehero .grid{grid-template-columns:minmax(0,1fr) 230px;grid-template-areas:"head head" "sub book" "when book" "form form";grid-template-rows:none;column-gap:20px}
-.bookwrap{align-self:center;margin-top:12px}
-.ph-when{margin-top:14px}
-.pform{margin-top:18px}
+.bookwrap{align-self:center;margin-top:8px}
+.ph-when{margin-top:10px}
+.pform{margin-top:12px}
 .gets{grid-template-columns:1fr;gap:12px}
 .paceinfo{padding:44px 0 48px}
 }
 @media(max-width:560px){
 .wrap{padding:0 16px}
 .nav-in{height:48px}.brand img{height:32px}
-.pacehero{padding:6px 0 28px}
+.pacehero{padding:4px 0 22px}
 .pacehero:before{width:420px;height:420px;filter:blur(90px);top:-240px;right:-220px;background:rgba(254,149,6,.16)}
 .pacehero:after{width:360px;height:360px;bottom:-220px;left:-200px}
-.eyebrow{font-size:10px;line-height:1.2;letter-spacing:.18em;margin-bottom:6px}
+.eyebrow{font-size:10px;line-height:1.2;letter-spacing:.18em;margin-bottom:4px}
 .eyebrow:before{width:18px}
 .pacehero h1{font-size:clamp(25px,7vw,30px);line-height:1.02;letter-spacing:-.03em}
-.pacehero h1 .hl{border-radius:11px;padding:.03em .26em .08em;margin-top:.1em}
+.pacehero h1 .hl{border-radius:11px;padding:.02em .26em .06em;margin-top:.10em}
 .pacehero .grid{grid-template-columns:minmax(0,1fr) 40%;grid-template-areas:"head head" "sub book" "when book" "form form";column-gap:10px}
-.ph-sub{margin-top:8px;font-size:14.5px;line-height:1.42}
+.ph-sub{margin-top:6px;font-size:14.5px;line-height:1.38}
 .bookwrap{align-self:start;margin:0 -10px 0 -6px}
 .bookwrap:before{inset:8% 0 2% 0}
 .bookwrap img{filter:drop-shadow(0 14px 18px rgba(0,0,0,.6)) drop-shadow(0 3px 6px rgba(0,0,0,.4))}
-.ph-when{display:block;margin-top:10px;padding:6px 10px;font-size:11.5px;line-height:1.35;border-radius:10px;background:rgba(254,149,6,.1);border:1px solid rgba(254,149,6,.45);box-shadow:none;color:#e9e6de}
+.ph-when{display:block;margin-top:8px;padding:6px 10px;font-size:11.5px;line-height:1.35;border-radius:10px;background:rgba(254,149,6,.1);border:1px solid rgba(254,149,6,.45);box-shadow:none;color:#e9e6de}
 .ph-when .ic,.ph-when .wfull{display:none}
 .ph-when .wshort{display:block}
 .ph-when b{font-size:12.5px;color:var(--orange);white-space:nowrap}
 .ph-when span{display:block;color:#c9c7c0;white-space:nowrap}
-.pform{margin-top:8px;padding:10px 11px 10px;border-radius:18px}
+.pform{margin-top:6px;padding:10px 11px 10px;border-radius:18px}
 .pform .row2{gap:8px}
 .pform .fld{margin-bottom:6px}
 .pform .fld label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -281,9 +281,9 @@ pace = head('Free Transactional Funding Playbook | Real Quick Funds',
 <header class="pacehero"><div class="wrap"><div class="grid">
   <div class="ph-head">
     <div class="eyebrow">Free Playbook from Paul Brown</div>
-    <h1>Get the Free <span class="hl">Transactional Funding Playbook</span></h1>
+    <h1>Get the FREE Playbook<br><span class="hl">Transactional Funding</span></h1>
   </div>
-  <p class="ph-sub">See exactly how real estate investors fund EMD, Double Closes, Stack Method, and Echo Deals without bringing their own cash, with a real example deal and actual numbers for every funding type.</p>
+  <p class="ph-sub">Fund EMD, Double Closes, Stack Method, and Echo Deals with real deal examples and actual numbers.</p>
   <div class="ph-when"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><div class="wfull">{WHEN_HTML}</div><div class="wshort">{WHEN_SHORT_HTML}</div></div>
   <div class="bookwrap"><picture>
     <source type="image/avif" srcset="{SPREAD_AVIF}" sizes="{SPREAD_SIZES}">
@@ -440,13 +440,16 @@ for name, html in (('pace', pace), ('thanks', thanks)):
     assert 'dec 8' not in low and 'december 8' not in low and 'utv-sqhb-rbj' not in low, f'stale Dec 8 call copy in {name}'
     assert 'Submit' not in html, f'"Submit" in {name}'
 assert 'Bonus: Live funding calls most Tuesdays' in pace
-assert '<span class="hl">Transactional Funding Playbook</span>' in pace
+assert '<span class="hl">Transactional Funding</span>' in pace
 assert BOOK_URL in pace and f'alt="{BOOK_ALT}"' in pace
 for w in SPREAD_WIDTHS:
     for ext in ('avif', 'webp'):
         assert os.path.getsize(f'pace/playbook-spread-{w}.{ext}') < 300 * 1024, f'spread {w}.{ext} too big'
 assert 'FREE PLAYBOOK FROM PAUL BROWN' in pace.upper()
-assert 'Get the Free <span class="hl">Transactional Funding Playbook</span>' in pace
+assert 'Get the FREE Playbook<br><span class="hl">Transactional Funding</span>' in pace
+assert 'Fund EMD, Double Closes, Stack Method, and Echo Deals with real deal examples and actual numbers.' in pace
+assert 'padding:18px 0 40px' in pace
+assert 'padding:.02em .26em .06em' in pace
 assert PDF_URL in thanks and '?v=5' in PDF_URL
 assert 'Get the Free Playbook' in pace
 assert 'Get the Playbook + my seat' not in pace
