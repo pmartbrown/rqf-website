@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the /answers/ Q&A pages (47 answers + index) in the site's existing design.
+"""Build the /answers/ Q&A pages (43 answers + index) in the site's existing design.
 
 Run from the repo root:  python3 src/build_answers.py
 Then check:              python3 scripts/check_answers.py
@@ -39,8 +39,9 @@ OG_IMG = 'https://realquickfunds.com/assets/og-image-v2.png'
 BRAND = 'Real Quick Funds'
 INDEX_H1 = 'Common questions about Double Close, Seller Carry-back and EMD funding'
 INDEX_TITLE = 'Common Questions: Double Close, Seller Carry-back and EMD Funding | Real Quick Funds'
-INDEX_DESC = ('Straight answers from Real Quick Funds to 47 common questions about Double Close and transactional '
-              'funding, Seller Carry-back and Stack deals, EMD funding and gator lending.')
+INDEX_DESC = ('Straight answers from Real Quick Funds on Double Close, transactional funding, '
+              'Seller Carry-back, Stack deals, EMD funding and gator lending.')
+SITEMAP_LASTMOD = '2026-12-27'
 
 def _read(p):
     with open(os.path.join(ROOT, p), encoding='utf-8') as f:
@@ -64,7 +65,8 @@ for drop in ('<a href="/hml/">Hard Money</a>', '<a href="/dscr/">DSCR</a>',
              '<a href="/calculators/dscr/">DSCR Calculator</a>', 'Funding in all 50 states · '):
     assert drop in FOOTER, 'footer pattern changed: %s' % drop
     FOOTER = FOOTER.replace(drop, '')
-FOOTER = FOOTER.replace('<a href="/faq/">FAQ</a>', '<a href="/faq/">FAQ</a><a href="/answers/">Common questions</a>')
+if '<a href="/answers/">Common questions</a>' not in FOOTER:
+    FOOTER = FOOTER.replace('<a href="/faq/">FAQ</a>', '<a href="/faq/">FAQ</a><a href="/answers/">Common questions</a>')
 
 ANS_CSS = '''
 .pagehero .sub.answer{color:#e9e6dd;font-size:18px;line-height:1.6;max-width:780px;margin-top:18px}
@@ -228,7 +230,7 @@ def build_page(p):
                            'acceptedAnswer': {'@type': 'Answer', 'text': p['answer']}}]}
     bc = breadcrumb([('Home', SITE_URL + '/'), ('Common questions', page_url()), (p['q'], canon)])
     btns, note = cta_buttons(p)
-    shell('answers/' + p['slug'], '%s | %s' % (p['q'], BRAND), p['answer'], canon,
+    shell('answers/' + p['slug'], '%s | %s' % (p['q'], BRAND), p.get('meta') or p['answer'], canon,
           'Common questions &middot; %s' % t['label'], p['q'],
           '<p class="sub answer" id="answer">%s</p>' % esc(p['answer']), btns, note, body,
           [jsonld(faq), jsonld(bc)], legal=p.get('legal', False))
@@ -265,11 +267,17 @@ def first_sentence(s):
     return out
 
 # ---- sitemap / llms sections (idempotent) ----
+def sitemap_entry(loc):
+    return '  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (loc, SITEMAP_LASTMOD)
+
 def update_sitemap():
     path = os.path.join(ROOT, 'sitemap.xml')
     sm = _read('sitemap.xml')
-    sm = re.sub(r'  <url><loc>https://realquickfunds\.com/answers/[^<]*</loc></url>\n', '', sm)
-    lines = ['  <url><loc>%s</loc></url>\n' % page_url()] + ['  <url><loc>%s</loc></url>\n' % page_url(p['slug']) for p in PAGES]
+    sm = re.sub(r'  <url><loc>https://realquickfunds\.com/answers/[^<]*</loc>(?:<lastmod>[^<]*</lastmod>)?</url>\n', '', sm)
+    sm = re.sub(r'<url><loc>([^<]+)</loc></url>',
+                lambda m: '<url><loc>%s</loc><lastmod>%s</lastmod></url>' % (m.group(1), SITEMAP_LASTMOD), sm)
+    sm = re.sub(r'<lastmod>[^<]*</lastmod>', '<lastmod>%s</lastmod>' % SITEMAP_LASTMOD, sm)
+    lines = [sitemap_entry(page_url())] + [sitemap_entry(page_url(p['slug'])) for p in PAGES]
     sm = sm.replace('</urlset>', ''.join(lines) + '</urlset>')
     with open(path, 'w', encoding='utf-8') as f:
         f.write(sm)
@@ -310,8 +318,12 @@ def update_llms():
         f.write(full)
 
 if __name__ == '__main__':
-    assert len(PAGES) == 47, len(PAGES)
-    assert len(BY_SLUG) == 47, 'duplicate slugs'
+    assert len(PAGES) == 43, len(PAGES)
+    assert len(BY_SLUG) == 43, 'duplicate slugs'
+    assert len(INDEX_DESC) <= 160, len(INDEX_DESC)
+    for p in PAGES:
+        meta = p.get('meta') or ''
+        assert meta and len(meta) <= 160, (p['slug'], len(meta))
     for p in PAGES:
         build_page(p)
     build_index()

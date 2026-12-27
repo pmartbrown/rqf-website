@@ -49,6 +49,62 @@ test("isGone: casino slugs, including referring leftover", () => {
   assert.equal(gone("/live-bet-casino/"), true);
 });
 
+test("HTTP: merged answers and old stubs 301 with slash, no-slash, and query string", async () => {
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const req = (p, method = "GET") =>
+    new Promise((resolve, reject) => {
+      const r = http.request({ host: "127.0.0.1", port, path: p, method, headers: { "cache-control": "no-cache" } }, (res) => {
+        const chunks = [];
+        res.on("data", (c) => chunks.push(c));
+        res.on("end", () =>
+          resolve({
+            status: res.statusCode,
+            location: res.headers.location || "",
+            body: Buffer.concat(chunks).toString("utf8"),
+          }),
+        );
+      });
+      r.on("error", reject);
+      r.end();
+    });
+
+  const redirects = [
+    ["/answers/what-is-stack-funding", "/answers/what-is-the-stack-method/"],
+    ["/answers/what-is-a-stack-deal", "/answers/what-is-the-stack-method/"],
+    ["/answers/how-the-stack-method-works-from-funding-to-closing", "/answers/how-does-a-stack-method-deal-work/"],
+    ["/answers/is-gator-lending-a-real-thing", "/answers/what-is-a-gator-lender/"],
+    ["/morby-method", "/stack/"],
+    ["/echo-method", "/echo/"],
+    ["/hard-money", "/hml/"],
+  ];
+
+  try {
+    for (const [from, to] of redirects) {
+      for (const path of [from, from + "/"]) {
+        const res = await req(path);
+        assert.equal(res.status, 301, path);
+        assert.equal(res.location, to, path);
+        const head = await req(path, "HEAD");
+        assert.equal(head.status, 301, "HEAD " + path);
+        assert.equal(head.location, to, "HEAD " + path);
+      }
+      const withQuery = await req(from + "?utm_source=gsc&x=1");
+      assert.equal(withQuery.status, 301, from + " query");
+      assert.equal(withQuery.location, to + "?utm_source=gsc&x=1", from + " query");
+      const target = await req(to);
+      assert.equal(target.status, 200, to);
+    }
+    for (const keep of ["/answers/what-are-stack-offers/", "/answers/what-is-the-gator-method/"]) {
+      const res = await req(keep);
+      assert.equal(res.status, 200, keep);
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 test("HTTP: 410 spam, 200 real pages, 404 unknown, sitemap preserved", async () => {
   const server = createServer();
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

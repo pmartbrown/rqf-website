@@ -14,6 +14,16 @@ import { createWelcomePoller, formatMt } from "./lib/pace-welcome.mjs";
 
 export const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
+const MOVED = new Map([
+  ["/answers/what-is-stack-funding", "/answers/what-is-the-stack-method/"],
+  ["/answers/what-is-a-stack-deal", "/answers/what-is-the-stack-method/"],
+  ["/answers/how-the-stack-method-works-from-funding-to-closing", "/answers/how-does-a-stack-method-deal-work/"],
+  ["/answers/is-gator-lending-a-real-thing", "/answers/what-is-a-gator-lender/"],
+  ["/morby-method", "/stack/"],
+  ["/echo-method", "/echo/"],
+  ["/hard-money", "/hml/"],
+]);
+
 const GONE_PATHS = new Set([
   "/50-free-spins-register-card-canada/",
   "/best-canada-online-live-casino/",
@@ -508,6 +518,13 @@ export function handleRequest(req, res) {
 
   if (isGone(url)) {
     send(res, 410, goneHeaders(), "Gone");
+    return;
+  }
+
+  const key = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
+  const moved = MOVED.get(key.toLowerCase());
+  if (moved && (req.method === "GET" || req.method === "HEAD")) {
+    send(res, 301, { location: moved + url.search, "cache-control": "public, max-age=3600" }, "");
     return;
   }
 

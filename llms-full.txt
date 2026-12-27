@@ -263,21 +263,9 @@ Seller Carry-back terms are negotiated between buyer and seller, so there is no 
 https://realquickfunds.com/answers/is-buying-subject-to-legal/
 Buying subject-to, where the buyer takes title while the seller's existing loan stays in place, is generally legal in the United States. Most mortgages have a due-on-sale clause that lets the lender demand full payment if the property is transferred, so the main risk is that the lender calls the loan. Some states add their own rules for these deals, especially with homeowners facing foreclosure, and breaking them can bring civil and criminal penalties and let the seller undo the deal.
 
-**What is stack funding or Stack Method funding?**
-https://realquickfunds.com/answers/what-is-stack-funding/
-Stack funding is short-term money that covers the down payment and closing cash in a Stack Method deal, where a primary loan and a Seller Carry-back note pay for most of the price. Real Quick Funds wires the cash to escrow at closing and is repaid from the Seller Carry-back as agreed. It is not the same as business credit stacking or other uses of the word stack.
-
-**What is a Stack deal in real estate?**
-https://realquickfunds.com/answers/what-is-a-stack-deal/
-A Stack deal is a property purchase that stacks a primary loan, a Seller Carry-back note in second position and short-term funding for the cash due at closing. It is another name for a Stack Method or Seller Carry-back deal. Investors use it to buy with less of their own cash, and Real Quick Funds funds the cash due at closing.
-
 **What are Stack offers, and what does it mean to stack a Seller Carry-back?**
 https://realquickfunds.com/answers/what-are-stack-offers/
 A Stack offer is a purchase offer built for a Stack deal: the seller gets their price, paid with a primary loan plus a Seller Carry-back note, and short-term funding covers the closing cash. Some investors call these Morby stack offers, after the Morby Method name for the same structure. Stacking simply means layering the primary loan, the seller's second and the funding in one closing.
-
-**How does the Stack Method work from funding to closing?**
-https://realquickfunds.com/answers/how-the-stack-method-works-from-funding-to-closing/
-You sign the purchase contract with the Seller Carry-back terms, the primary lender underwrites its loan, and Real Quick Funds reviews the whole structure for the closing cash. At closing, we wire the cash to escrow, title records the primary loan and the seller's second, and we are repaid from the Seller Carry-back as agreed.
 
 **Can you buy real estate with zero out of pocket using the Stack Method?**
 https://realquickfunds.com/answers/zero-out-of-pocket-stack-method/
@@ -354,10 +342,6 @@ We do not publish the price of the Gator Method program here. Prices for paid co
 **How do I find a gator lender to fund my EMD?**
 https://realquickfunds.com/answers/find-a-gator-lender-for-emd/
 If you need a deposit funded, you can use Real Quick Funds: we do EMD funding on US investment property and wire fully refundable earnest money deposits to title under written terms. We do not do gap or second-position gator lending. You can also find gator lenders through investor communities and referrals.
-
-**Is gator lending a real thing, and what do investors think of it?**
-https://realquickfunds.com/answers/is-gator-lending-a-real-thing/
-Yes, gator lending is a real practice: private lenders fund short-term needs on other investors' deals, mostly earnest money deposits and sometimes gap money. Investors' opinions are split; some like the flexibility, while others warn about high costs, loose paperwork and people who are not who they say they are. Treat it like any private loan, with written terms and money that moves only through title.
 
 **What are the risks and costs of using a gator lender, and are there cheaper ways to fund EMD?**
 https://realquickfunds.com/answers/gator-lender-risks-costs-and-cheaper-emd/
