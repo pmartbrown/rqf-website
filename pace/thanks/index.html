@@ -8,7 +8,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GBE4HBBJPZ"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GBE4HBBJPZ');</script>
 <title>You're in | Real Quick Funds</title>
-<meta name="description" content="Your Transactional Funding Playbook and your Echo Funding Training link.">
+<meta name="description" content="Download your Transactional Funding Playbook with real deal examples and numbers for EMD, Double Closes, Stack Method, and Echo Deals.">
 <link rel="icon" type="image/png" href="../../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 <link rel="canonical" href="https://realquickfunds.com/pace/thanks/">
@@ -35,7 +35,19 @@ nav{position:sticky;top:0;z-index:60;background:rgba(18,17,15,.88);backdrop-filt
 .nav-links{display:flex;gap:26px;font-size:14.5px;color:#a9a7a0;font-weight:500}
 .nav-links a:hover{color:#fff}
 .nav-burger{display:none;background:none;border:0;cursor:pointer;padding:10px 6px}
-.nav-burger span{display:block;width:22px;height:2px;background:#fff;margin:5px 0;border-radius:2px}
+.nav-burger span{display:block;width:22px;height:2px;background:#fff;margin:5px 0;border-radius:2px;transition:transform .2s ease,opacity .2s ease}
+nav.nav-open .nav-burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+nav.nav-open .nav-burger span:nth-child(2){opacity:0;transform:scaleX(.3)}
+nav.nav-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nav-dim{position:fixed;inset:0;background:rgba(15,14,12,.55);z-index:59;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.nav-dim.on{opacity:1;pointer-events:auto}
+@media(min-width:1121px){.nav-dim{display:none}}
+/* 7 nav links need ~1120px; below that the burger menu takes over */
+@media(max-width:1120px){.nav-burger{display:block}.nav-links{display:none}nav.nav-open .nav-links{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(18,17,15,.97);backdrop-filter:blur(16px);padding:18px 28px 24px;gap:18px;font-size:16px;border-bottom:1px solid rgba(255,255,255,.08);z-index:59}}
+/* success check: one soft pulse, skipped for reduced motion */
+@keyframes okpulse{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+.okpulse{animation:okpulse .3s ease-out 1}
+@media(prefers-reduced-motion:reduce){.nav-burger span,.nav-dim{transition:none}.okpulse{animation:none}}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#141311;font-weight:700;font-family:var(--disp);font-size:15px;padding:13px 26px;border-radius:99px;transition:.18s;cursor:pointer;border:none;box-shadow:0 6px 20px -8px rgba(254,149,6,.55)}
 .btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(254,149,6,.65)}
 .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 10px -4px rgba(21,20,18,.08)}
@@ -178,7 +190,7 @@ footer{background:var(--deep);color:#8f8d84;padding:52px 0;margin-top:92px}
 .modal{position:fixed;inset:0;background:rgba(15,14,12,.55);backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
 .modal.open{display:flex}
 .mbox{background:#fff;border-radius:24px;max-width:720px;width:100%;padding:38px;position:relative;max-height:90vh;overflow:auto;box-shadow:0 60px 120px -30px rgba(0,0,0,.4)}
-.mbox .x{position:absolute;top:18px;right:22px;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
+.mbox .x{position:absolute;top:12px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
 .mbox h3{font-family:var(--disp);font-size:24px;font-weight:800;letter-spacing:-.02em}
 .mbox .msub{color:var(--mut);font-size:14.5px;margin:8px 0 24px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -194,7 +206,7 @@ footer{background:var(--deep);color:#8f8d84;padding:52px 0;margin-top:92px}
 .doverlay{position:fixed;inset:0;background:rgba(15,14,12,.4);z-index:105;display:none}
 .doverlay.open{display:block}
 .dr-head{background:var(--deep);color:#fff;padding:40px 40px 32px;position:relative}
-.dr-head .x{position:absolute;top:18px;right:22px;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
+.dr-head .x{position:absolute;top:12px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:26px;color:#9a978d;cursor:pointer;background:none;border:none}
 .dr-head .k{color:var(--orange)}
 .dr-head h3{font-family:var(--disp);font-size:28px;font-weight:800;letter-spacing:-.02em}
 .dr-body{padding:36px 40px 50px}
@@ -261,6 +273,9 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 .calcwrap{max-width:560px}
 .pagehero .btn-ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:none}
 .pagehero .btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+.gfav{margin-top:28px;max-width:760px;font-size:14px;color:#9a978d}
+.gfav a{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 18px;margin-right:12px}
+.gfav a:hover{border-color:var(--orange);color:var(--orange-d)}
 </style>
 <style>
 body{background:var(--deep)}
@@ -306,7 +321,8 @@ body{background:var(--deep)}
 .pform .btn:hover:after{transform:translateX(3px)}
 .pform .btn[disabled]{opacity:.6;cursor:wait;transform:none}
 .pform .btn[disabled]:after{content:none}
-.pform .consent{margin-top:10px}
+.pform .micro{margin:8px 0 0;font-size:13px;line-height:1.4;text-align:center;color:var(--mut)}
+.pform .consent{margin-top:8px}
 .consent{font-size:12px;color:var(--mut);line-height:1.5}
 .consent a{text-decoration:underline}
 .ferr{display:none;background:#fdecec;color:#a02020;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
@@ -329,6 +345,8 @@ body{background:var(--deep)}
 .content .affil{max-width:760px}
 /* thanks hero glow: a soft radial fade that reaches full black inside the header, so no hard edge on any screen */
 .pagehero:before{width:auto;height:auto;inset:0;top:0;right:0;border-radius:0;filter:none;background:radial-gradient(ellipse 75% 140% at 88% 0%,rgba(254,149,6,.22),rgba(254,149,6,.09) 38%,rgba(254,149,6,0) 66%)}
+.pagehero .eyebrow{margin-bottom:14px}
+.pagehero .sub{margin:16px 0 0;max-width:640px}
 .tybox{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:24px;max-width:760px;margin-top:16px;box-shadow:0 24px 50px -30px rgba(0,0,0,.8)}
 .tybox h2{margin:0 0 6px!important;color:#fff}
 .tybox .btn{margin-top:14px}
@@ -382,6 +400,7 @@ body{background:var(--deep)}
 .pform .pills label{font-size:12.5px;line-height:1.2;min-height:38px;padding:4px 6px}
 .dealbox{margin-top:6px;font-size:14px;line-height:1.3}
 .pform .btn{margin-top:8px;padding:11px;font-size:16.5px}
+.pform .micro{margin-top:6px;font-size:12px}
 .gets li{padding:20px 18px}
 .tybox{padding:20px 18px}.tybox .btn{width:100%;justify-content:center}
 }
@@ -393,14 +412,16 @@ body{background:var(--deep)}
 <nav><div class="wrap nav-in"><a class="brand" href="../../" target="_blank" rel="noopener"><img src="../../assets/lockup_dark.png" alt="RealQuick Funds" width="68" height="46"></a></div></nav>
 
 <header class="pagehero"><div class="wrap">
-  <h1>You're in. Here are <span class="grad">both gifts.</span></h1>
+  <div class="eyebrow">You're in · Instant download</div>
+  <h1>Your <span class="grad">Transactional Funding Playbook</span> is ready.</h1>
+  <p class="sub">Download your copy below to see the real deal examples and numbers for EMD, Double Closes, Stack Method, and Echo Deals.</p>
 </div></header>
 <div class="content" style="background:var(--deep);padding:32px 0 48px"><div class="wrap">
-<div class="tybox"><h2>1. Your Playbook</h2>
-<a class="btn" id="pdf_link" href="/pace/transactional-funding-playbook.pdf?v=5" target="_blank" rel="noopener">Download the Playbook (PDF)</a></div>
-<div class="tybox"><h2>2. Your next live funding calls</h2><p class="when">We go live most Tuesdays and Thursdays to break down real deals.</p>
-<a class="btn btn-dark" id="call_link" href="https://www.skool.com/fundinghub/calendar" target="_blank" rel="noopener noreferrer">See upcoming calls</a></div>
-<p>Got a deal ready now? <a href="https://realquickfunds.com" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Submit it here →</a></p>
+<div class="tybox"><h2>1. Download your Playbook</h2>
+<a class="btn" id="pdf_link" href="/pace/transactional-funding-playbook.pdf?v=5" target="_blank" rel="noopener">Download the Playbook PDF</a></div>
+<div class="tybox"><h2>2. Want to see live deals walked through?</h2><p class="when">We host live funding calls most Tuesdays and Thursdays inside the Funding Hub. Check the calendar and jump on the next one.</p>
+<a class="btn btn-dark" id="call_link" href="https://www.skool.com/fundinghub/calendar" target="_blank" rel="noopener noreferrer">See Upcoming Calls in the Funding Hub</a></div>
+<p>Have a live deal that needs EMD, Double Close, Stack Method, or Echo funding? <a href="https://realquickfunds.com" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Explore funding options at realquickfunds.com →</a></p>
 <div class="affil" role="note">
     <p><strong>Not affiliated with Pace Morby.</strong> Paul Brown and Real Quick Funds do not represent Pace Morby or any of his companies. This Playbook is a free gift, offered as thanks for the generosity Pace shows the investors he teaches.</p>
     <p>Pace Morby and Morby Method are associated with Pace Morby. Real Quick Funds is not affiliated with, sponsored by, or endorsed by Pace Morby or his companies.</p>
@@ -419,7 +440,7 @@ body{background:var(--deep)}
   var first=(q.get('first')||'').trim(),h1=document.querySelector('.pagehero h1');
   if(first&&h1){
     var safe=first.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-    h1.innerHTML="You're in, "+safe+". Here are <span class=\"grad\">both gifts.</span>";
+    h1.innerHTML="You're in, "+safe+". Your <span class=\"grad\">Transactional Funding Playbook</span> is ready.";
   }
   function ev(name,p){if(window.gtag)gtag('event',name,p||{})}
   ev('playbook_signup',{lead_track:track||'unknown',deal_call_requested:q.get('deal')==='1'});
