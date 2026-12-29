@@ -395,11 +395,12 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 26px 60px -30px rgba(21,20,
 
 <div class="doverlay" id="doverlay" onclick="closeDrawer()"></div>
 <div class="drawer" id="drawer"><div class="dr-head"><button class="x" onclick="closeDrawer()">&times;</button><div class="k" id="dr_k"></div><h3 id="dr_title"></h3></div><div class="dr-body" id="dr_body"></div></div>
+<script src="../assets/deal-money.js"></script>
 <script>
 /* ---------- calculators ---------- */
-function num(id){var el=document.getElementById(id);return el?(+(el.value.replace(/[^0-9]/g,''))||0):0}
-function fmt(el){const v=el.value.replace(/[^0-9]/g,'');el.value=v?(+v).toLocaleString():''}
-function money(n){return '$'+Math.abs(Math.round(n)).toLocaleString()}
+function num(id){var el=document.getElementById(id);if(!el)return 0;var n=parseMoney(el.value);return n>0?n:0}
+function fmt(el){if(!el)return;var n=parseMoney(el.value);if(n>0)el.value=Math.round(n).toLocaleString('en-US');else if(!(el.value||'').trim())el.value=''}
+function money(n){return '$'+Math.abs(Math.round(n)).toLocaleString('en-US')}
 function pct(id){var el=document.getElementById(id);return el?(+(el.value.replace(/[^0-9.]/g,''))||0):0}
 function fmtp(el){el.value=el.value.replace(/[^0-9.]/g,'').replace(/^(\d*\.\d*).*$/,'$1')}
 function setT(id,t){var el=document.getElementById(id);if(el)el.textContent=t}
@@ -593,7 +594,7 @@ function initAddr(root){
  inp.addEventListener('keydown',function(e){if(box.style.display==='none')return;var d=box.children;if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(active+1,d.length-1)}else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(active-1,0)}else if(e.key==='Enter'){if(active>=0&&items[active]){e.preventDefault();choose(items[active].placePrediction)}return}else if(e.key==='Escape'){hide();return}else return;for(var i=0;i<d.length;i++)d[i].className=(i===active)?'on':'';if(d[active])d[active].scrollIntoView({block:'nearest'})});
  inp.addEventListener('blur',function(){setTimeout(hide,150)});
 }
-const CONSENT_HTML='<div class="consent"><label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#54524b;cursor:pointer"><input type="checkbox" id="consentChk" required style="margin-top:3px;accent-color:var(--orange)"><span>I agree to the terms and conditions above.</span></label><p style="font-size:11.5px;color:#9a978d;margin-top:10px;line-height:1.55">Real Quick Funds, LLC is committed to protecting and respecting your privacy, and we will only use your personal information to administer your account and to provide the products and services you requested from us. From time to time, we would like to contact you about our products and services, as well as other content that may be of interest to you. You can unsubscribe from these communications at any time. For more information on how to unsubscribe, our privacy practices, and how we are committed to protecting and respecting your privacy, please review our <a href="../privacy/" style="color:var(--orange-d);text-decoration:underline">Privacy Policy</a>. By clicking submit below, you consent to allow Real Quick Funds, LLC to store and process the personal information submitted above to provide you the content requested.</p></div>';
+const CONSENT_HTML='<div class="consent"><label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#54524b;cursor:pointer"><input type="checkbox" id="consentChk" required style="margin-top:3px;accent-color:var(--orange)"><span>I agree to the terms and conditions above.</span></label><p style="font-size:11.5px;color:#9a978d;margin-top:10px;line-height:1.55">Real Quick Funds, LLC is committed to protecting and respecting your privacy, and we will only use your personal information to administer your account and to provide the products and services you requested from us. From time to time, we would like to contact you about our products and services, as well as other content that may be of interest to you. You can unsubscribe from these communications at any time. For more information on how to unsubscribe, our privacy practices, and how we are committed to protecting and respecting your privacy, please review our <a href="../privacy/" style="color:var(--orange-d);text-decoration:underline">Privacy Policy</a>. By sending this request, you consent to allow Real Quick Funds, LLC to store and process the personal information submitted above to provide you the content requested.</p></div>';
 function F(name,label,type,ph,req){return {n:name,l:label,t:type||'text',p:ph||'',req:!!req}}
 function FS(name,label,id,options,bool){return {n:name,l:label,t:'select',id:id,o:options,b:!!bool}}
 function FF(name,label,req,multi){return {n:name,l:label,t:'file',req:!!req,multi:!!multi}}
@@ -658,7 +659,7 @@ function fieldHTML(f){
  }
  if(f.t==='textarea') inner='<textarea rows="4"'+attrs+' style="width:100%;border:1.5px solid var(--line);border-radius:11px;margin-top:5px;background:#fff;padding:10px 12px;font-family:Inter;font-size:14.5px;outline:none;resize:vertical" placeholder="'+f.p+'"></textarea>';
  else if(f.t==='file') inner='<div class="inwrap" style="padding:8px 12px"><input type="file"'+attrs+(f.multi?' multiple':'')+' accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onchange="fileChk(this)" style="font-family:Inter;font-size:13px;font-weight:400;padding:2px 0"></div>';
- else if(f.t==='money') inner='<div class="inwrap"><span>$</span><input inputmode="numeric"'+attrs+' data-money="1" placeholder="'+f.p+'" oninput="fmt(this)"></div>';
+ else if(f.t==='money') inner='<div class="inwrap"><span>$</span><input inputmode="decimal"'+attrs+' data-money="1" placeholder="'+f.p+'" oninput="fmt(this)" onblur="fmt(this)"></div>';
  else if(f.t==='date') inner='<div class="inwrap" style="padding-left:10px"><input type="date"'+attrs+'></div>';
  else if(f.t==='select'){inner='<div class="inwrap" style="padding-left:6px"><select '+(f.id?'id="'+f.id+'" ':'')+attrs+(f.b?' data-bool="1"':'')+' onchange="updDeps()" style="width:100%;border:none;background:transparent;font-family:Inter;font-size:14.5px;padding:10px 8px;outline:none;color:var(--ink)">'+f.o.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></div>'}
  else inner='<div class="inwrap" style="padding-left:10px"><input type="'+f.t+'"'+attrs+' placeholder="'+f.p+'"></div>';
@@ -674,16 +675,16 @@ function renderForm(t,fromCalc){
   if(s.note)html+='<p style="font-size:12.5px;color:#9a978d;margin-top:4px">'+s.note+'</p>';
  });
  if(t!=='affiliate')html+=CONSENT_HTML;
- html+='<button class="btn" id="subBtn" onclick="submitDeal(\''+t+'\')" style="width:100%;justify-content:center;border-radius:12px;margin-top:16px">'+(t==='affiliate'?'Apply to become an affiliate':'Submit — same-day decisions on most deals')+'</button>';
+ html+='<button class="btn" id="subBtn" onclick="submitDeal(\''+t+'\')" style="width:100%;justify-content:center;border-radius:12px;margin-top:16px">'+(t==='affiliate'?'Apply to become an affiliate':'Send request — same-day decisions on most deals')+'</button>';
  document.getElementById('mform').innerHTML=html;labelFields(document.getElementById('mform'));initAddr(document.getElementById('mform'));
  if(fromCalc){var ra=document.querySelector('#mform [data-name="requested_amount"]');
-  if(ra&&t==='morby'&&window.CALC_TF>0)ra.value=Math.round(window.CALC_TF).toLocaleString();
-  if(ra&&t==='echo'&&window.CALC_ECHO>0)ra.value=Math.round(window.CALC_ECHO).toLocaleString();
-  if(ra&&t==='dscr'&&window.CALC_DSCR>0)ra.value=Math.round(window.CALC_DSCR).toLocaleString();
-  if(ra&&t==='hml'&&window.CALC_HML>0)ra.value=Math.round(window.CALC_HML).toLocaleString();
-  if(t==='dscr'&&window.CALC_DSCR_RENT>0){var mr=document.querySelector('#mform [data-name="monthly_rent"]');if(mr)mr.value=Math.round(window.CALC_DSCR_RENT).toLocaleString()}
+  if(ra&&t==='morby'&&window.CALC_TF>0)ra.value=Math.round(window.CALC_TF).toLocaleString('en-US');
+  if(ra&&t==='echo'&&window.CALC_ECHO>0)ra.value=Math.round(window.CALC_ECHO).toLocaleString('en-US');
+  if(ra&&t==='dscr'&&window.CALC_DSCR>0)ra.value=Math.round(window.CALC_DSCR).toLocaleString('en-US');
+  if(ra&&t==='hml'&&window.CALC_HML>0)ra.value=Math.round(window.CALC_HML).toLocaleString('en-US');
+  if(t==='dscr'&&window.CALC_DSCR_RENT>0){var mr=document.querySelector('#mform [data-name="monthly_rent"]');if(mr)mr.value=Math.round(window.CALC_DSCR_RENT).toLocaleString('en-US')}
   if(t==='morby'){var pp=document.querySelector('#mform [data-name="purchase_price"]'),scf=document.querySelector('#mform [data-name="seller_financed_amount"]');
-   if(pp&&num('s_pp'))pp.value=num('s_pp').toLocaleString();var scv=Math.round(num('s_pp')*pct('s_scp')/100);if(scf&&scv)scf.value=scv.toLocaleString()}}
+   if(pp&&num('s_pp'))pp.value=num('s_pp').toLocaleString('en-US');var scv=Math.round(num('s_pp')*pct('s_scp')/100);if(scf&&scv)scf.value=scv.toLocaleString('en-US')}}
  updDeps();
 }
 function showErr(list){var d=document.getElementById('formErr');if(!d)return;d.style.display='block';d.innerHTML=(Array.isArray(list)?list:[list]).join('<br>');d.scrollIntoView({behavior:'smooth',block:'center'})}
@@ -696,12 +697,16 @@ function collect(t){
   var fld=el.closest('.fld');if(fld&&fld.style.display==='none')return;
   if(el.type==='file')return;
   var name=el.getAttribute('data-name'),label=el.getAttribute('data-label'),v=(el.value||'').trim();
-  if(el.getAttribute('data-money')==='1')v=v.replace(/,/g,'');
+  if(el.getAttribute('data-money')==='1'){
+   var parsed=parseMoney(v);
+   if(v&&!(parsed>0))errs.push(label+' must be a positive dollar amount. Examples: 175000, $175,000, or 175K.');
+   v=parsed>0?String(Math.round(parsed)):'';
+  }
   if(el.getAttribute('data-bool')==='1')v=(v==='Yes')?'true':'false';
   if(el.getAttribute('data-req')==='1'&&!v)errs.push(label+' is required');
   if(name==='borrower_email'&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))errs.push('Please enter a valid email address');
-  if(name==='requested_amount')amount=+v||0;
-  if(name.charAt(0)==='_'){if(v&&!(el.getAttribute('data-bool')==='1'&&v==='false'))extra.push(label+': '+(el.getAttribute('data-money')==='1'?'$'+(+v).toLocaleString():v));return}
+  if(name==='requested_amount')amount=parseMoney(el.value)||0;
+  if(name.charAt(0)==='_'){if(v&&!(el.getAttribute('data-bool')==='1'&&v==='false'))extra.push(label+': '+(el.getAttribute('data-money')==='1'?'$'+(+v).toLocaleString('en-US'):v));return}
   if(name==='deal_description')return;
   if(v)fd.append(name,v);
  });
@@ -727,11 +732,19 @@ function collect(t){
   var rn=(rF+' '+rL).trim();if(rn)fd.set('referred_by_name',rn);
  }
  var consent=document.getElementById('consentChk');
- if(consent&&!consent.checked)errs.push('Please agree to the terms to submit');
+ if(consent&&!consent.checked)errs.push('Please agree to the terms to send this request');
  fd.append('agree_to_terms','true');
+ var dtMin=dealMinimum(DEAL_TYPE[t],DEALMIN);
+ if(amount>0&&dtMin&&amount<dtMin)errs.push('Requested amount must be at least $'+Math.round(dtMin).toLocaleString('en-US')+' for this funding type.');
+ if(t==='morby'){
+  var ppEl=document.querySelector('#mform [data-name="purchase_price"]'),sfEl=document.querySelector('#mform [data-name="seller_financed_amount"]');
+  var ppN=ppEl?parseMoney(ppEl.value):NaN,sfN=sfEl?parseMoney(sfEl.value):NaN;
+  if(!(ppN>0))errs.push('Purchase price must be a positive dollar amount for a Stack deal.');
+  if(!(sfN>0))errs.push('Seller finance amount must be a positive dollar amount for a Stack deal. We only fund Stack deals with seller carry.');
+ }
  return {fd:fd,errs:errs,amount:amount};
 }
-function btnState(busy){var b=document.getElementById('subBtn');if(b){b.disabled=busy;b.style.opacity=busy?'.6':'1';b.textContent=busy?'Submitting…':'Submit — same-day decisions on most deals'}}
+function btnState(busy){var b=document.getElementById('subBtn');if(b){b.disabled=busy;b.style.opacity=busy?'.6':'1';b.textContent=busy?'Sending…':'Send request — same-day decisions on most deals'}}
 function showSuccess(title,msg,ref,pulse){document.getElementById('mform').innerHTML='<div style="text-align:center;padding:34px 8px"><div'+(pulse?' class="okpulse"':'')+' style="width:64px;height:64px;border-radius:50%;background:#e4f7eb;color:#0e7a3d;font-size:30px;line-height:64px;margin:0 auto 16px">✓</div><h3 style="font-family:var(--disp);font-size:22px">'+title+'</h3><p style="color:#54524b;font-size:14.5px;margin-top:10px;line-height:1.6">'+msg+'</p>'+(ref?'<p style="font-size:11px;color:#9a978d;margin-top:12px;font-family:var(--mono)">Reference: '+ref+'</p>':'')+'<button class="btn" style="margin-top:22px;border-radius:12px" onclick="closeModal()">Done</button></div>'}
 function submitDeal(t,ack){
  if(SUBMITTING)return;
