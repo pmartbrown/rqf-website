@@ -9,7 +9,7 @@ MODAL = re.search(r'(<!-- GET FUNDED MODAL -->.*?)(?=<!-- LEARN DRAWER -->)', id
 SCRIPT = max(re.findall(r'<script>(.*?)</script>', idx, re.S), key=len)
 # null-safe for pages that lack some calculator elements
 SCRIPT = SCRIPT.replace("function num(id){return +(document.getElementById(id).value.replace(/[^0-9]/g,''))||0}",
- "function num(id){var el=document.getElementById(id);return el?(+(el.value.replace(/[^0-9]/g,''))||0):0}")
+ "function num(id){var el=document.getElementById(id);if(!el)return 0;var n=parseMoney(el.value);return n>0?n:0}")
 SCRIPT = SCRIPT.replace("stack();echo();","if(document.getElementById('s_res'))stack();if(document.getElementById('e_res'))echo();")
 FOOTER = re.search(r'(<footer[^>]*>.*?</footer>)', idx, re.S).group(1)
 
@@ -114,6 +114,7 @@ def page(path, title, desc, kicker, h1, sub, body, cta_type=None, cta_label="Get
 %s
 <div class="doverlay" id="doverlay" onclick="closeDrawer()"></div>
 <div class="drawer" id="drawer"><div class="dr-head"><button class="x" onclick="closeDrawer()">&times;</button><div class="k" id="dr_k"></div><h3 id="dr_title"></h3></div><div class="dr-body" id="dr_body"></div></div>
+<script src="/assets/deal-money.js"></script>
 <script>%s</script>
 </body>
 </html>''' % (title, desc, canon, title, desc, canon, OG_IMG, title, desc, OG_IMG, CSS, EXTRA_CSS, nav, kicker, h1, sub, cta_btn, cta2_btn, body, band_h, band_p, cta_btn, GFAV if fav else '', foot, FOOTER, MODAL, SCRIPT)
@@ -361,7 +362,7 @@ MS_BODY = '''
       <div class="fld"><label>2nd closing escrow</label><div class="inwrap"><span>$</span><input id="s_x2" value="1,500" oninput="fmt(this);stack()"></div></div>
     </div>
     <div class="result bring" id="s_res"><div class="rl" id="s_rl">Estimated cash to close</div><div class="rv" id="s_rv">$0</div><div class="rsub" id="s_sub"></div></div>
-    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('morby',true)">Submit this deal</button>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('morby',true)">Send this deal</button>
     </div>
     <div id="pane_cf" style="display:none">
     <div class="purpose">Keep it as a rental? Full monthly P&amp;L - uses the price, loan and carry from your purchase analysis tab.</div>
@@ -398,7 +399,7 @@ MS_BODY = '''
       <div class="prow tot" id="cf_blr" style="display:none"><span id="cf_bll">Carry balloon due</span><b id="cf_bl"></b></div>
     </div>
     <div class="result bring" id="cf_res"><div class="rl" id="cf_rl">Estimated monthly cash flow</div><div class="rv" id="cf_rv">$0</div><div class="rsub" id="cf_sub"></div></div>
-    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('morby',true)">Submit this deal</button>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('morby',true)">Send this deal</button>
     </div></div>
 </div>
 <p style="font-size:12.5px;color:#9a978d;margin-top:14px">Estimates only. Exact figures arrive with your written terms, typically the same day.</p>
@@ -428,7 +429,7 @@ ECHO_CALC_BODY = '''
       <div class="fld"><label>Funding fee <span class="hint" id="e_ff_d"></span></label><div class="inwrap"><input class="pctin" id="e_fp" value="" oninput="fmtp(this);echo()"><span class="sfx">%</span></div></div>
     </div>
     <div class="result out" id="e_res"><div class="rl" id="e_rl">Spread covers the Echo</div><div class="rv" id="e_rv">$0</div><div class="rsub" id="e_sub"></div></div>
-    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('echo',true)">Submit this deal</button></div>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('echo',true)">Send this deal</button></div>
 </div>
 <p style="font-size:12.5px;color:#9a978d;margin-top:14px">Estimates only. Exact figures arrive with your written terms, typically the same day.</p>
 <h2>What this calculator tells you</h2>
@@ -479,7 +480,7 @@ DSCR_TOOL_BODY = '''
       <div class="solve"><div class="sl" id="ds_mll">Max loan at DSCR 1.0</div><div class="sv" id="ds_ml">-</div></div>
       <div class="solve"><div class="sl" id="ds_rnl">Rent to break even (1.0)</div><div class="sv" id="ds_rn">-</div></div>
     </div>
-    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('dscr',true)">Submit this deal</button>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('dscr',true)">Send this deal</button>
     </div>
     <div id="pane_dcf" style="display:none">
     <div class="purpose">Keep it as a rental? Full monthly P&amp;L - uses the price, loan, rent, taxes and insurance from your DSCR check tab.</div>
@@ -506,7 +507,7 @@ DSCR_TOOL_BODY = '''
       <div class="prow"><span>Cash-on-cash return</span><b id="dc_coc"></b></div>
     </div>
     <div class="result bring" id="dc_res"><div class="rl" id="dc_rl">Estimated monthly cash flow</div><div class="rv" id="dc_rv">$0</div></div>
-    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('dscr',true)">Submit this deal</button>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('dscr',true)">Send this deal</button>
     </div></div>
 </div>
 <p style="font-size:12.5px;color:#9a978d;margin-top:14px">Estimates only - rates and terms vary by scenario. Exact figures arrive with your written terms.</p>
@@ -562,7 +563,7 @@ HML_TOOL_BODY = '''
       <div class="solve"><div class="sl">Max offer inside your financing</div><div class="sv" id="hm_mao">-</div></div>
       <div class="solve"><div class="sl">Breakeven purchase price</div><div class="sv" id="hm_be">-</div></div>
     </div>
-    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('hml',true)">Submit this deal</button></div>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-radius:12px" onclick="openModal('hml',true)">Send this deal</button></div>
 </div>
 <p style="font-size:12.5px;color:#9a978d;margin-top:14px">Estimates only - rates and terms vary by scenario and market. Exact figures arrive with your written terms.</p>
 <h2>How hard money loans are sized</h2>
